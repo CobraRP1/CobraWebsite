@@ -50,6 +50,8 @@
      sign of a state (1.79:1 on white). */
   --color-deco: #afca0b;
   /* Soft green glow ("shimmer") around a highlighted box. Decoration only. */
+  /* Light MBS-green tint for alternating boxes (text 14.9:1, muted 5.8:1). */
+  --color-deco-tint: #eef3cc;
   --color-deco-glow: rgba(175, 202, 11, 0.28);
   /* Podcast page ("Prof of Concept" look): warm light grey, near-black ink,
      deep red full stop (decoration only). Ink on bg ≈ 15:1. */

@@ -1,20 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
 import OnThisPage from '../components/OnThisPage.astro';
+import ConnectTriangles from '../components/graphics/ConnectTriangles.astro';
+import ConnectNetwork from '../components/graphics/ConnectNetwork.astro';
 import { about, pageMeta } from '../lib/content';
 
 const meta = pageMeta('/about/');
 ---
 
 <Base title={meta.title} description={meta.description ?? about.hero.intro}>
-  <div class="page-header">
-    <div class="container">
-      <h1>{meta.heading ?? about.hero.title}</h1>
-      <p class="lede">{about.hero.intro}</p>
+  {/* Dark-blue header with the contents list; the triangle graphic sits in its
+      own column (from 56.25em) or below the text (mobile), never behind text. */}
+  <section class="about-hero section--dark">
+    <div class="container about-hero-grid">
+      <div>
+        <h1>{meta.heading ?? about.hero.title}</h1>
+        <p class="lede">{about.hero.intro}</p>
+        <OnThisPage path="/about/" tone="dark" />
+      </div>
+      <ConnectTriangles class="about-hero-art" />
     </div>
-  </div>
-
-  <OnThisPage path="/about/" />
+  </section>
 
   {
     about.sections.map((section) => (
@@ -36,6 +42,8 @@ const meta = pageMeta('/about/');
             </ul>
           )}
 
+          {section.id === 'who-we-serve' && <ConnectNetwork class="serve-art" />}
+
           {section.cards && section.cards.length > 0 && (
             <div class="card-grid">
               {section.cards.map((card) => (
@@ -53,6 +61,48 @@ const meta = pageMeta('/about/');
 </Base>
 
 <style>
+  .about-hero {
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .about-hero h1 {
+    color: var(--color-on-dark);
+    max-width: 18ch;
+  }
+
+  .about-hero .lede {
+    margin-top: var(--space-4);
+    max-width: 40rem;
+  }
+
+  /* Mobile first: graphic below the text, small; beside it from 56.25em. */
+  .about-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .about-hero-grid :global(.about-hero-art) {
+    color: var(--color-on-dark);
+    max-width: 16rem;
+    justify-self: end;
+  }
+
+  @media (min-width: 56.25em) {
+    .about-hero-grid {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: end;
+    }
+
+    .about-hero-grid :global(.about-hero-art) {
+      max-width: 26rem;
+    }
+  }
+
+  :global(.serve-art) {
+    margin-top: var(--space-8);
+  }
+
   /* Prominent subsection headings — same as the Research page. */
   .subsection-title {
     font-family: var(--font-display);
@@ -101,6 +151,35 @@ const meta = pageMeta('/about/');
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
+  }
+
+  /* Alternating colours: white, light blue, dark blue, light green. All text
+     pairs ≥ 4.5:1 (see tokens in global.css). */
+  .info-card:nth-child(4n + 2) {
+    background: var(--color-band);
+    border-color: transparent;
+  }
+
+  .info-card:nth-child(4n + 3) {
+    background: var(--color-dark);
+    border-color: transparent;
+    color: var(--color-on-dark);
+  }
+
+  .info-card:nth-child(4n + 3) p {
+    color: var(--color-on-dark-muted);
+  }
+
+  .info-card:nth-child(4n + 4) {
+    background: var(--color-deco-tint);
+    border-color: transparent;
+  }
+
+  /* High-contrast mode drops backgrounds: keep a border on every card. */
+  @media (forced-colors: active) {
+    .info-card {
+      border-color: CanvasText !important;
+    }
   }
 
   .info-card h3 {

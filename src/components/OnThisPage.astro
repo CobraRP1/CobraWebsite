@@ -10,17 +10,19 @@ import { href } from '../lib/site';
 interface Props {
   /** Path of the page, e.g. '/research/'. */
   path: string;
+  /** 'dark': placed inside a dark-blue block (no own band or container). */
+  tone?: 'light' | 'dark';
 }
 
-const { path } = Astro.props;
+const { path, tone = 'light' } = Astro.props;
 const items = site.nav.find((item) => item.path === path)?.submenu ?? [];
 ---
 
 {
   items.length > 1 && (
     /* id="contents": the floating "back" button returns here (Base.astro). */
-    <nav class="on-this-page" id="contents" tabindex="-1" aria-labelledby="on-this-page-title">
-      <div class="container">
+    <nav class:list={['on-this-page', { 'is-dark': tone === 'dark' }]} id="contents" tabindex="-1" aria-labelledby="on-this-page-title">
+      <div class:list={{ container: tone === 'light' }}>
         <h2 id="on-this-page-title" class="otp-title">On this page</h2>
         <ol>
           {items.map((item, i) => (
@@ -119,6 +121,33 @@ const items = site.nav.find((item) => item.path === path)?.submenu ?? [];
       a:hover svg {
         transform: translateY(0.2rem);
       }
+    }
+  }
+
+  /* Inside a dark block: no band, light lines, green arrows. */
+  .is-dark {
+    background: none;
+    padding-block: 0;
+    margin-top: var(--space-8);
+  }
+
+  .is-dark ol,
+  .is-dark li {
+    border-color: rgb(255 255 255 / 0.35);
+  }
+
+  .is-dark a {
+    color: var(--color-on-dark);
+  }
+
+  .is-dark svg {
+    color: var(--color-deco);
+  }
+
+  @media (forced-colors: active) {
+    ol,
+    li {
+      border-color: CanvasText !important;
     }
   }
 

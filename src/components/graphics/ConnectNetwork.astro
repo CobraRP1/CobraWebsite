@@ -1,0 +1,64 @@
+---
+/**
+ * Decorative graphic (drawn for this site): COBRA as a hub with dashed flight
+ * paths to five outer nodes (the groups we work with), one small plane on the
+ * way. Purely decorative: aria-hidden, no text in the graphic.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const hub = { x: 300, y: 112 };
+const nodes = [
+  { x: 60, y: 46, cx: 150, cy: 20 },
+  { x: 80, y: 190, cx: 170, cy: 210 },
+  { x: 300, y: 212, cx: 260, cy: 170 },
+  { x: 520, y: 40, cx: 440, cy: 10 },
+  { x: 545, y: 182, cx: 450, cy: 210 },
+];
+---
+
+<svg class:list={['connect-network', className]} viewBox="0 0 600 230" aria-hidden="true" focusable="false">
+  {
+    nodes.map((n) => (
+      <path
+        d={`M${hub.x} ${hub.y} Q${n.cx} ${n.cy} ${n.x} ${n.y}`}
+        fill="none"
+        stroke="var(--color-primary-dark)"
+        stroke-opacity="0.55"
+        stroke-width="2"
+        stroke-dasharray="6 7"
+        stroke-linecap="round"
+      />
+    ))
+  }
+  {
+    nodes.map((n) => (
+      <g>
+        <circle cx={n.x} cy={n.y} r="15" fill="var(--color-deco)" opacity="0.35" />
+        <circle cx={n.x} cy={n.y} r="8" fill="var(--color-deco)" stroke="var(--color-primary-dark)" stroke-width="2" />
+      </g>
+    ))
+  }
+  <circle cx={hub.x} cy={hub.y} r="42" fill="var(--color-deco)" opacity="0.3" />
+  <circle cx={hub.x} cy={hub.y} r="28" fill="var(--color-primary-dark)" />
+  <polygon points="300,96 314,121 286,121" fill="var(--color-deco)" />
+  {/* Paper plane on the path to the top-right node. */}
+  <g transform="translate(412 40) rotate(-18)">
+    <path d="M-13 -9 L15 0 L-13 9 L-7 0 Z" fill="var(--color-primary-dark)" />
+    <path d="M-7 0 L15 0" stroke="var(--color-surface)" stroke-width="1.5" />
+  </g>
+</svg>
+
+<style>
+  .connect-network {
+    display: block;
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  /* No looping animation: endless motion would need a pause button (WCAG 2.2.2). */
+</style>
