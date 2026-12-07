@@ -1,0 +1,56 @@
+---
+/**
+ * List of all pages — a second way to find content (WCAG 2.4.5), and the
+ * fallback when search is unavailable (no JS). Built from site.yaml navigation.
+ */
+import { site } from '../lib/content';
+import { href } from '../lib/site';
+
+const items = [...site.nav, ...site.secondaryNav, ...site.legalNav];
+---
+
+<nav class="site-index" aria-labelledby="site-index-title" data-pagefind-ignore="all">
+  <h2 id="site-index-title">All pages</h2>
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <a href={href(item.path)} lang={item.lang}>
+            {item.label}
+          </a>
+          {item.submenu && (
+            <ul>
+              {item.submenu.map((sub) => (
+                <li>
+                  <a href={href(sub.path)}>{sub.label}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .site-index h2 {
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-4);
+  }
+
+  .site-index ul {
+    list-style: disc;
+    padding-left: var(--space-6);
+  }
+
+  .site-index li {
+    padding-block: var(--space-1);
+  }
+
+  .site-index a {
+    display: inline-block;
+    min-height: 2.75rem;
+    padding-block: var(--space-2);
+  }
+</style>

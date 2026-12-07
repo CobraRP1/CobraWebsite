@@ -11,9 +11,11 @@ interface Props {
   /** Language of the page content. The site chrome (nav, footer, skip link) is
       English and keeps lang="en" on German pages (WCAG 3.1.1 / 3.1.2). */
   lang?: 'en' | 'de';
+  /** false = page is left out of the site search index (search page, 404). */
+  searchable?: boolean;
 }
 
-const { title, description, lang = 'en' } = Astro.props;
+const { title, description, lang = 'en', searchable = true } = Astro.props;
 // Only set lang on the English chrome when the page itself is not English.
 const chromeLang = lang === 'en' ? undefined : 'en';
 
@@ -84,7 +86,7 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
   <body id="top">
     <a class="skip-link" href="#main" lang={chromeLang}>Skip to content</a>
     <Nav lang={chromeLang} />
-    <main id="main" tabindex="-1">
+    <main id="main" tabindex="-1" data-pagefind-body={searchable ? '' : undefined}>
       <slot />
     </main>
     <Footer lang={chromeLang} />

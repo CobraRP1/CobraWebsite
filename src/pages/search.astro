@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SearchForm from '../components/SearchForm.astro';
+import SiteIndex from '../components/SiteIndex.astro';
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/search/');
+---
+
+<Base title={meta.title} description={meta.description} searchable={false}>
+  <PageHeader title={meta.heading} />
+
+  <section class="section">
+    <div class="container prose stack">
+      {/* No autofocus on a full page: screen-reader users start at the top (P6.1). */}
+      <SearchForm id="search-page" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <SiteIndex />
+    </div>
+  </section>
+</Base>

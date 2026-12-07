@@ -22,7 +22,7 @@ interface Props {
 const { note, lang = 'en', label = 'Placeholder' } = Astro.props;
 ---
 
-<p class="placeholder" lang={lang}>
+<p class="placeholder" lang={lang} data-pagefind-ignore>
   <span class="placeholder-label">{label}:</span>
   {note}
 </p>

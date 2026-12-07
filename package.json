@@ -11,7 +11,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "postbuild": "pagefind --site dist --force-language en"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@types/js-yaml": "^4.0.9",
+    "pagefind": "1.6.0",
     "typescript": "^5.9.3"
   }
 }

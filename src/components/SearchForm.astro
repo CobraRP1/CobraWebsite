@@ -1,0 +1,192 @@
+---
+/**
+ * Site search form + results (Pagefind, built locally at build time; no
+ * third-party requests). Used on /search/ and inside the header search dialog.
+ *
+ * - Visible label, 16 px+ text, 44 px controls.
+ * - Without JS the form goes to /search/, which lists all pages instead.
+ * - Results are announced through a role="status" line.
+ * - The query is kept in the URL hash (#q=…), never in ?q=, so it is never sent
+ *   to the server or to the analytics counter (privacy, P6.6).
+ */
+import { href } from '../lib/site';
+
+interface Props {
+  /** Unique id prefix (the form can appear twice on one page). */
+  id: string;
+  /** Put the cursor in the field when the dialog opens. */
+  autofocus?: boolean;
+}
+
+const { id, autofocus = false } = Astro.props;
+---
+
+<search class="site-search" data-base={import.meta.env.BASE_URL} data-pagefind-ignore="all">
+  <form action={href('/search/')} method="get" class="search-form">
+    <label for={`${id}-input`} id={`${id}-input-label`} class="search-label">Search this site</label>
+    <div class="search-row">
+      <input
+        id={`${id}-input`}
+        class="search-input"
+        type="search"
+        name="q"
+        autocomplete="off"
+        enterkeyhint="search"
+        autofocus={autofocus}
+      />
+      <button type="submit" class="search-button">Search</button>
+    </div>
+  </form>
+  <p class="search-status" role="status"></p>
+  <ol class="search-results"></ol>
+</search>
+
+<script is:inline>
+  // Plain inline script (not bundled): Vite would wrap the dynamic import of the
+  // Pagefind file, which only exists after the build, and break it.
+  // The component can appear twice on a page, so set up only once.
+  (() => {
+    if (window.__cobraSearch) return;
+    window.__cobraSearch = true;
+
+    let pagefindPromise = null;
+    const loadPagefind = (base) => {
+      pagefindPromise ??= import(base + 'pagefind/pagefind.js')
+        .then(async (pf) => {
+          // Result URLs must include the sub-path (/CobraWebsite/) while it exists.
+          await pf.options({ baseUrl: base });
+          return { search: pf.search };
+        })
+        .catch(() => null);
+      return pagefindPromise;
+    };
+
+    const escapeHtml = (s) =>
+      s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+
+    const setup = () =>
+      document.querySelectorAll('.site-search').forEach((root) => {
+        const form = root.querySelector('form');
+        const input = root.querySelector('.search-input');
+        const status = root.querySelector('.search-status');
+        const list = root.querySelector('.search-results');
+        const base = root.dataset.base ?? '/';
+        if (!form || !input || !status || !list) return;
+
+        const run = async (query) => {
+          list.innerHTML = '';
+          if (!query.trim()) {
+            status.textContent = '';
+            return;
+          }
+          status.textContent = 'Searching…';
+          const pf = await loadPagefind(base);
+          if (!pf) {
+            status.textContent = 'Search is not available right now. Please use the page list instead.';
+            return;
+          }
+          const { results } = await pf.search(query);
+          const data = await Promise.all(results.slice(0, 20).map((r) => r.data()));
+          list.innerHTML = data
+            .map(
+              (d) =>
+                '<li><a class="result-title" href="' + escapeHtml(d.url) + '">' +
+                escapeHtml(d.meta.title ?? d.url) + '</a>' +
+                // Pagefind excerpts are HTML-escaped already, with <mark> around hits.
+                '<p class="result-excerpt">' + d.excerpt + '</p></li>',
+            )
+            .join('');
+          const n = results.length;
+          status.textContent =
+            n === 0
+              ? 'No results for “' + query + '”.'
+              : n + (n === 1 ? ' result' : ' results') + ' for “' + query + '”' + (n > 20 ? ', showing the first 20.' : '.');
+        };
+
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          // Keep the query in the hash only (never sent to a server or the counter).
+          if (location.pathname.endsWith('/search/') && !root.closest('dialog')) {
+            history.replaceState(null, '', '#q=' + encodeURIComponent(input.value));
+          }
+          run(input.value);
+        });
+
+        // /search/#q=… : run the query from the hash on load.
+        const fromHash = new URLSearchParams(location.hash.slice(1)).get('q');
+        if (fromHash && location.pathname.endsWith('/search/') && !root.closest('dialog')) {
+          input.value = fromHash;
+          run(fromHash);
+        }
+      });
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+    else setup();
+  })();
+</script>
+
+<style>
+  .search-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: var(--space-2);
+  }
+
+  .search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .search-input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    font-size: var(--text-base);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius);
+  }
+
+  .search-button {
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    font: inherit;
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--color-bg);
+    background: var(--color-primary-dark);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .search-status:not(:empty) {
+    margin-top: var(--space-4);
+  }
+
+  .search-results {
+    margin-top: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .search-results :global(.result-title) {
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .search-results :global(.result-excerpt) {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+  }
+
+  .search-results :global(mark) {
+    background: var(--color-mark);
+    color: var(--color-text);
+  }
+</style>

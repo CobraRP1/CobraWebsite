@@ -37,6 +37,10 @@
   /* Outlines of controls (dots, form fields, buttons): ≥ 3:1 on all light
      areas (WCAG 1.4.11). MBS grey #62636c. */
   --color-control: #62636c;
+  /* Background of search hits: light tint of the MBS green; text stays dark. */
+  --color-mark: #eef3c2;
+  /* Dimmed page behind modal dialogs (search). */
+  --color-backdrop: rgb(0 0 0 / 0.4);
 
   /* Shadows (decorative only). */
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.18);

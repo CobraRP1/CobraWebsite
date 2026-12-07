@@ -158,6 +158,14 @@ tables:
 - Charts: an SVG plus the key message as HTML text plus the same data as a DataTable.
   No values that only appear on hover, no external chart scripts, series colours as tokens.
 
+## Site search
+
+Search runs on Pagefind (pinned version in `package.json`). The index is built automatically
+after every `npm run build` (`postbuild`) into `dist/pagefind/` — nothing to maintain, no
+third-party requests. `npm run dev` has no index; test search with
+`npm run build && npm run preview`. Placeholders, the search page and the 404 page are not
+indexed. A search query stays in the URL hash (`#q=`), so it is never sent to a server or counted.
+
 ## Change a page title, heading or description
 
 Browser-tab titles, page headings (h1) and the short descriptions for search engines and
