@@ -20,65 +20,80 @@ const socialLabels: Record<string, string> = {
 const socialLinks = Object.entries(site.social)
   .filter(([, url]) => Boolean(url))
   .map(([key, url]) => ({ label: socialLabels[key] ?? key, url: url as string }));
+
+// Sitemap: sections with sub-pages get their own column; all single pages
+// (no sub-pages) are collected in one "Sections" column.
+const allItems = [...site.nav, ...site.secondaryNav, { label: 'Search', path: '/search/' }];
+const groups = allItems.filter((item) => 'submenu' in item && item.submenu && item.submenu.length > 0);
+const singles = allItems.filter((item) => !groups.includes(item));
+const audiences = site.audiences ?? [];
 ---
 
 <footer class="site-footer" lang={lang}>
-  <div class="container footer-inner">
-    <div class="footer-block">
+  <div class="container">
+    <div class="footer-top">
       <p class="footer-name">{site.name}</p>
-      {site.address && <p class="muted">{site.address}</p>}
+      {site.address && <p class="footer-muted">{site.address}</p>}
       {
         site.email ? (
           <p>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a class="footer-mail" href={`mailto:${site.email}`}>{site.email}</a>
           </p>
         ) : (
           /* TODO(Cobra): add a contact email to site.yaml. */
-          <p class="muted">Contact address to be added.</p>
+          <p class="footer-placeholder">Contact: email address to be added</p>
         )
       }
     </div>
 
-    <div class="footer-block">
-      {/* Footer doubles as a sitemap: every section with its sub-sections. */}
-      <nav aria-label="Site">
-        <ul class="sitemap">
+    {/* Footer doubles as a sitemap: every section with its sub-sections. */}
+    <nav class="sitemap" aria-label="Site">
+      {
+        groups.map((item) => (
+          <div class="sitemap-col">
+            <a class="sitemap-head" href={href(item.path)}>{item.label}</a>
+            <ul>
+              {'submenu' in item &&
+                item.submenu?.map((sub) => (
+                  <li>
+                    <a href={href(sub.path)}>{sub.label}</a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))
+      }
+      <div class="sitemap-col">
+        <p class="sitemap-head" id="footer-sections">Sections</p>
+        <ul class="two-up" aria-labelledby="footer-sections">
           {
-            [...site.nav, ...site.secondaryNav, { label: 'Search', path: '/search/' }].map((item) => (
+            singles.map((item) => (
               <li>
-                <a href={href(item.path)} class="sitemap-top">{item.label}</a>
-                {'submenu' in item && item.submenu && (
-                  <ul class="sitemap-sub">
-                    {item.submenu.map((sub) => (
-                      <li>
-                        <a href={href(sub.path)}>{sub.label}</a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <a href={href(item.path)}>{item.label}</a>
               </li>
             ))
           }
         </ul>
-      </nav>
-    </div>
-
-    <div class="footer-block">
+      </div>
       {
-        socialLinks.length > 0 && (
-          <ul class="social">
-            {socialLinks.map((link) => (
-              <li>
-                <a href={link.url} rel="me noopener">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+        audiences.length > 0 && (
+          <div class="sitemap-col">
+            <p class="sitemap-head" id="footer-audiences">Start here</p>
+            <ul aria-labelledby="footer-audiences">
+              {audiences.map((a) => (
+                <li>
+                  <a href={href(a.path)}>{a.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
         )
       }
+    </nav>
+
+    <div class="footer-bottom">
       <nav aria-label="Legal">
-        <ul class="legal">
+        <ul class="inline-list">
           {
             site.legalNav.map((item) => (
               <li>
@@ -90,92 +105,167 @@ const socialLinks = Object.entries(site.social)
           }
         </ul>
       </nav>
-      <p class="muted copyright">© {year} {site.shortName}</p>
+      {
+        socialLinks.length > 0 && (
+          <ul class="inline-list" aria-label="Social media">
+            {socialLinks.map((link) => (
+              <li>
+                <a href={link.url} rel="me noopener">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <p class="footer-muted copyright">© {year} {site.shortName}</p>
     </div>
   </div>
 </footer>
 
 <style>
+  /* Dark MBS-blue footer (white text 13.5:1, light-blue text 10.5:1). */
   .site-footer {
-    border-top: 1px solid var(--color-border);
+    background: var(--color-dark);
+    color: var(--color-on-dark);
+    --color-text: var(--color-on-dark);
+    --color-text-muted: var(--color-on-dark-muted);
+    --color-link: var(--color-on-dark);
     /* Extra room at the bottom so the fixed back-to-top button never covers
        the last footer line. */
     padding-block: var(--space-12) var(--space-24);
     font-size: var(--text-meta);
+    line-height: 1.4;
   }
 
-  /* Mobile first: one column; three columns from 45em. */
-  .footer-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
+  .site-footer a {
+    color: var(--color-on-dark);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .site-footer a:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .footer-muted {
+    color: var(--color-on-dark-muted);
+  }
+
+  /* ---- Name and contact ---- */
+  .footer-top {
+    padding-bottom: var(--space-8);
+    border-bottom: 1px solid rgb(255 255 255 / 0.25);
   }
 
   .footer-name {
     font-family: var(--font-display);
-    font-size: var(--text-base);
-    max-width: 22rem;
+    font-size: var(--text-xl);
+    line-height: 1.25;
+    max-width: 24rem;
   }
 
-  .footer-block ul {
+  .footer-top > * + * {
+    margin-top: var(--space-3);
+  }
+
+  /* Unfinished content is marked clearly, never disguised as real text. */
+  .footer-placeholder {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    border: 1px dashed var(--color-on-dark-muted);
+    border-radius: var(--radius);
+    color: var(--color-on-dark-muted);
+  }
+
+  .footer-mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: underline !important;
+  }
+
+  /* ---- Sitemap ---- */
+  /* Mobile first: one column; columns appear as soon as there is room. */
+  .sitemap {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: var(--space-8) var(--space-6);
+    padding-block: var(--space-8);
+  }
+
+  .sitemap-head {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 700;
+    color: var(--color-on-dark);
+  }
+
+  /* p.sitemap-head is a label, not a link. */
+  p.sitemap-head {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-on-dark-muted);
+    font-weight: 600;
+  }
+
+  /* Every link is at least 44 px tall (project rule). Padding instead of a fixed
+     height keeps the same rhythm when a long label wraps to two lines. */
+  .sitemap li a {
+    display: block;
+    padding-block: 0.65rem;
+    min-height: 2.75rem;
+    color: var(--color-on-dark-muted);
+  }
+
+  @media (hover: hover) {
+    .sitemap li a:hover {
+      color: var(--color-on-dark);
+    }
+  }
+
+  /* Short single links sit two by two. */
+  .two-up {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+
+  /* ---- Legal, social, copyright ---- */
+  .footer-bottom {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid rgb(255 255 255 / 0.25);
   }
 
-  /* Footer list links are 44 px tall touch targets (project rule). */
-  .footer-block li a {
+  .inline-list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-6);
+  }
+
+  .inline-list a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
     min-width: 2.75rem;
   }
 
-  .footer-block a {
-    color: var(--color-text-muted);
-    text-decoration: none;
-  }
-
-  @media (hover: hover) {
-    .footer-block a:hover {
-      color: var(--color-text);
-      text-decoration: underline;
-    }
-  }
-
-  .sitemap-top {
-    font-weight: 600;
-  }
-
-  .sitemap-sub {
-    padding-left: var(--space-4);
-  }
-
-  /* Sitemap in two text columns from 32.5em, so the footer stays short.
-     Sections are never split across the columns. */
-  @media (min-width: 32.5em) {
-    .footer-block .sitemap {
-      display: block;
-      columns: 2;
-      column-gap: var(--space-6);
-    }
-
-    .sitemap > li {
-      break-inside: avoid;
-    }
-  }
-
-  .legal {
-    margin-top: var(--space-4);
-  }
-
   .copyright {
-    margin-top: var(--space-4);
+    margin-left: auto;
   }
 
-  @media (min-width: 45em) {
-    .footer-inner {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
-      gap: var(--space-8);
+  /* Windows high-contrast mode: keep the dividers visible. */
+  @media (forced-colors: active) {
+    .footer-top,
+    .footer-bottom {
+      border-color: CanvasText;
     }
   }
 </style>

@@ -118,15 +118,43 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
     </a>
 
     <script>
-      // Touch screens have no hover: while scrolling, highlight the big box
-      // (.highlight-box, see global.css) that crosses the middle of the screen.
-      if (window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(
-          (entries) =>
-            entries.forEach((entry) => entry.target.classList.toggle('is-centered', entry.isIntersecting)),
-          { rootMargin: '-45% 0px -45% 0px' }, // a thin strip across the middle
-        );
-        document.querySelectorAll('.highlight-box').forEach((box) => observer.observe(box));
+      // Touch screens have no hover: while scrolling, highlight the ONE big box
+      // (.highlight-box, see global.css) closest to the middle of the screen.
+      if (window.matchMedia('(hover: none)').matches) {
+        const boxes = [...document.querySelectorAll('.highlight-box')];
+        let current = null;
+        let queued = false;
+        const pick = () => {
+          queued = false;
+          const middle = window.innerHeight / 2;
+          let best = null;
+          let bestDistance = Infinity;
+          for (const box of boxes) {
+            const r = box.getBoundingClientRect();
+            // Only boxes that cover the middle band of the screen count.
+            if (r.bottom < middle - window.innerHeight * 0.1 || r.top > middle + window.innerHeight * 0.1) continue;
+            const distance = Math.abs((r.top + r.bottom) / 2 - middle);
+            if (distance < bestDistance) {
+              best = box;
+              bestDistance = distance;
+            }
+          }
+          if (best === current) return;
+          current?.classList.remove('is-centered');
+          best?.classList.add('is-centered');
+          current = best;
+        };
+        const queue = () => {
+          if (!queued) {
+            queued = true;
+            requestAnimationFrame(pick);
+          }
+        };
+        if (boxes.length > 0) {
+          window.addEventListener('scroll', queue, { passive: true });
+          window.addEventListener('resize', queue);
+          pick();
+        }
       }
 
       // Show the "back to the top" button only after the page is scrolled down,

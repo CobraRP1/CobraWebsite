@@ -49,6 +49,14 @@
   /* MBS green: DECORATION ONLY (bars, highlights) — never text, never the only
      sign of a state (1.79:1 on white). */
   --color-deco: #afca0b;
+  /* Soft green glow ("shimmer") around a highlighted box. Decoration only. */
+  --color-deco-glow: rgba(175, 202, 11, 0.45);
+  /* Podcast page ("Prof of Concept" look): warm light grey, near-black ink,
+     deep red full stop (decoration only). Ink on bg ≈ 15:1. */
+  --color-poc-bg: #eeeae6;
+  --color-poc-ink: #141414;
+  --color-poc-accent: #8c1c1c;
+
   /* How far the homepage tiles reach up into the dark hero. */
   --overlap: 3rem;
 
@@ -349,15 +357,57 @@ a:focus-visible {
   opacity: 1;
 }
 
+/* The green shimmer: a soft green glow around the whole box. Only a shadow,
+   so the layout never moves. */
+.highlight-box.is-centered,
+.highlight-box:focus-within {
+  box-shadow: 0 0 0 1px var(--color-deco), 0 0.5rem 1.75rem var(--color-deco-glow);
+}
+
+/* A focused box keeps the white focus halo (global :focus-visible) plus the glow. */
+.highlight-box:focus-visible {
+  box-shadow: 0 0 0 6px var(--color-focus-halo), 0 0.5rem 1.75rem var(--color-deco-glow);
+}
+
 @media (hover: hover) {
   .highlight-box:hover::after {
     opacity: 1;
   }
+
+  .highlight-box:hover {
+    box-shadow: 0 0 0 1px var(--color-deco), 0 0.5rem 1.75rem var(--color-deco-glow);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .highlight-box {
+    transition: box-shadow 0.3s ease;
+  }
+
   .highlight-box::after {
     transition: opacity 0.2s ease;
+    /* A light sweep runs once across the bar when it appears. */
+    background: linear-gradient(90deg, var(--color-deco) 40%, #e4f28a 50%, var(--color-deco) 60%) 100% 0 / 300% 100%;
+  }
+
+  .highlight-box.is-centered::after,
+  .highlight-box:focus-within::after {
+    animation: deco-sweep 0.9s ease-out;
+  }
+
+  @media (hover: hover) {
+    .highlight-box:hover::after {
+      animation: deco-sweep 0.9s ease-out;
+    }
+  }
+}
+
+@keyframes deco-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
   }
 }
 

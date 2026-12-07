@@ -30,11 +30,15 @@ const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '
       </p>
       {
         site.audiences && site.audiences.length > 0 && (
-          <nav class="audiences" aria-label="Shortcuts by audience">
+          <nav class="audiences" aria-labelledby="audiences-title">
+            <p class="audiences-title" id="audiences-title">Start here</p>
             <ul>
               {site.audiences.map((a) => (
                 <li>
-                  <a href={href(a.path)}>{a.label}</a>
+                  <a href={href(a.path)}>
+                    <span>{a.label}</span>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -149,38 +153,94 @@ const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '
   }
 
   /* Audience shortcuts: outlined white buttons on the dark hero, 44 px tall. */
+  /* Audience shortcuts: a list of full-width rows with an arrow, divided by
+     thin lines. Mobile: one per row; 2 columns from 40em, 4 from 64em. */
   .audiences {
-    margin-top: var(--space-8);
+    margin-top: var(--space-12);
+  }
+
+  .audiences-title {
+    font-size: var(--text-meta);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-on-dark-muted);
+    margin-bottom: var(--space-2);
   }
 
   .audiences ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-8);
+    border-top: 1px solid rgb(255 255 255 / 0.3);
+  }
+
+  .audiences li {
+    border-bottom: 1px solid rgb(255 255 255 / 0.3);
   }
 
   .audiences a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    min-height: 2.75rem;
-    padding: var(--space-2) var(--space-4);
-    border: 2px solid var(--color-on-dark);
-    border-radius: 999px;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 3.5rem;
+    padding-block: var(--space-3);
     color: var(--color-on-dark);
+    font-size: var(--text-lg);
+    font-weight: 600;
     text-decoration: none;
-    font-weight: 500;
+  }
+
+  .audiences svg {
+    flex: 0 0 auto;
+    color: var(--color-deco);
   }
 
   @media (hover: hover) {
-    .audiences a:hover {
-      background: var(--color-on-dark);
-      color: var(--color-dark);
+    .audiences a:hover span {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
   }
 
-  .audiences a:focus-visible {
-    background: var(--color-on-dark);
-    color: var(--color-dark);
+  @media (prefers-reduced-motion: no-preference) {
+    .audiences svg {
+      transition: transform 0.2s ease;
+    }
+
+    .audiences a:focus-visible svg {
+      transform: translateX(0.25rem);
+    }
+
+    @media (hover: hover) {
+      .audiences a:hover svg {
+        transform: translateX(0.25rem);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .audiences ul,
+    .audiences li {
+      border-color: CanvasText;
+    }
+
+    .audiences svg {
+      color: LinkText;
+    }
+  }
+
+  @media (min-width: 40em) {
+    .audiences ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .audiences ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 
   .explore-title {
