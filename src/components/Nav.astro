@@ -1,4 +1,16 @@
 ---
+/**
+ * Site header with the primary navigation (APG "disclosure navigation" pattern).
+ *
+ * - Mobile first: below 64em the list sits in a panel behind a "Menu" button.
+ *   From 64em it is a horizontal bar.
+ * - Items with a submenu are two controls: the link (goes to the page) and a
+ *   separate toggle button (opens the submenu). Nothing opens on hover alone,
+ *   so mouse, touch and keyboard behave the same (WCAG 1.4.13, 2.1.1).
+ * - Esc closes the open submenu / panel and returns focus to its button.
+ * - Without JavaScript every link is shown as a plain nested list.
+ * - All controls are at least 44 × 44 px (project rule).
+ */
 import { site } from '../lib/content';
 import { href, isActive } from '../lib/site';
 
@@ -10,12 +22,12 @@ const { lang } = Astro.props;
 const current = Astro.url.pathname;
 ---
 
-<header class="site-header" id="top" lang={lang}>
+<header class="site-header" lang={lang}>
   <div class="container header-inner">
     <a class="wordmark" href={href('/')}>
       {
-        /* Official COBRA logo (wordmark + subtext). Falls back to the text
-           wordmark below if site.logo is null. */
+        /* COBRA logo (wordmark + subtext). Falls back to the text wordmark below
+           if site.logo is null. */
         site.logo ? (
           <img class="logo-img" src={href(site.logo)} alt={site.name} width="720" height="384" />
         ) : (
@@ -27,36 +39,71 @@ const current = Astro.url.pathname;
       }
     </a>
 
-    <nav aria-label="Primary">
-      <ul>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-expanded="false"
+      aria-controls="primary-nav-list"
+      hidden
+    >
+      <svg
+        class="menu-icon"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path class="menu-icon-open" d="M4 6h16M4 12h16M4 18h16" />
+        <path class="menu-icon-close" d="M6 6l12 12M18 6L6 18" />
+      </svg>
+      <span>Menu</span>
+    </button>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul id="primary-nav-list" class="nav-list">
         {
-          site.nav.map((item) => (
-            <li class={item.submenu ? 'has-submenu' : undefined}>
-              <a
-                href={href(item.path)}
-                aria-current={isActive(item.path, current) ? 'page' : undefined}
-                aria-haspopup={item.submenu ? 'true' : undefined}
-              >
-                {item.label}
+          site.nav.map((item, i) => (
+            <li class:list={['nav-item', { 'has-submenu': item.submenu }]}>
+              <div class="nav-row">
+                <a
+                  class="nav-link"
+                  href={href(item.path)}
+                  aria-current={isActive(item.path, current) ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
                 {item.submenu && (
-                  <svg
-                    class="caret"
-                    width="10"
-                    height="10"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
+                  <button
+                    type="button"
+                    class="submenu-toggle"
+                    aria-expanded="false"
+                    aria-controls={`submenu-${i}`}
+                    hidden
                   >
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
+                    <span class="visually-hidden">{item.label} submenu</span>
+                    <svg
+                      class="caret"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
                 )}
-              </a>
+              </div>
               {item.submenu && (
-                <ul class="submenu">
+                <ul class="submenu" id={`submenu-${i}`}>
                   {item.submenu.map((sub) => (
                     <li>
                       <a href={href(sub.path)}>{sub.label}</a>
@@ -73,57 +120,105 @@ const current = Astro.url.pathname;
 </header>
 
 <script>
-  // Touch devices have no hover: make the parent nav item toggle its dropdown
-  // on tap instead of navigating. On devices with hover (desktop), the link
-  // navigates normally and CSS handles the hover menu.
-  const tapMode = window.matchMedia('(hover: none)');
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const menuButton = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+  const list = header?.querySelector<HTMLElement>('#primary-nav-list');
+  const toggles = Array.from(
+    header?.querySelectorAll<HTMLButtonElement>('.submenu-toggle') ?? [],
+  );
 
-  const closeAll = (except: Element | null) => {
-    document.querySelectorAll('.has-submenu.is-open').forEach((li) => {
-      if (li === except) return;
-      li.classList.remove('is-open');
-      li.querySelector(':scope > a')?.setAttribute('aria-expanded', 'false');
+  if (header && menuButton && list) {
+    const desktop = window.matchMedia('(min-width: 64em)');
+
+    // Switch from the no-JS layout to the enhanced one.
+    header.classList.add('is-enhanced');
+    menuButton.hidden = false;
+    toggles.forEach((t) => (t.hidden = false));
+
+    const setSubmenu = (toggle: HTMLButtonElement, open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.closest('.nav-item')?.classList.toggle('is-open', open);
+    };
+    const closeSubmenus = (except?: HTMLButtonElement) =>
+      toggles.forEach((t) => t !== except && setSubmenu(t, false));
+
+    const setPanel = (open: boolean) => {
+      menuButton.setAttribute('aria-expanded', String(open));
+      header.classList.toggle('menu-open', open);
+      if (!open) closeSubmenus();
+    };
+
+    menuButton.addEventListener('click', () =>
+      setPanel(menuButton.getAttribute('aria-expanded') !== 'true'),
+    );
+
+    toggles.forEach((toggle) =>
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        // On the desktop bar only one dropdown is open at a time.
+        if (desktop.matches) closeSubmenus(toggle);
+        setSubmenu(toggle, open);
+      }),
+    );
+
+    // Esc: close the innermost open thing and put focus back on its button.
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openToggle = toggles.find((t) => t.getAttribute('aria-expanded') === 'true');
+      if (openToggle) {
+        setSubmenu(openToggle, false);
+        openToggle.focus();
+      } else if (menuButton.getAttribute('aria-expanded') === 'true') {
+        setPanel(false);
+        menuButton.focus();
+      }
     });
-  };
 
-  document.querySelectorAll('.has-submenu').forEach((li) => {
-    const link = li.querySelector(':scope > a');
-    if (!link) return;
-    link.addEventListener('click', (event) => {
-      if (!tapMode.matches) return; // desktop: follow the link
-      event.preventDefault();
-      const open = li.classList.toggle('is-open');
-      link.setAttribute('aria-expanded', open ? 'true' : 'false');
-      closeAll(li);
+    // Desktop: a click outside the header or focus leaving it closes dropdowns.
+    document.addEventListener('click', (event) => {
+      if (desktop.matches && event.target instanceof Node && !header.contains(event.target)) {
+        closeSubmenus();
+      }
     });
-  });
+    header.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (desktop.matches && !(next instanceof Node && header.contains(next))) closeSubmenus();
+    });
 
-  // Tap outside an open menu closes it.
-  document.addEventListener('click', (event) => {
-    if (!tapMode.matches) return;
-    if (!(event.target instanceof Element) || !event.target.closest('.has-submenu')) {
-      closeAll(null);
-    }
-  });
+    // A click on an in-page link (e.g. /about/#our-impact) closes the mobile panel.
+    list.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) setPanel(false);
+    });
+
+    // Crossing the breakpoint resets everything to closed.
+    desktop.addEventListener('change', () => setPanel(false));
+  }
 </script>
 
 <style>
   .site-header {
-    position: sticky;
-    top: 0;
     z-index: 100;
     border-bottom: 1px solid var(--color-border);
     /* Opaque background so scrolled content doesn't show through the sticky bar. */
     background: var(--color-bg);
   }
 
+  /* Sticky only when the viewport is tall enough (e.g. not on a phone in
+     landscape or at high zoom), so the header never hides most of the page. */
+  @media (min-height: 30em) {
+    .site-header {
+      position: sticky;
+      top: 0;
+    }
+  }
+
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-8);
-    padding-block: var(--space-4);
     flex-wrap: wrap;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
   }
 
   .wordmark {
@@ -133,7 +228,7 @@ const current = Astro.url.pathname;
   }
 
   .logo-img {
-    height: 62px;
+    height: 48px;
     width: auto;
   }
 
@@ -151,151 +246,236 @@ const current = Astro.url.pathname;
   }
 
   .wordmark-long {
-    font-size: var(--text-xs);
+    display: none;
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
     line-height: 1.3;
     max-width: 22rem;
   }
 
-  nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-6);
-  }
-
-  nav a {
-    color: var(--color-text-muted);
-    text-decoration: none;
-    font-size: var(--text-sm);
-    padding-block: var(--space-1);
-    border-bottom: 2px solid transparent;
-  }
-
-  nav a:hover {
-    color: var(--color-text);
-  }
-
-  nav a[aria-current='page'] {
-    color: var(--color-text);
-    border-bottom-color: var(--color-accent);
-  }
-
-  /* ---- Hover dropdown -------------------------------------------- */
-  .has-submenu {
-    position: relative;
-  }
-
-  .has-submenu > a {
+  /* ---- Menu button (mobile) --------------------------------------- */
+  .menu-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 0.3em;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-text-muted);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-meta);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .menu-toggle[hidden],
+  .submenu-toggle[hidden] {
+    display: none;
+  }
+
+  .menu-icon-close {
+    display: none;
+  }
+  .menu-open .menu-icon-open {
+    display: none;
+  }
+  .menu-open .menu-icon-close {
+    display: inline;
+  }
+
+  /* ---- Navigation list (mobile first: vertical) -------------------- */
+  .primary-nav {
+    flex-basis: 100%;
+  }
+
+  /* With JS the list is a panel that opens below the header bar. */
+  .is-enhanced .primary-nav {
+    display: none;
+  }
+  .is-enhanced.menu-open .primary-nav {
+    display: block;
+    /* The open panel scrolls on its own if it is taller than the screen. */
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-border);
+    padding-block: var(--space-2);
+  }
+
+  .nav-row {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+  }
+
+  .nav-link,
+  .submenu a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: var(--text-meta);
+  }
+
+  .nav-link {
+    flex: 1;
+    font-weight: 500;
+    padding-inline: var(--space-1);
+  }
+
+  .nav-link[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+    text-decoration-color: var(--color-accent);
+  }
+
+  .submenu-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    cursor: pointer;
   }
 
   .caret {
     transition: transform 0.15s ease;
   }
 
-  .has-submenu.is-open .caret {
+  .is-open .caret {
     transform: rotate(180deg);
   }
 
-  @media (hover: hover) {
-    .has-submenu:hover .caret,
-    .has-submenu:focus-within .caret {
-      transform: rotate(180deg);
-    }
-  }
-
   .submenu {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    z-index: 20;
-    min-width: 14rem;
-    margin: 0;
-    padding: var(--space-2);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    /* Hidden until the parent item is hovered or focused. */
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(4px);
-    transition:
-      opacity 0.15s ease,
-      transform 0.15s ease,
-      visibility 0.15s;
-  }
-
-  /* Shown via tap on touch devices (JS toggles .is-open)… */
-  .has-submenu.is-open > .submenu {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-  }
-
-  /* …and via hover / keyboard focus on devices that actually have hover. */
-  @media (hover: hover) {
-    .has-submenu:hover > .submenu,
-    .has-submenu:focus-within > .submenu {
-      opacity: 1;
-      visibility: visible;
-      transform: none;
-    }
+    padding-left: var(--space-4);
+    padding-bottom: var(--space-2);
   }
 
   .submenu a {
-    display: block;
-    padding: var(--space-2) var(--space-3);
-    border-bottom: none;
-    border-radius: calc(var(--radius) - 1px);
-    white-space: nowrap;
     color: var(--color-text-muted);
+    padding: var(--space-2);
   }
 
-  .submenu a:hover {
-    background: var(--color-surface);
-    color: var(--color-text);
+  /* With JS, submenus are closed until their toggle button opens them. */
+  .is-enhanced .submenu {
+    display: none;
+  }
+  .is-enhanced .is-open > .submenu {
+    display: flex;
   }
 
-  @media (max-width: 720px) {
-    .header-inner {
-      gap: var(--space-4);
+  @media (hover: hover) {
+    .nav-link:hover,
+    .submenu a:hover {
+      color: var(--color-text);
+      text-decoration: underline;
+    }
+
+    .submenu-toggle:hover,
+    .menu-toggle:hover {
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
+  }
+
+  /* ---- Tablet: bigger logo (keep in sync with --header-h) ----------- */
+  @media (min-width: 40em) {
+    .logo-img {
+      height: 62px;
     }
 
     .wordmark-long {
+      display: block;
+    }
+  }
+
+  /* ---- Desktop: horizontal bar with dropdowns ----------------------- */
+  @media (min-width: 64em) {
+    .header-inner {
+      flex-wrap: nowrap;
+      gap: var(--space-8);
+    }
+
+    .menu-toggle {
       display: none;
     }
 
-    .logo-img {
-      height: 48px;
+    .primary-nav,
+    .is-enhanced .primary-nav {
+      display: block;
+      flex-basis: auto;
+      max-height: none;
+      overflow: visible;
     }
 
-    nav ul {
-      gap: var(--space-4);
+    .nav-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      column-gap: var(--space-4);
+      border-top: none;
+      padding-block: 0;
     }
 
-    /* Touch: tapping "Research" toggles a full-width panel below the header
-       (JS adds .is-open). Anchor it to the header, not the individual item. */
-    .has-submenu {
-      position: static;
+    .nav-item {
+      position: relative;
     }
 
-    .submenu {
+    .nav-link {
+      color: var(--color-text-muted);
+      padding-inline: 0;
+    }
+
+    .nav-link[aria-current='page'] {
+      color: var(--color-text);
+    }
+
+    .submenu-toggle {
+      width: 2rem;
+    }
+
+    /* Dropdown panel under the item. Keeps a 44 px-tall row per link. */
+    .submenu,
+    .is-enhanced .is-open > .submenu {
+      position: absolute;
+      top: 100%;
       left: 0;
-      right: 0;
+      z-index: 20;
+      min-width: 14rem;
+      padding: var(--space-2);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    /* No JS on desktop: keep the submenu links reachable as a static list. */
+    .site-header:not(.is-enhanced) .submenu {
+      position: static;
       min-width: 0;
-      border-left: none;
-      border-right: none;
-      border-radius: 0;
+      box-shadow: none;
+      border: none;
+      padding: 0;
     }
 
     .submenu a {
-      white-space: normal;
+      padding-inline: var(--space-3);
+      border-radius: calc(var(--radius) - 1px);
     }
   }
 </style>

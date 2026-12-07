@@ -88,14 +88,17 @@ const socialLinks = Object.entries(site.social)
   .site-footer {
     border-top: 1px solid var(--color-border);
     margin-top: var(--space-24);
-    padding-block: var(--space-12);
-    font-size: var(--text-sm);
+    /* Extra room at the bottom so the fixed back-to-top button never covers
+       the last footer line. */
+    padding-block: var(--space-12) var(--space-24);
+    font-size: var(--text-meta);
   }
 
+  /* Mobile first: one column; three columns from 45em. */
   .footer-inner {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: var(--space-8);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
   }
 
   .footer-name {
@@ -107,7 +110,14 @@ const socialLinks = Object.entries(site.social)
   .footer-block ul {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+  }
+
+  /* Footer list links are 44 px tall touch targets (project rule). */
+  .footer-block li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
   }
 
   .footer-block a {
@@ -115,9 +125,11 @@ const socialLinks = Object.entries(site.social)
     text-decoration: none;
   }
 
-  .footer-block a:hover {
-    color: var(--color-text);
-    text-decoration: underline;
+  @media (hover: hover) {
+    .footer-block a:hover {
+      color: var(--color-text);
+      text-decoration: underline;
+    }
   }
 
   .legal {
@@ -128,10 +140,10 @@ const socialLinks = Object.entries(site.social)
     margin-top: var(--space-4);
   }
 
-  @media (max-width: 720px) {
+  @media (min-width: 45em) {
     .footer-inner {
-      grid-template-columns: 1fr;
-      gap: var(--space-6);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-8);
     }
   }
 </style>
