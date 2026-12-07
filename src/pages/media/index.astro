@@ -1,11 +1,11 @@
 ---
-import ExtLink from '../components/ExtLink.astro';
-import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
-import Placeholder from '../components/Placeholder.astro';
-import { media, site } from '../lib/content';
-import { formatDate } from '../lib/content';
-import { pageMeta } from '../lib/content';
+import ExtLink from '../../components/ExtLink.astro';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import { media, site } from '../../lib/content';
+import { formatDate } from '../../lib/content';
+import { pageMeta } from '../../lib/content';
 
 const meta = pageMeta('/media/');
 ---
@@ -15,7 +15,7 @@ const meta = pageMeta('/media/');
 
   <section class="section">
     <div class="container">
-      <h2 class="section-title">{media.inTheNews.title}</h2>
+      <h2 class="section-title" id="in-the-news">{media.inTheNews.title}</h2>
       {media.inTheNews.intro && <p class="prose intro">{media.inTheNews.intro}</p>}
       {
         media.inTheNews.items.length > 0 ? (
@@ -40,7 +40,7 @@ const meta = pageMeta('/media/');
 
   <section class="section">
     <div class="container prose">
-      <h2 class="section-title">{media.forJournalists.title}</h2>
+      <h2 class="section-title" id="for-journalists">{media.forJournalists.title}</h2>
       {media.forJournalists.intro && <p class="para">{media.forJournalists.intro}</p>}
       <p class="list-label">{media.forJournalists.listLabel}</p>
       <ul class="bullets">

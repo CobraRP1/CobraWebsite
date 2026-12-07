@@ -28,7 +28,7 @@ export interface SiteConfig {
   /** Shared, text-free background image of the homepage Explore tiles. */
   exploreImage?: string | null;
   /** Audience shortcuts in the homepage hero. */
-  audiences?: { label: string; path: string }[];
+  audiences?: { label: string; path: string; icon?: string }[];
   legalNav: NavItem[];
   social: {
     linkedin: string | null;

@@ -1,0 +1,99 @@
+---
+/**
+ * "Home › Section › Page" trail at the top of every page except the homepage
+ * (WCAG 2.4.8 Location; one tap back to the start page on phones).
+ * Labels come from site.yaml (nav, sub-menus, footer and legal lists), so they
+ * always match the menus. Pages unknown to site.yaml (404) get no trail.
+ */
+import { site } from '../lib/content';
+import { href } from '../lib/site';
+
+interface Props {
+  /** Path of the page, e.g. '/media/podcast/'. */
+  path: string;
+  lang?: string;
+}
+
+const { path, lang } = Astro.props;
+
+const known = [
+  ...site.nav,
+  ...site.nav.flatMap((item) => item.submenu ?? []),
+  ...site.secondaryNav,
+  ...site.legalNav,
+];
+const labelFor = (p: string) =>
+  known.find((item) => item.path === p) ?? (site.pages?.[p] ? { label: site.pages[p].title, lang: undefined } : undefined);
+
+// '/media/podcast/' -> ['/media/', '/media/podcast/']
+const parts = path.split('/').filter(Boolean);
+const trail = parts
+  .map((_, i) => '/' + parts.slice(0, i + 1).join('/') + '/')
+  .map((p) => ({ path: p, item: labelFor(p) }))
+  .filter((t) => t.item);
+const show = path !== '/' && trail.length > 0 && trail[trail.length - 1].path === path;
+---
+
+{
+  show && (
+    <nav class="breadcrumb" aria-label="Breadcrumb" lang={lang} data-pagefind-ignore="all">
+      <div class="container">
+        <ol>
+          <li>
+            <a href={href('/')}>Home</a>
+          </li>
+          {trail.map((t, i) =>
+            i === trail.length - 1 ? (
+              <li aria-current="page" lang={'lang' in t.item! ? t.item!.lang : undefined}>
+                {t.item!.label}
+              </li>
+            ) : (
+              <li>
+                <a href={href(t.path)}>{t.item!.label}</a>
+              </li>
+            ),
+          )}
+        </ol>
+      </div>
+    </nav>
+  )
+}
+
+<style>
+  .breadcrumb {
+    padding-top: var(--space-4);
+    font-size: var(--text-meta);
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text-muted);
+  }
+
+  /* Separator: decorative, drawn with CSS so screen readers don't read it. */
+  li + li::before {
+    content: '';
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-inline: 0.75em;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    color: var(--color-link);
+  }
+</style>

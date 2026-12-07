@@ -13,7 +13,11 @@ interface Props {
 
 const { related } = Astro.props;
 const items = related
-  .map((path) => [...site.nav, ...site.secondaryNav].find((item) => item.path === path))
+  .map((path) =>
+    [...site.nav, ...site.nav.flatMap((item) => item.submenu ?? []), ...site.secondaryNav].find(
+      (item) => item.path === path,
+    ),
+  )
   .filter((item): item is NonNullable<typeof item> => Boolean(item));
 ---
 

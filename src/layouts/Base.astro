@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import RelatedPages from '../components/RelatedPages.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { site } from '../lib/content';
 import { href } from '../lib/site';
 
@@ -92,6 +93,7 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
     <a class="skip-link" href="#main" lang={chromeLang}>Skip to content</a>
     <Nav lang={chromeLang} />
     <main id="main" tabindex="-1" data-pagefind-body={searchable ? '' : undefined}>
+      <Breadcrumb path={pageKey} lang={chromeLang} />
       <slot />
       <RelatedPages related={related} />
     </main>
@@ -158,8 +160,15 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
       }
 
       // Show the "back to the top" button only after the page is scrolled down,
-      // and scroll to the very top when it's clicked.
+      // and scroll to the very top when it's clicked. On pages with an
+      // "On this page" list (#contents) it goes back to that list instead.
       const backToTop = document.querySelector('.back-to-top');
+      const contents = document.getElementById('contents');
+      if (backToTop && contents) {
+        backToTop.setAttribute('href', '#contents');
+        const label = backToTop.querySelector('.back-to-top-label');
+        if (label) label.textContent = 'Back to contents';
+      }
       if (backToTop) {
         const THRESHOLD = 400; // px scrolled before the button appears
         const update = () =>
@@ -171,7 +180,12 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
         backToTop.addEventListener('click', (event) => {
           event.preventDefault();
           const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+          if (contents) {
+            contents.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+            contents.focus({ preventScroll: true }); // keyboard/screen reader continue there
+          } else {
+            window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+          }
         });
       }
     </script>

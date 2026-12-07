@@ -36,17 +36,22 @@ logo: /assets/cobra-logo.png
 # TODO(Cobra): a dedicated 1200x630 share image. Until then, pages share with no image.
 ogImage: null
 
-# Shortcuts by audience in the homepage hero (each goes to a section page).
+# Shortcuts by audience: icon bar under the header on the homepage, and the
+# "Start here" column in the footer. icon: research | policy | business | media.
 # TODO(Cobra): confirm the wording and the target pages.
 audiences:
   - label: For researchers
     path: /research/
+    icon: research
   - label: For policymakers
     path: /policy/
+    icon: policy
   - label: For businesses
     path: /business/
+    icon: business
   - label: For journalists
     path: /media/
+    icon: media
 
 # Background of all homepage "Explore" tiles: the shared world map of the old
 # section tiles WITHOUT the burned-in section names (the name is real text under
@@ -113,6 +118,14 @@ nav:
     path: /media/
     blurb: Find media coverage, expert perspectives, and accessible research-driven analysis here.
     image: /assets/section-media.jpg
+    submenu:
+      - label: In the News
+        path: /media/#in-the-news
+      - label: For Journalists
+        path: /media/#for-journalists
+      - label: Podcast
+        path: /media/podcast/
+        blurb: "Prof of Concept: economic policy from A to Z, in German." # TODO(Cobra): confirm wording.
   - label: Events
     path: /events/
     blurb: Upcoming conferences, workshops, policy events and PhD events.
@@ -127,9 +140,6 @@ nav:
 secondaryNav:
   - label: News
     path: /news/
-  - label: Podcast
-    path: /podcast/
-    blurb: "Prof of Concept: economic policy from A to Z, in German." # TODO(Cobra): confirm wording.
 
 # Legal pages, in their own "Legal" list in the footer. German page names, so
 # they are marked lang: de for screen readers.
@@ -193,7 +203,7 @@ pages:
     title: Media
     heading: null
     description: "Media coverage and expert perspectives from {shortName} researchers."
-    related: [/podcast/, /events/, /research/]
+    related: [/media/podcast/, /events/, /research/]
   /events/:
     title: Events
     heading: Events
@@ -212,7 +222,7 @@ pages:
     title: Search
     heading: Search
     description: "Search the {shortName} website."
-  /podcast/:
+  /media/podcast/:
     title: Prof of Concept — Podcast
     heading: Prof of Concept
     description: "Prof of Concept: a German-language podcast on economic policy by a {shortName} researcher." # TODO(Cobra): confirm wording.
