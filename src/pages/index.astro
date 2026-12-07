@@ -274,7 +274,7 @@ const faces = people.groups
               {event.image && <img class="event-img" src={href(event.image)} width="640" height="480" alt="" loading="lazy" />}
               <div class="event-body">
                 <p class="event-meta">
-                  <span class="event-date">{event.dateText ?? formatDate(event.date)}</span>
+                  {event.dateText ?? formatDate(event.date)}
                   {event.kind && <> · {event.kind}</>}
                   {event.location && <> · {event.location}</>}
                 </p>
@@ -756,11 +756,6 @@ const faces = people.groups
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: 50% 50% var(--radius-lg) var(--radius-lg) / 30% 30% var(--radius-lg) var(--radius-lg);
-  }
-
-  .event-date {
-    font-weight: 700;
-    color: var(--color-primary-dark);
   }
 
   .event-meta {
