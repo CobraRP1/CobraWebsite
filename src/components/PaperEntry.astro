@@ -48,7 +48,14 @@ const link = paper.link ?? (paper.doi ? `https://doi.org/${paper.doi}` : null);
     text-decoration: none;
   }
 
-  .paper h3 a:hover {
+  @media (hover: hover) {
+    .paper h3 a:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+  }
+
+  .paper h3 a:focus-visible {
     color: var(--color-accent);
     text-decoration: underline;
   }

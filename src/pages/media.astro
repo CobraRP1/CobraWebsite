@@ -78,7 +78,14 @@ import { formatDate } from '../lib/content';
     text-decoration: none;
   }
 
-  .news-list a:hover {
+  @media (hover: hover) {
+    .news-list a:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+  }
+
+  .news-list a:focus-visible {
     color: var(--color-accent);
     text-decoration: underline;
   }

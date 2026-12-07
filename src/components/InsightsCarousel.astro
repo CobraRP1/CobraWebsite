@@ -177,7 +177,7 @@ const multiple = papers.length > 1;
     padding: 0;
     background: var(--color-surface);
     /* Control boundary needs 3:1 against the page (WCAG 1.4.11). */
-    border: 1px solid var(--color-text-muted);
+    border: 1px solid var(--color-control);
     border-radius: var(--radius);
     color: var(--color-text);
     cursor: pointer;
@@ -237,14 +237,15 @@ const multiple = papers.length > 1;
     width: 0.875rem;
     height: 0.875rem;
     border-radius: 50%;
-    /* Outline in the muted text colour keeps ≥ 3:1 against the page background. */
-    border: 2px solid var(--color-text-muted);
+    /* Ring in the control colour: ≥ 3:1 against the page (WCAG 1.4.11). */
+    border: 2px solid var(--color-control);
     background: transparent;
   }
 
+  /* Active = filled, inactive = ring: the state is shown by shape, not colour. */
   .dot.is-active::before {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
+    border-color: var(--color-focus);
+    background: var(--color-focus);
   }
 
   @media (hover: hover) {
@@ -252,12 +253,21 @@ const multiple = papers.length > 1;
       background: var(--color-bg);
     }
 
+    /* Hover strengthens the ring; it must not fill (would look active). */
     .dot:hover::before {
-      background: var(--color-border-strong);
+      border-color: var(--color-text);
+      border-width: 3px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .dot::before {
+      border-color: ButtonText;
     }
 
-    .dot.is-active:hover::before {
-      background: var(--color-accent);
+    .dot.is-active::before {
+      background: Highlight;
+      border-color: Highlight;
     }
   }
 

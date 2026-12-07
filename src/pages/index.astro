@@ -166,7 +166,14 @@ const nextEvents = upcoming.slice(0, 2);
     transition: border-color 0.15s ease;
   }
 
-  .tile:hover {
+  @media (hover: hover) {
+    .tile:hover {
+      border-color: var(--color-accent);
+      color: var(--color-text);
+    }
+  }
+
+  .tile:focus-visible {
     border-color: var(--color-accent);
     color: var(--color-text);
   }
@@ -205,14 +212,6 @@ const nextEvents = upcoming.slice(0, 2);
   .more {
     margin-top: var(--space-6);
     font-size: var(--text-meta);
-  }
-
-  .more a {
-    text-decoration: none;
-  }
-
-  .more a:hover {
-    text-decoration: underline;
   }
 
   @media (min-width: 45em) {

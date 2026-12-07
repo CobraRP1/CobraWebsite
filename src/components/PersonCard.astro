@@ -87,7 +87,14 @@ const initials = person.name
     text-decoration: none;
   }
 
-  h3 a:hover {
+  @media (hover: hover) {
+    h3 a:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+  }
+
+  h3 a:focus-visible {
     color: var(--color-accent);
     text-decoration: underline;
   }
