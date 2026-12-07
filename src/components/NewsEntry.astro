@@ -8,19 +8,25 @@ interface Props {
   item: NewsItem;
   /** Show the photo gallery (on /news/); the homepage band keeps it compact. */
   showImages?: boolean;
+  /** Heading level of the title: 2 on /news/ (directly under the h1), 3 inside
+      a section that already has an h2 (homepage). */
+  headingLevel?: 2 | 3;
 }
 
-const { item, showImages = false } = Astro.props;
+const { item, showImages = false, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const date = formatDate(item.date);
 const images = item.images ?? [];
 const linkHref = item.link ? href(item.link) : null;
 ---
 
 <article class="news-item">
-  {date && <p class="date muted">{date}</p>}
-  <h3>
+  {/* Title first in the source (screen readers hear it first); the date is shown
+      above it visually via CSS order. */}
+  <Heading class="news-title">
     {linkHref ? <a href={linkHref} rel={item.link?.startsWith('http') ? 'noopener' : undefined}>{item.title}</a> : item.title}
-  </h3>
+  </Heading>
+  {date && <p class="date muted"><time datetime={item.date ?? undefined}>{date}</time></p>}
   {item.body && <p class="body">{item.body}</p>}
 
   {
@@ -39,27 +45,37 @@ const linkHref = item.link ? href(item.link) : null;
 
 <style>
   .news-item {
+    display: flex;
+    flex-direction: column;
     padding-block: var(--space-4);
     border-bottom: 1px solid var(--color-border);
   }
 
   .date {
+    order: -1;
     font-size: var(--text-meta);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
-  h3 {
+  .news-title {
     font-size: var(--text-base);
     margin-top: var(--space-1);
   }
 
-  h3 a {
+  .news-title a {
     color: var(--color-text);
     text-decoration: none;
   }
 
-  h3 a:hover {
+  @media (hover: hover) {
+    .news-title a:hover {
+      color: var(--color-accent);
+      text-decoration: underline;
+    }
+  }
+
+  .news-title a:focus-visible {
     color: var(--color-accent);
     text-decoration: underline;
   }

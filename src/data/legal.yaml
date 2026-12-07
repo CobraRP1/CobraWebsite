@@ -28,6 +28,22 @@ supervisory_authority: null      # Aufsichtsbehörde, for public bodies
 responsible_for_content: null    # Inhaltlich verantwortlich
 data_protection_officer: null    # Datenschutzbeauftragte:r — usually the university's
 
+# Erklärung zur Barrierefreiheit (/barrierefreiheit/).
+# Every value is null on purpose: the statement is a legal text, and Claude does
+# not write legal texts (R-6). The page shows a visible placeholder for each
+# missing value. Section headings on the page must be checked against the
+# official template once the legal basis is decided.
+accessibility:
+  regime: null          # TODO(Cobra): L-BGG BW or BFSG? Depends on the operator (E-8).
+  status: null          # TODO(Cobra): conformity status, only after a real test.
+  prepared_on: null     # TODO(Cobra): date the statement was prepared (YYYY-MM-DD).
+  last_reviewed: null   # TODO(Cobra): date of the last review (YYYY-MM-DD).
+  method: null          # TODO(Cobra): self-assessment or external test?
+  feedback_email: null  # TODO(Cobra): contact address (E-9). Also used for feedback.
+  feedback_note: null   # TODO(Cobra): feedback text, from the legal/DSB side.
+  enforcement: null     # TODO(Cobra): enforcement body and contact details.
+  known_issues: []      # TODO(Cobra): list known non-accessible content after testing.
+
 # Factual, and true as long as we deploy to GitHub Pages. Update if hosting moves.
 hosting_note: >-
   This site is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr.

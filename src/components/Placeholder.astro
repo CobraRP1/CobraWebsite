@@ -5,14 +5,24 @@
  * The whole point: an empty section must LOOK empty to a visitor and to whoever
  * is filling the site in. It must never look like finished content, and it must
  * never be filled with plausible-sounding invented text.
+ *
+ * The label is real text (not CSS content), so screen readers announce it and
+ * it scales with the font size. Notes are English by default, also on the
+ * German legal pages, so they carry their own lang.
  */
 interface Props {
   /** What is missing and who needs to supply it. */
   note: string;
+  /** Language of the note (default English). */
+  lang?: 'en' | 'de';
+  /** Visible label above the note. */
+  label?: string;
 }
 
-const { note } = Astro.props;
+const { note, lang = 'en', label = 'Placeholder' } = Astro.props;
 ---
 
-{/* Notes are written in English, also on the German legal pages. */}
-<p class="placeholder" lang="en">{note}</p>
+<p class="placeholder" lang={lang}>
+  <span class="placeholder-label">{label}:</span>
+  {note}
+</p>

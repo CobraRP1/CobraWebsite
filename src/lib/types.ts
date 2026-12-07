@@ -22,6 +22,7 @@ export interface SiteConfig {
   nav: NavItem[];
   /** Pages outside the main sections; rendered in the footer. */
   secondaryNav: NavItem[];
+  legalNav: NavItem[];
   social: {
     linkedin: string | null;
     x: string | null;
@@ -40,8 +41,10 @@ export interface NavItem {
   blurb?: string | null;
   /** Tile image on the homepage "Explore" grid. */
   image?: string | null;
-  /** Header hover dropdown; items typically link to anchors on the target page. */
+  /** Header dropdown; items typically link to anchors on the target page. */
   submenu?: NavItem[];
+  /** Language of the label if it is not English (e.g. 'de' for legal pages). */
+  lang?: string;
 }
 
 export interface AboutCard {
@@ -244,4 +247,24 @@ export interface Legal {
   responsible_for_content: string | null;
   data_protection_officer: string | null;
   hosting_note: string | null;
+  accessibility: AccessibilityStatement;
+}
+
+/** Erklärung zur Barrierefreiheit — every field is filled by the team, never by Claude. */
+export interface AccessibilityStatement {
+  /** Legal basis / template (L-BGG BW or BFSG), see E-8. */
+  regime: string | null;
+  /** Conformity status (fully / partially / not compliant). */
+  status: string | null;
+  prepared_on: string | null;
+  last_reviewed: string | null;
+  /** How the assessment was made (self-assessment, external test …). */
+  method: string | null;
+  feedback_email: string | null;
+  /** Text inviting feedback; supplied by the team. */
+  feedback_note: string | null;
+  /** Enforcement / conciliation body and how to reach it. */
+  enforcement: string | null;
+  /** Known non-accessible content, one entry per issue. */
+  known_issues: string[];
 }

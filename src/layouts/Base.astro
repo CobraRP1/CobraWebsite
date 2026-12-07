@@ -62,7 +62,8 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
     {ogImage && <meta property="og:image" content={ogImage.toString()} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+    {/* "<" is escaped so a value like "</script>" in YAML can never end the tag. */}
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} is:inline />
 
     {
       /* GoatCounter analytics. The script is SELF-HOSTED (public/count.js) so the
@@ -83,7 +84,7 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
   <body id="top">
     <a class="skip-link" href="#main" lang={chromeLang}>Skip to content</a>
     <Nav lang={chromeLang} />
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer lang={chromeLang} />
@@ -165,7 +166,9 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
         font-size: var(--text-meta);
         font-weight: 500;
         text-decoration: none;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+        box-shadow: var(--shadow-sm);
+        /* Transparent border becomes visible in Windows high-contrast mode. */
+        border: 2px solid transparent;
         /* Hidden until the page is scrolled down; the script above toggles
            .is-visible. (No JS -> the button simply stays hidden.) */
         opacity: 0;

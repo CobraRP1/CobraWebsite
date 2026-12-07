@@ -1,0 +1,80 @@
+---
+/**
+ * Erklärung zur Barrierefreiheit.
+ *
+ * This is a legal text. Claude does not write legal texts (R-6), so the page is
+ * only a frame: every value comes from the `accessibility:` block in
+ * src/data/legal.yaml and renders as a visible placeholder while it is null.
+ * The section headings are working titles — check them against the official
+ * template once the legal basis (L-BGG BW or BFSG, see E-8) is decided.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Placeholder from '../components/Placeholder.astro';
+import { formatDate, legal, site } from '../lib/content';
+
+const a = legal.accessibility;
+const todo = (value: string | null, what: string) => value ?? `[${what} — TODO(Cobra)]`;
+---
+
+<Base
+  lang="de"
+  title="Erklärung zur Barrierefreiheit"
+  description={`Erklärung zur Barrierefreiheit — ${site.name}.`}
+>
+  <PageHeader title="Erklärung zur Barrierefreiheit" />
+
+  <section class="section">
+    <div class="container prose stack">
+      <Placeholder note="Frame only, no legal text yet. All values come from the accessibility block in src/data/legal.yaml and must be supplied and approved by the team (legal basis, status, test method, feedback address, enforcement body). Claude does not write this text. Section headings are working titles: check them against the official template." />
+
+      <h2>Rechtsgrundlage</h2>
+      <p>{todo(a.regime, 'Rechtsgrundlage / Muster')}</p>
+
+      <h2>Stand der Vereinbarkeit</h2>
+      <p>{todo(a.status, 'Konformitätsstatus')}</p>
+
+      <h2>Nicht barrierefreie Inhalte</h2>
+      {
+        a.known_issues.length > 0 ? (
+          <ul class="issues">
+            {a.known_issues.map((issue) => (
+              <li>{issue}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>[Liste bekannter Mängel — TODO(Cobra), erst nach einem echten Test]</p>
+        )
+      }
+
+      <h2>Erstellung</h2>
+      <p>
+        {a.prepared_on ? formatDate(a.prepared_on) : '[Datum der Erstellung — TODO(Cobra)]'}<br />
+        {a.last_reviewed ? formatDate(a.last_reviewed) : '[Datum der letzten Überprüfung — TODO(Cobra)]'}<br />
+        {todo(a.method, 'Methode der Bewertung')}
+      </p>
+
+      <h2>Feedback und Kontakt</h2>
+      {a.feedback_note && <p>{a.feedback_note}</p>}
+      <p>
+        {
+          a.feedback_email ? (
+            <a href={`mailto:${a.feedback_email}`}>{a.feedback_email}</a>
+          ) : (
+            '[Feedback-Adresse — TODO(Cobra)]'
+          )
+        }
+      </p>
+
+      <h2>Durchsetzungsverfahren</h2>
+      <p>{todo(a.enforcement, 'Durchsetzungs- bzw. Schlichtungsstelle')}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .issues {
+    list-style: disc;
+    padding-left: var(--space-6);
+  }
+</style>

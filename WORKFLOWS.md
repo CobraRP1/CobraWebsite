@@ -137,6 +137,34 @@ items:
 `src/data/about.yaml`: `intro` (also used as the homepage headline paragraph), `mission`, and
 any number of extra `sections`. Partners and funders live in `partners.yaml`.
 
+## Accessibility statement (Erklärung zur Barrierefreiheit)
+
+`/barrierefreiheit/` is a frame only. All values live in the `accessibility:` block of
+`src/data/legal.yaml` and show as visible placeholders while they are `null`. The text is a
+legal text: the team (legal/DSB side) supplies and approves it, not Claude.
+
+- After every accessibility fix or new feature, check whether `known_issues` needs an update,
+  and have the change approved.
+- Update `last_reviewed` whenever the statement is reviewed.
+
+## Rules for every change (accessibility and mobile first)
+
+These apply to every edit, including design changes:
+
+- Build for 360 px first; add larger layouts with `@media (min-width: …em)`. Grid columns use
+  `minmax(0, …)` or `minmax(min(…, 100%), 1fr)` so nothing scrolls sideways at 320 px.
+- No font-size token below `1rem` (16 px). The smallest is `--text-meta`.
+- Touch targets at least 44 × 44 px (buttons, menu items, footer links, carousel controls).
+- Links in running text stay underlined. Hover effects go inside `@media (hover: hover)` and
+  get a `:focus-visible` twin; nothing may be reachable by hover only.
+- Colours and shadows only as tokens in `src/styles/global.css`. Text contrast ≥ 4.5:1,
+  control outlines ≥ 3:1 (`--color-control`). No text on top of images or map graphics.
+- Motion only inside `@media (prefers-reduced-motion: no-preference)`. Nothing moves on its own.
+- Every `<img>` gets an `alt` (empty `alt=""` for pure decoration) and width/height
+  (`imageSize()` from `src/lib/image-size.ts`).
+- German text gets `lang="de"` (whole page via `<Base lang="de">`, single words via the
+  attribute).
+
 ---
 
 ## Bigger, one-off jobs

@@ -40,10 +40,10 @@ const socialLinks = Object.entries(site.social)
     </div>
 
     <div class="footer-block">
-      <nav aria-label="Footer">
+      <nav aria-label="Site">
         <ul>
           {
-            site.nav.map((item) => (
+            [...site.nav, ...site.secondaryNav].map((item) => (
               <li>
                 <a href={href(item.path)}>{item.label}</a>
               </li>
@@ -67,18 +67,19 @@ const socialLinks = Object.entries(site.social)
           </ul>
         )
       }
-      <ul class="legal">
-        {
-          site.secondaryNav.map((item) => (
-            <li>
-              <a href={href(item.path)}>{item.label}</a>
-            </li>
-          ))
-        }
-        {/* German page names: marked lang="de" so screen readers pronounce them correctly. */}
-        <li><a href={href('/impressum/')} lang="de">Impressum</a></li>
-        <li><a href={href('/datenschutz/')} lang="de">Datenschutz</a></li>
-      </ul>
+      <nav aria-label="Legal">
+        <ul class="legal">
+          {
+            site.legalNav.map((item) => (
+              <li>
+                <a href={href(item.path)} lang={item.lang}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
       <p class="muted copyright">© {year} {site.shortName}</p>
     </div>
   </div>

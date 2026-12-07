@@ -105,6 +105,19 @@ secondaryNav:
   - label: News
     path: /news/
 
+# Legal pages, in their own "Legal" list in the footer. German page names, so
+# they are marked lang: de for screen readers.
+legalNav:
+  - label: Impressum
+    path: /impressum/
+    lang: de
+  - label: Datenschutz
+    path: /datenschutz/
+    lang: de
+  - label: Barrierefreiheit
+    path: /barrierefreiheit/
+    lang: de
+
 social:
   linkedin: https://www.linkedin.com/company/cobra-mannheim/
   x: null
