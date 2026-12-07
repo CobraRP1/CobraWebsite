@@ -27,6 +27,8 @@ export interface SiteConfig {
   banner?: ImageRef | null;
   /** Shared, text-free background image of the homepage Explore tiles. */
   exploreImage?: string | null;
+  /** Homepage story chapters (order, labels, pictures); texts come from the section files. */
+  story?: StoryChapter[];
   /** Audience shortcuts in the homepage hero. */
   audiences?: { label: string; path: string; icon?: string }[];
   legalNav: NavItem[];
@@ -39,6 +41,16 @@ export interface SiteConfig {
   };
   /** GoatCounter site code; null keeps analytics off entirely. */
   goatcounter: string | null;
+}
+
+export interface StoryChapter {
+  id: 'data' | 'research' | 'impact' | 'people';
+  label: string;
+  /** Own heading; otherwise the section's heading is used. */
+  title?: string | null;
+  path: string | null;
+  linkLabel: string | null;
+  image: string | null;
 }
 
 export interface Podcast {

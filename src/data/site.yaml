@@ -53,6 +53,35 @@ audiences:
     path: /media/
     icon: media
 
+# Homepage story, in reading order: question (hero) -> data -> research ->
+# who we work with -> people. Only order, labels, headings and pictures live
+# here; each chapter's text is taken VERBATIM from the section's own file
+# (data-tools.yaml intro, research.yaml intro, nav blurbs, people.yaml intro).
+# image: decorative picture of the chapter (alt=""). TODO(Cobra): the graphics
+# are placeholders until the photos are chosen (next step).
+story:
+  - id: data
+    label: Data
+    path: /data-tools/
+    linkLabel: Explore data and tools
+    image: /assets/tiles/data-tools.svg
+  - id: research
+    label: Research
+    path: /research/
+    linkLabel: More about our research
+    image: /assets/tiles/research.svg
+  - id: impact
+    label: Impact
+    title: Who we work with # TODO(Cobra): heading suggested by Claude, please confirm.
+    path: null
+    linkLabel: null
+    image: null
+  - id: people
+    label: People
+    path: /people/
+    linkLabel: Meet the team
+    image: null
+
 # Homepage tiles use `tile` (graphics from scripts/make-tiles.mjs). The old
 # map image stays for reference only.
 exploreImage: null

@@ -3,15 +3,24 @@ import Base from '../layouts/Base.astro';
 import NewsEntry from '../components/NewsEntry.astro';
 import EventEntry from '../components/EventEntry.astro';
 import Placeholder from '../components/Placeholder.astro';
-import { site, about, news, events, splitEvents } from '../lib/content';
-import { imageSize } from '../lib/image-size';
+import {
+  site,
+  about,
+  news,
+  events,
+  splitEvents,
+  dataTools,
+  research,
+  people,
+  selectedPapers,
+} from '../lib/content';
 import { href } from '../lib/site';
+import type { NavItem } from '../lib/types';
 
 const { upcoming } = splitEvents(events);
 const latestNews = news.slice(0, 3);
 const nextEvents = upcoming.slice(0, 2);
 
-// of it (Europe hub, Africa, South America, the lines over the Atlantic …).
 // Simple line icons for the audience bar (drawn for this site; 24×24 grid).
 const icons: Record<string, string> = {
   research: 'M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z',
@@ -21,25 +30,40 @@ const icons: Record<string, string> = {
   default: 'M5 12h14M13 6l6 6-6 6',
 };
 
-// Homepage tiles: every section and sub-page that has a tile graphic, in menu
-// order. The first (About) is the large tile.
-const tiles = [...site.nav, ...site.nav.flatMap((item) => item.submenu ?? [])].filter((item) => item.tile);
+// The story: question (hero) -> data -> research -> who we work with -> people.
+// Order, labels and pictures from site.yaml `story`; every text below is the
+// section's own (verbatim) text from its YAML file.
+const allNav: NavItem[] = [...site.nav, ...site.nav.flatMap((item) => item.submenu ?? [])];
+const navItem = (path: string) => allNav.find((item) => item.path === path);
+const chapter = (id: string) => site.story?.find((c) => c.id === id);
+
+const data = chapter('data');
+const res = chapter('research');
+const impact = chapter('impact');
+const team = chapter('people');
+
+const paper = selectedPapers[0];
+const partners = ['/policy/', '/business/', '/media/', '/media/podcast/']
+  .map(navItem)
+  .filter((item): item is NavItem => Boolean(item));
+// Portrait row: the first people with a photo, in the order of people.yaml.
+const faces = people.groups
+  .flatMap((g) => g.members)
+  .filter((m) => m.photo)
+  .slice(0, 5);
 ---
 
 <Base>
-  {/* Dark-blue hero. The "Explore" heading is still inside the dark block; the
-      tiles below reach up into it (negative margin in normal flow, so nothing
-      overlaps at 200 % zoom or on small screens — the overlap just shrinks). */}
+  {/* Chapter 0, the question: dark-blue hero. The "What we do" card below
+      reaches up into it (negative margin in normal flow, so nothing overlaps
+      at 200 % zoom or on small screens — the overlap just shrinks). */}
   <section class="hero section--dark">
     <div class="container">
       <p class="eyebrow">{site.name}</p>
       <h1>{site.tagline}</h1>
       <p class="lede prose">{site.description}</p>
-      <p class="cta">
-        <a class="link-more" href={href('/about/')}>About the center</a>
-      </p>
       {/* Audience shortcuts: a white card inside the hero, icon above the
-          label (like a chapter bar). Icons are decorative; the text is the link name. */}
+          label. Icons are decorative; the text is the link name. */}
       {
         site.audiences && site.audiences.length > 0 && (
           <nav class="audiences" aria-label="Shortcuts by audience">
@@ -58,31 +82,145 @@ const tiles = [...site.nav, ...site.nav.flatMap((item) => item.submenu ?? [])].f
           </nav>
         )
       }
-      <h2 class="section-title explore-title" id="explore-title">Our areas</h2>
     </div>
   </section>
 
-  <section class="explore" aria-labelledby="explore-title">
+  <section class="intro" aria-labelledby="intro-title">
     <div class="container">
-      <div class="explore-grid">
+      <div class="intro-card">
+        <h2 class="section-title" id="intro-title">What We Do</h2>
         {
-          tiles.map((item) => (
-            <a class="tile highlight-box" href={href(item.path)}>
-              <div class="tile-media">
-                <img src={href(item.tile!)} width="640" height="360" alt="" loading="lazy" />
-              </div>
-              <div class="tile-text">
-                <h3>{item.label}</h3>
-                {item.blurb && <p class="muted">{item.blurb}</p>}
-              </div>
-            </a>
-          ))
+          about.intro ? (
+            <div class="prose">
+              <p>{about.intro}</p>
+              <p class="more">
+                <a class="link-more" href={href('/about/')}>More about COBRA</a>
+              </p>
+            </div>
+          ) : (
+            <Placeholder note="Add `intro` in src/data/about.yaml." />
+          )
         }
       </div>
     </div>
   </section>
 
-  <section class="section section--band edge-arch">
+  {
+    data && (
+      <section class="chapter" aria-labelledby="ch-data">
+        <div class="container chapter-grid">
+          {data.image && (
+            <div class="chapter-media">
+              <img src={href(data.image)} width="640" height="360" alt="" loading="lazy" />
+            </div>
+          )}
+          <div class="chapter-text">
+            <p class="chapter-label">{data.label}</p>
+            <h2 class="section-title" id="ch-data">{data.title ?? site.pages['/data-tools/']?.heading ?? 'Data & Tools'}</h2>
+            {dataTools.intro && <p class="prose">{dataTools.intro}</p>}
+            {data.path && (
+              <p class="more">
+                <a class="link-more" href={href(data.path)}>{data.linkLabel ?? 'Data & Tools'}</a>
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    res && (
+      <section class="chapter chapter--plane edge-arch" aria-labelledby="ch-research">
+        <div class="container chapter-grid chapter--flip">
+          {res.image && (
+            <div class="chapter-media">
+              <img src={href(res.image)} width="640" height="360" alt="" loading="lazy" />
+            </div>
+          )}
+          <div class="chapter-text">
+            <p class="chapter-label">{res.label}</p>
+            <h2 class="section-title" id="ch-research">{res.title ?? research.title}</h2>
+            {research.intro[0] && <p class="prose">{research.intro[0]}</p>}
+            {paper && (
+              <div class="paper-card">
+                <p class="paper-kicker">Featured paper</p>
+                <h3 class="paper-title">{paper.title}</h3>
+                <p class="muted">
+                  {paper.authors.join(', ')}
+                  {paper.outlet && <><br />{paper.outlet}{paper.year && <>, {paper.year}</>}</>}
+                </p>
+                {paper.insight && (
+                  <p class="paper-link">
+                    <a class="link-more" href={href('/research/#research-insights')}>
+                      Read the research insight<span class="visually-hidden">: {paper.title}</span>
+                    </a>
+                  </p>
+                )}
+              </div>
+            )}
+            {res.path && (
+              <p class="more">
+                <a class="link-more" href={href(res.path)}>{res.linkLabel ?? 'Research'}</a>
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    impact && partners.length > 0 && (
+      <section class="chapter edge-arch" aria-labelledby="ch-impact">
+        <div class="container">
+          <p class="chapter-label">{impact.label}</p>
+          <h2 class="section-title" id="ch-impact">{impact.title ?? 'Who we work with'}</h2>
+          <ul class="partner-grid">
+            {partners.map((item) => (
+              <li>
+                <a class="partner highlight-box" href={href(item.path)}>
+                  {item.tile && <img src={href(item.tile)} width="640" height="360" alt="" loading="lazy" />}
+                  <span class="partner-text">
+                    <span class="partner-name">{item.label}</span>
+                    {item.blurb && <span class="partner-blurb">{item.blurb}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    team && (
+      <section class="chapter chapter--plane edge-arch" aria-labelledby="ch-people">
+        <div class="container chapter-grid">
+          {faces.length > 0 && (
+            <ul class="faces" aria-hidden="true">
+              {faces.map((p) => (
+                <li><img src={href(p.photo!)} width="360" height="360" alt="" loading="lazy" /></li>
+              ))}
+            </ul>
+          )}
+          <div class="chapter-text">
+            <p class="chapter-label">{team.label}</p>
+            <h2 class="section-title" id="ch-people">{team.title ?? site.pages['/people/']?.heading ?? 'People'}</h2>
+            {people.intro && <p class="prose">{people.intro}</p>}
+            {team.path && (
+              <p class="more">
+                <a class="link-more" href={href(team.path)}>{team.linkLabel ?? 'People'}</a>
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section section--band edge-arch spotlight">
     <div class="container two-col">
       <div>
         <h2 class="section-title">In the Spotlight</h2>
@@ -126,46 +264,52 @@ const tiles = [...site.nav, ...site.nav.flatMap((item) => item.submenu ?? [])].f
     </div>
   </section>
 
-  <div class="banner">
-    {site.banner && <img src={href(site.banner.src)} {...imageSize(site.banner.src)} alt={site.banner.alt ?? ''} loading="lazy" />}
-  </div>
-
-  <section class="section">
+  {/* All sections at a glance (replaces the big tile grid). */}
+  <section class="chapter edge-arch areas" aria-labelledby="areas-title">
     <div class="container">
-      <h2 class="section-title">What We Do</h2>
-      {
-        about.intro ? (
-          <div class="prose">
-            <p>{about.intro}</p>
-            <p class="more">
-              <a class="link-more" href={href('/about/')}>More about COBRA</a>
-            </p>
-          </div>
-        ) : (
-          <Placeholder note="Add `intro` in src/data/about.yaml." />
-        )
-      }
+      <h2 class="section-title" id="areas-title">All areas</h2>
+      <ul class="area-list">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={href(item.path)}>
+                <span class="area-name">{item.label}</span>
+                {item.blurb && <span class="area-blurb">{item.blurb}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 </Base>
 
 <style>
   .hero {
-    padding-block: var(--space-16) calc(var(--overlap) + var(--space-6));
+    padding-block: var(--space-16) calc(var(--story-overlap) + var(--space-8));
   }
 
   .hero h1 {
     color: var(--color-on-dark);
+    max-width: 22ch;
+  }
+
+  .eyebrow {
+    font-size: var(--text-meta);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-4);
+  }
+
+  .hero .lede {
+    margin-top: var(--space-6);
   }
 
   /* Audience card: white box in the dark hero, icon above the label.
-     Mobile first: 2 × 2; one row of 4 from 40em. Inside the card the normal
-     (light-background) colours apply again. */
+     Mobile first: 2 × 2; one row of 4 from 40em. */
   .audiences {
     margin-top: var(--space-8);
     background: var(--color-surface);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
     /* Visible edge in Windows high-contrast mode. */
     border: 1px solid transparent;
   }
@@ -189,7 +333,6 @@ const tiles = [...site.nav, ...site.nav.flatMap((item) => item.submenu ?? [])].f
     font-weight: 600;
   }
 
-  /* Focus ring inside the white card: dark blue on white. */
   .audiences a:focus-visible {
     outline-color: var(--color-primary-dark);
     outline-offset: -4px;
@@ -209,126 +352,213 @@ const tiles = [...site.nav, ...site.nav.flatMap((item) => item.submenu ?? [])].f
     }
   }
 
-  .explore-title {
-    margin-top: var(--space-12);
-    margin-bottom: 0;
+  /* "What we do": a mild-green card pulled up into the hero. */
+  .intro {
+    /* flow-root: the card's negative margin must not pull the section up. */
+    display: flow-root;
+    --story-overlap: 4rem;
   }
 
-  /* The tiles start inside the dark hero: pull the grid up by --overlap.
-     Below the hero the tiles sit on a mild-green plane. */
-  .explore {
-    /* flow-root: the grid's negative margin must not pull the whole (green)
-       section up over the hero (margin collapsing). */
-    display: flow-root;
-    padding-bottom: calc(var(--space-16) + var(--arch-h));
+  .hero {
+    --story-overlap: 4rem;
+  }
+
+  .intro-card {
+    margin-top: calc(-1 * var(--story-overlap));
+    background: var(--color-plane);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8) var(--space-6);
+  }
+
+  @media (min-width: 56.25em) {
+    .intro-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: var(--space-8);
+      padding: var(--space-12);
+    }
+  }
+
+  /* Story chapters. Each chapter leaves room at the bottom for the arched top
+     of the next one. Mobile first: picture on top, text below; side by side
+     from 56.25em, the picture switching sides from chapter to chapter. */
+  .chapter {
+    padding-block: var(--space-16) calc(var(--space-16) + var(--arch-h));
+    background: var(--color-bg);
+  }
+
+  .chapter--plane {
     background: var(--color-plane);
   }
 
-  .explore-grid {
-    margin-top: calc(-1 * var(--overlap));
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
   }
 
-  .eyebrow {
-    font-size: var(--text-meta);
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-4);
+  @media (min-width: 56.25em) {
+    .chapter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: var(--space-16);
+    }
+
+    .chapter--flip .chapter-media {
+      order: 2;
+    }
   }
 
-  .hero h1 {
-    max-width: 22ch;
+  .chapter-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
   }
 
-  .hero .lede {
+  /* Small chapter label with a green bar in front (decoration only). */
+  .chapter-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .chapter-label::before {
+    content: '';
+    width: 2rem;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-deco);
+  }
+
+  .chapter-text .prose + .more,
+  .paper-card + .more {
     margin-top: var(--space-6);
   }
 
-  .cta {
-    margin-top: var(--space-8);
+  .more {
+    margin-top: var(--space-6);
   }
 
-  /* Mobile first: 1 column; 2 from 32.5em (About spans both); 4 from 56.25em
-     (About is a 2 × 2 tile, the other 8 fill the rest: 4 + 4). */
-  .explore-grid {
+  .paper-card {
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
+  }
+
+  .paper-kicker {
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .paper-title {
+    margin-top: var(--space-2);
+    font-size: var(--text-xl);
+    line-height: var(--leading-tight);
+  }
+
+  .paper-card .muted {
+    margin-top: var(--space-2);
+  }
+
+  .paper-link {
+    margin-top: var(--space-4);
+  }
+
+  /* Who we work with: four cards. 1 column, 2 from 32.5em, 4 from 64em. */
+  .partner-grid {
+    margin-top: var(--space-8);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
 
   @media (min-width: 32.5em) {
-    .explore-grid {
+    .partner-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
-    .tile:first-child {
-      grid-column: span 2;
-    }
   }
 
-  @media (min-width: 56.25em) {
-    .explore-grid {
+  @media (min-width: 64em) {
+    .partner-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-
-    .tile:first-child {
-      grid-row: span 2;
-    }
-
-    .tile:first-child h3 {
-      font-size: var(--text-2xl);
-    }
   }
 
-  .tile {
+  .partner {
     display: flex;
     flex-direction: column;
-    background: var(--color-surface);
+    height: 100%;
+    background: var(--color-plane);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    text-decoration: none;
     color: var(--color-text);
+    text-decoration: none;
   }
 
-  /* Same image height in every small tile; the large tile's image grows. */
-  .tile-media {
-    flex: none;
-  }
-
-  .tile:first-child .tile-media {
-    flex: 1 1 auto;
-  }
-
-  .tile img {
+  .partner img {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
     aspect-ratio: 16 / 7;
     object-fit: cover;
   }
 
-  .tile:first-child img {
-    aspect-ratio: 16 / 9;
-  }
-
-  .tile-text {
+  .partner-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
     padding: var(--space-4) var(--space-6) var(--space-6);
   }
 
-
-  .tile h3 {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
+  .partner-name {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
 
-  .tile p {
-    margin-top: var(--space-2);
-    font-size: var(--text-meta);
+  /* Portrait row of the people chapter: overlapping circles. Decorative (the
+     names are on the People page). */
+  .faces {
+    display: flex;
+    justify-content: center;
+    padding-left: 1rem;
   }
 
-  /* News and events as white cards on the blue band. */
+  .faces li {
+    flex: 0 1 8rem;
+    min-width: 0;
+    margin-left: -1rem;
+  }
+
+  .faces img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 4px solid var(--color-plane);
+  }
+
+  /* Spotlight / Upcoming on the light-blue band. */
+  .spotlight {
+    padding-bottom: calc(var(--space-12) + var(--arch-h));
+  }
+
   .card {
     background: var(--color-surface);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
     padding: var(--space-4) var(--space-6);
   }
 
@@ -347,23 +577,68 @@ const tiles = [...site.nav, ...site.nav.flatMap((item) => item.submenu ?? [])].f
     gap: var(--space-12);
   }
 
-  .banner img {
-    width: 100%;
-    display: block;
-  }
-
-  .more {
-    margin-top: var(--space-6);
-    font-size: var(--text-meta);
-  }
-
   @media (min-width: 45em) {
     .two-col {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .hero {
-      padding-block: var(--space-24) calc(var(--overlap) + var(--space-8));
+      padding-block: var(--space-24) calc(var(--story-overlap) + var(--space-12));
+    }
+  }
+
+  /* All areas: a compact list of the sections. */
+  .areas {
+    padding-bottom: var(--space-16);
+  }
+
+  .area-list {
+    margin-top: var(--space-6);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--space-8);
+  }
+
+  @media (min-width: 40em) {
+    .area-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .area-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .area-list a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-height: 2.75rem;
+    padding-block: var(--space-4);
+    border-top: 2px solid var(--color-primary-dark);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .area-name {
+    font-weight: 700;
+    font-size: var(--text-lg);
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .area-blurb {
+    color: var(--color-text-muted);
+  }
+
+  @media (hover: hover) {
+    .area-list a:hover .area-name,
+    .partner:hover .partner-name {
+      text-decoration-color: var(--color-deco);
     }
   }
 </style>
