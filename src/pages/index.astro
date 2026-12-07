@@ -590,22 +590,13 @@ const faces = people.groups
   @media (min-width: 56.25em) {
     .spot-grid {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      grid-auto-rows: auto;
+      /* First small item at its own height, the next one directly below. */
+      grid-template-rows: auto 1fr;
+      column-gap: var(--space-8);
     }
 
     .spot-lead {
       grid-row: span 2;
-    }
-
-    /* Beside the large card the small cards stack picture over text. */
-    .spot-small {
-      flex-direction: column;
-      gap: var(--space-4);
-    }
-
-    .spot-small .spot-teaser--short {
-      -webkit-line-clamp: 3;
-      line-clamp: 3;
     }
   }
 
@@ -630,12 +621,28 @@ const faces = people.groups
     padding: var(--space-6);
   }
 
-  /* Small cards: round picture beside the text. */
+  /* Small items: round picture beside the text, no plane behind them, so the
+     large card stands out. A line separates them. */
   .spot-small {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-4);
-    padding: var(--space-6);
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+    background: none;
+    border-radius: 0;
+    border-top: 2px solid var(--color-primary-dark);
+    overflow: visible;
+  }
+
+  @media (min-width: 56.25em) {
+    .spot-small {
+      align-self: start;
+      padding-top: var(--space-8);
+    }
+
+    .spot-small:last-child {
+      padding-bottom: 0;
+    }
   }
 
   .spot-small .spot-body {
@@ -716,7 +723,7 @@ const faces = people.groups
     line-clamp: 2;
   }
 
-  /* Upcoming: dark-blue card, picture with an arched top, green date disc. */
+  /* Upcoming: light-blue card, picture with an arched top, green date disc. */
   .event-card {
     position: relative;
     display: grid;
@@ -724,8 +731,8 @@ const faces = people.groups
     gap: var(--space-6);
     margin-top: var(--space-6);
     padding: var(--space-6);
-    background: var(--color-dark);
-    color: var(--color-on-dark);
+    background: var(--color-band);
+    color: var(--color-text);
     border-radius: var(--radius-lg);
     border: 1px solid transparent;
   }
@@ -777,21 +784,21 @@ const faces = people.groups
 
   .event-meta {
     margin-top: var(--space-4);
-    color: var(--color-on-dark-muted);
+    color: var(--color-text-muted);
   }
 
   .event-title {
     margin-top: var(--space-2);
     font-size: var(--text-2xl);
     line-height: var(--leading-tight);
-    color: var(--color-on-dark);
+    color: var(--color-primary-dark);
   }
 
   .event-note {
     display: inline-block;
     margin-top: var(--space-3);
     padding: 0 var(--space-2);
-    border: 1px solid var(--color-on-dark-muted);
+    border: 1px solid var(--color-text-muted);
     border-radius: var(--radius);
   }
 

@@ -34,7 +34,7 @@ const audiences = site.audiences ?? [];
 {
   showContact && (
     <section class="contact-band" lang={lang} aria-labelledby="contact-band-title">
-      <div class="container contact-inner">
+      <div class="container"><div class="contact-inner">
         <div>
           <h2 class="contact-title" id="contact-band-title">Get in touch</h2>
           {/* Wording confirmed by the team on 2026-12-07. */}
@@ -45,7 +45,7 @@ const audiences = site.audiences ?? [];
         ) : (
           <a class="contact-button" href={href('/contact/')}>Contact us</a>
         )}
-      </div>
+      </div></div>
     </section>
   )
 }
@@ -168,48 +168,29 @@ const audiences = site.audiences ?? [];
     color: var(--color-on-dark-muted);
   }
 
-  /* ---- Contact call-out: its own full-width MBS-green block above the
-     footer, dark-blue text (7.2:1). The footer below starts with an arched
-     edge, so the green shows in its corners. ---- */
+  /* ---- Contact call-out: a large MBS-green card (dark-blue text, 7.2:1)
+     that reaches down into the dark footer. ---- */
   .contact-band {
     position: relative;
-    overflow: hidden;
-    background: var(--color-deco);
-    color: var(--color-primary-dark);
-    padding-block: var(--space-16) calc(var(--space-16) + var(--arch-h));
-    border-top: 1px solid transparent;
-  }
-
-  /* Two large soft circles as decoration (behind the text). */
-  .contact-band::before,
-  .contact-band::after {
-    content: '';
-    position: absolute;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.22);
-    pointer-events: none;
-  }
-
-  .contact-band::before {
-    width: 26rem;
-    height: 26rem;
-    right: -8rem;
-    top: -10rem;
-  }
-
-  .contact-band::after {
-    width: 12rem;
-    height: 12rem;
-    right: 14rem;
-    bottom: -7rem;
+    z-index: 1;
+    margin-top: var(--space-8);
+    margin-bottom: calc(-1 * var(--contact-overlap));
+    --contact-overlap: 5rem;
   }
 
   .contact-inner {
     position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-8);
+    padding: var(--space-12) var(--space-6);
+    background: var(--color-deco);
+    color: var(--color-primary-dark);
+    border-radius: var(--radius-lg);
+    /* Visible edge in Windows high-contrast mode. */
+    border: 1px solid transparent;
   }
 
   @media (min-width: 45em) {
@@ -218,7 +199,36 @@ const audiences = site.audiences ?? [];
       align-items: center;
       justify-content: space-between;
       gap: var(--space-12);
+      padding: var(--space-16) var(--space-12);
     }
+  }
+
+  /* Two large soft circles as decoration (behind the text). */
+  .contact-inner::before,
+  .contact-inner::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.22);
+    pointer-events: none;
+  }
+
+  .contact-inner::before {
+    width: 26rem;
+    height: 26rem;
+    right: -8rem;
+    top: -10rem;
+  }
+
+  .contact-inner::after {
+    width: 12rem;
+    height: 12rem;
+    right: 14rem;
+    bottom: -7rem;
+  }
+
+  .contact-inner > * {
+    position: relative;
   }
 
   .contact-title {
@@ -264,16 +274,7 @@ const audiences = site.audiences ?? [];
   }
 
   .site-footer.has-contact {
-    position: relative;
-    margin-top: calc(-1 * var(--arch-h));
-    border-top-left-radius: 50% var(--arch-h);
-    border-top-right-radius: 50% var(--arch-h);
-  }
-
-  @media (forced-colors: active) {
-    .contact-band {
-      border-top-color: CanvasText;
-    }
+    padding-top: calc(5rem + var(--space-12));
   }
 
   /* ---- Name and sitemap ---- */
