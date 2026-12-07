@@ -31,68 +31,75 @@ const audiences = site.audiences ?? [];
 
 <footer class="site-footer" lang={lang}>
   <div class="container">
-    <div class="footer-top">
-      <p class="footer-name">{site.name}</p>
-      {site.address && <p class="footer-muted">{site.address}</p>}
+    {/* Contact call-out: a green block at the top of the footer. */}
+    <div class="contact-band">
+      <div>
+        <p class="contact-title">Get in touch</p>
+        {/* TODO(Cobra): confirm this line (suggested by Claude, built from the
+            topics of the contact form). */}
+        <p class="contact-text">Questions, press requests, research collaboration, data or events: we look forward to hearing from you.</p>
+      </div>
       {
         site.email ? (
-          <p>
-            <a class="footer-mail" href={`mailto:${site.email}`}>{site.email}</a>
-          </p>
+          <a class="contact-button" href={`mailto:${site.email}`}>{site.email}</a>
         ) : (
-          /* TODO(Cobra): add a contact email to site.yaml; until then the
-             contact form page is the way in. */
-          <p>
-            <a class="link-more" href={href('/contact/')}>Get in touch</a>
-          </p>
+          <a class="contact-button" href={href('/contact/')}>Contact us</a>
         )
       }
     </div>
 
-    {/* Footer doubles as a sitemap: every section with its sub-sections. */}
-    <nav class="sitemap" aria-label="Site">
-      {
-        groups.map((item) => (
-          <div class="sitemap-col">
-            <a class="sitemap-head" href={href(item.path)}>{item.label}</a>
-            <ul>
-              {'submenu' in item &&
-                item.submenu?.map((sub) => (
+    <div class="footer-main">
+      <div class="footer-brand">
+        <p class="footer-name">{site.name}</p>
+        {site.parentOrganization && <p class="footer-muted">Based at {site.parentOrganization}</p>}
+        {site.address && <p class="footer-muted">{site.address}</p>}
+      </div>
+
+      {/* Footer doubles as a sitemap: every section with its sub-sections. */}
+      <nav class="sitemap" aria-label="Site">
+        {
+          groups.map((item) => (
+            <div class="sitemap-col">
+              <a class="sitemap-head" href={href(item.path)}>{item.label}</a>
+              <ul>
+                {'submenu' in item &&
+                  item.submenu?.map((sub) => (
+                    <li>
+                      <a href={href(sub.path)}>{sub.label}</a>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))
+        }
+        <div class="sitemap-col">
+          <p class="sitemap-head" id="footer-sections">More</p>
+          <ul aria-labelledby="footer-sections">
+            {
+              singles.map((item) => (
+                <li>
+                  <a href={href(item.path)}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {
+          audiences.length > 0 && (
+            <div class="sitemap-col">
+              <p class="sitemap-head" id="footer-audiences">By audience</p>
+              <ul aria-labelledby="footer-audiences">
+                {audiences.map((a) => (
                   <li>
-                    <a href={href(sub.path)}>{sub.label}</a>
+                    <a href={href(a.path)}>{a.label}</a>
                   </li>
                 ))}
-            </ul>
-          </div>
-        ))
-      }
-      <div class="sitemap-col">
-        <p class="sitemap-head" id="footer-sections">Sections</p>
-        <ul class="two-up" aria-labelledby="footer-sections">
-          {
-            singles.map((item) => (
-              <li>
-                <a href={href(item.path)}>{item.label}</a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      {
-        audiences.length > 0 && (
-          <div class="sitemap-col">
-            <p class="sitemap-head" id="footer-audiences">By audience</p>
-            <ul aria-labelledby="footer-audiences">
-              {audiences.map((a) => (
-                <li>
-                  <a href={href(a.path)}>{a.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
-    </nav>
+              </ul>
+            </div>
+          )
+        }
+      </nav>
+    </div>
 
     <div class="footer-bottom">
       <nav aria-label="Legal">
@@ -157,58 +164,134 @@ const audiences = site.audiences ?? [];
     color: var(--color-on-dark-muted);
   }
 
-  /* ---- Name and contact ---- */
-  .footer-top {
-    padding-bottom: var(--space-8);
-    border-bottom: 1px solid rgb(255 255 255 / 0.25);
+  /* ---- Contact call-out: MBS green, dark-blue text (7.2:1) ---- */
+  .contact-band {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    padding: var(--space-8) var(--space-6);
+    background: var(--color-deco);
+    color: var(--color-primary-dark);
+    border-radius: var(--radius-lg);
+    /* Visible edge in Windows high-contrast mode. */
+    border: 1px solid transparent;
+  }
+
+  @media (min-width: 45em) {
+    .contact-band {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-8) var(--space-12);
+    }
+  }
+
+  .contact-title {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .contact-text {
+    margin-top: var(--space-2);
+    max-width: 36rem;
+    font-size: var(--text-lg);
+  }
+
+  .site-footer .contact-button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: var(--space-2) var(--space-6);
+    border-radius: 999px;
+    background: var(--color-primary-dark);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: var(--text-lg);
+    text-decoration: none;
+    border: 2px solid var(--color-primary-dark);
+  }
+
+  @media (hover: hover) {
+    .site-footer .contact-button:hover {
+      background: transparent;
+      color: var(--color-primary-dark);
+      text-decoration: none;
+    }
+  }
+
+  .site-footer .contact-button:focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 3px;
+  }
+
+  /* ---- Name and sitemap ---- */
+  .footer-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    padding-block: var(--space-12) var(--space-8);
+  }
+
+  @media (min-width: 64em) {
+    .footer-main {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+      gap: var(--space-12);
+    }
   }
 
   .footer-name {
     font-family: var(--font-display);
     font-size: var(--text-xl);
+    font-weight: 700;
     line-height: 1.25;
-    max-width: 24rem;
+    max-width: 20rem;
   }
 
-  .footer-top > * + * {
+  .footer-brand > * + * {
     margin-top: var(--space-3);
   }
 
-  .footer-mail {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    text-decoration: underline !important;
-  }
-
-  /* ---- Sitemap ---- */
-  /* Mobile first: one column; columns appear as soon as there is room. */
+  /* Mobile first: two columns; more as soon as there is room. */
   .sitemap {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
     gap: var(--space-8) var(--space-6);
-    padding-block: var(--space-8);
   }
 
+  @media (min-width: 64em) {
+    .sitemap {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  /* Column heads: all the same style (link or label), with a short green bar
+     above (decoration only). */
   .sitemap-head {
-    display: inline-flex;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     min-height: 2.75rem;
     font-weight: 700;
     color: var(--color-on-dark);
   }
 
-  /* p.sitemap-head is a label, not a link. */
-  p.sitemap-head {
-    color: var(--color-on-dark-muted);
-    font-weight: 600;
+  .sitemap-head::before {
+    content: '';
+    width: 1.5rem;
+    height: 3px;
+    margin-bottom: var(--space-2);
+    border-radius: 2px;
+    background: var(--color-deco);
   }
 
-  /* Every link is at least 44 px tall (project rule). Padding instead of a fixed
-     height keeps the same rhythm when a long label wraps to two lines. */
+  /* Every link is at least 44 px tall (project rule). */
   .sitemap li a {
     display: block;
-    padding-block: 0.65rem;
+    padding-block: 0.6rem;
     min-height: 2.75rem;
     color: var(--color-on-dark-muted);
   }
@@ -217,13 +300,6 @@ const audiences = site.audiences ?? [];
     .sitemap li a:hover {
       color: var(--color-on-dark);
     }
-  }
-
-  /* Short single links sit two by two. */
-  .two-up {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-4);
   }
 
   /* ---- Legal, social, copyright ---- */
@@ -255,7 +331,7 @@ const audiences = site.audiences ?? [];
 
   /* Windows high-contrast mode: keep the dividers visible. */
   @media (forced-colors: active) {
-    .footer-top,
+    .contact-band,
     .footer-bottom {
       border-color: CanvasText;
     }
