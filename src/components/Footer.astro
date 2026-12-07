@@ -2,6 +2,11 @@
 import { site } from '../lib/content';
 import { href } from '../lib/site';
 
+interface Props {
+  lang?: string;
+}
+
+const { lang } = Astro.props;
 const year = new Date().getFullYear();
 
 const socialLabels: Record<string, string> = {
@@ -17,7 +22,7 @@ const socialLinks = Object.entries(site.social)
   .map(([key, url]) => ({ label: socialLabels[key] ?? key, url: url as string }));
 ---
 
-<footer class="site-footer">
+<footer class="site-footer" lang={lang}>
   <div class="container footer-inner">
     <div class="footer-block">
       <p class="footer-name">{site.name}</p>
@@ -70,8 +75,9 @@ const socialLinks = Object.entries(site.social)
             </li>
           ))
         }
-        <li><a href={href('/impressum/')}>Impressum</a></li>
-        <li><a href={href('/datenschutz/')}>Datenschutz</a></li>
+        {/* German page names: marked lang="de" so screen readers pronounce them correctly. */}
+        <li><a href={href('/impressum/')} lang="de">Impressum</a></li>
+        <li><a href={href('/datenschutz/')} lang="de">Datenschutz</a></li>
       </ul>
       <p class="muted copyright">© {year} {site.shortName}</p>
     </div>

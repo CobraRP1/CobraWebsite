@@ -95,9 +95,28 @@ img {
 
 /* ---- Base -------------------------------------------------------- */
 html {
-  scroll-behavior: smooth;
   /* Keep in-page anchor targets clear of the sticky header. */
   scroll-padding-top: 6rem;
+}
+
+/* Smooth scrolling only for visitors who have not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Reduced motion: switch off animations and transitions site-wide
+   (components may still add their own, but this is the safety net). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 body {

@@ -2,10 +2,15 @@
 import { site } from '../lib/content';
 import { href, isActive } from '../lib/site';
 
+interface Props {
+  lang?: string;
+}
+
+const { lang } = Astro.props;
 const current = Astro.url.pathname;
 ---
 
-<header class="site-header" id="top">
+<header class="site-header" id="top" lang={lang}>
   <div class="container header-inner">
     <a class="wordmark" href={href('/')}>
       {

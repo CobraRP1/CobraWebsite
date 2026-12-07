@@ -8,9 +8,14 @@ import { href } from '../lib/site';
 interface Props {
   title?: string;
   description?: string;
+  /** Language of the page content. The site chrome (nav, footer, skip link) is
+      English and keeps lang="en" on German pages (WCAG 3.1.1 / 3.1.2). */
+  lang?: 'en' | 'de';
 }
 
-const { title, description } = Astro.props;
+const { title, description, lang = 'en' } = Astro.props;
+// Only set lang on the English chrome when the page itself is not English.
+const chromeLang = lang === 'en' ? undefined : 'en';
 
 const pageTitle = title ? `${title} — ${site.shortName}` : `${site.name} (${site.shortName})`;
 const pageDescription = description ?? site.description;
@@ -39,7 +44,7 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -76,15 +81,15 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
   </head>
 
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <Nav />
+    <a class="skip-link" href="#main" lang={chromeLang}>Skip to content</a>
+    <Nav lang={chromeLang} />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer lang={chromeLang} />
 
     {/* Always-visible "back to the top" control. #top is the sticky header. */}
-    <a class="back-to-top" href="#top">
+    <a class="back-to-top" href="#top" lang={chromeLang}>
       Back to the top
       <svg
         class="back-to-top-arrow"
