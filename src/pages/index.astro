@@ -86,7 +86,7 @@ const nextEvents = upcoming.slice(0, 2);
   </section>
 
   <div class="banner">
-    <img src={href('/assets/banner-home.jpg')} {...imageSize('/assets/banner-home.jpg')} alt="" loading="lazy" />
+    {site.banner && <img src={href(site.banner.src)} {...imageSize(site.banner.src)} alt={site.banner.alt ?? ''} loading="lazy" />}
   </div>
 
   <section class="section">

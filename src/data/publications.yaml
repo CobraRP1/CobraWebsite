@@ -45,7 +45,9 @@ items:
       publishedNote: Published in The Journal of Finance (04/2026)
       pdf: /assets/research-insight-communism-financial-markets.pdf
       authorsImage: /assets/author-communism.jpg
-      authorsImageAlt: Christine Laudenbach, Ulrike Malmendier and Alexandra Niessen-Ruenzi
+      # Empty on purpose: the author names are printed right next to the photo,
+      # so a screen reader would otherwise hear them twice.
+      authorsImageAlt: ""
 
   - title: The impact of tax shields on bankruptcy risk and resource allocation
     authors: [Marcel Olbert]
@@ -83,4 +85,6 @@ items:
       publishedNote: Published in Review of Accounting Studies (09/06/2025)
       pdf: /assets/research-insight-tax-shields.pdf
       authorsImage: /assets/author-tax-shields.jpg
-      authorsImageAlt: Marcel Olbert
+      # Empty on purpose: the author names are printed right next to the photo,
+      # so a screen reader would otherwise hear them twice.
+      authorsImageAlt: ""

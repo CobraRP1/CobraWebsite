@@ -27,6 +27,7 @@ items:
       reflect COBRA's commitment to fostering rigorous, internationally connected
       research with strong academic relevance and impact.
     image: /assets/event-summer-school.jpg
+    imageAlt: null # TODO(Cobra): describe the photo, or "" if it adds nothing to the text
     link: null
     materials: []
     recordings: []

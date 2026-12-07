@@ -26,7 +26,7 @@ const isCompact = (title: string) => title === 'Academic Advisory Board';
             <div class="group">
               <h2 class="section-title">{group.title}</h2>
               {group.image && (
-                <img class="group-photo" src={href(group.image)} {...imageSize(group.image)} alt={`${group.title} — group photo`} loading="lazy" />
+                <img class="group-photo" src={href(group.image)} {...imageSize(group.image)} alt={group.imageAlt ?? ''} loading="lazy" />
               )}
               {group.intro && <p class="group-intro prose">{group.intro}</p>}
               {isCompact(group.title) ? (

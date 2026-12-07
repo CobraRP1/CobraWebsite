@@ -29,7 +29,7 @@ const current = Astro.url.pathname;
         /* COBRA logo (wordmark + subtext). Falls back to the text wordmark below
            if site.logo is null. */
         site.logo ? (
-          <img class="logo-img" src={href(site.logo)} alt={site.name} width="720" height="384" />
+          <img class="logo-img" src={href(site.logo)} alt={`${site.shortName} – ${site.name}`} width="720" height="384" />
         ) : (
           <span class="wordmark-text">
             <span class="wordmark-short">{site.shortName}</span>

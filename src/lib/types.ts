@@ -22,6 +22,7 @@ export interface SiteConfig {
   nav: NavItem[];
   /** Pages outside the main sections; rendered in the footer. */
   secondaryNav: NavItem[];
+  banner?: ImageRef | null;
   legalNav: NavItem[];
   social: {
     linkedin: string | null;
@@ -85,6 +86,8 @@ export interface PeopleGroup {
   title: string;
   /** Group photo from the old site (there are no individual portraits). */
   image?: string | null;
+  /** Alt text of the group photo; null renders alt="" (TODO in YAML). */
+  imageAlt?: string | null;
   intro?: string | null;
   members: Person[];
 }
@@ -124,14 +127,26 @@ export interface Paper {
   insight?: PaperInsight | null;
 }
 
+/** An image with its alt text and rights information. */
+export interface ImageRef {
+  src: string;
+  /** null = not written yet (TODO); "" = decorative on purpose. */
+  alt: string | null;
+  /** Visible credit line, e.g. photographer. */
+  credit?: string | null;
+  /** Licence / rights status (internal note, nothing confidential). */
+  license?: string | null;
+}
+
 export interface NewsItem {
   /** YYYY-MM or YYYY-MM-DD. */
   date: string | null;
   title: string;
   body: string | null;
   link: string | null;
-  /** Photo gallery (paths under public/). */
-  images?: string[];
+  /** Photo gallery (paths under public/). alt null renders alt="" and is
+      reported at build time as missing. */
+  images?: ImageRef[];
   /** Photographer credit, shown under the gallery. */
   credit?: string | null;
 }
@@ -151,6 +166,8 @@ export interface EventItem {
   note?: string | null;
   description: string | null;
   image?: string | null;
+  /** Alt text of the event image; null renders alt="" (TODO in YAML). */
+  imageAlt?: string | null;
   link: string | null;
   /** Self-hosted downloads (slides, materials). */
   materials?: { label: string; file: string }[];

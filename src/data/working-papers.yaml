@@ -35,4 +35,6 @@ items:
       publishedNote: Working Paper available online (05/03/2026)
       pdf: null
       authorsImage: /assets/author-anti-avoidance.jpg
-      authorsImageAlt: Johannes Gaul and Inga Schulz
+      # Empty on purpose: the author names are printed right next to the photo,
+      # so a screen reader would otherwise hear them twice.
+      authorsImageAlt: ""

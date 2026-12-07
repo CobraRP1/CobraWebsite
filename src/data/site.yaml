@@ -36,6 +36,12 @@ logo: /assets/cobra-logo.png
 # TODO(Cobra): a dedicated 1200x630 share image. Until then, pages share with no image.
 ogImage: null
 
+# Decorative world-map band on the homepage. alt is empty on purpose: the image
+# carries no information beyond the page text. No text is ever placed on top of it.
+banner:
+  src: /assets/banner-home.jpg
+  alt: ""
+
 # The 7 sections, matching the old site's "Explore COBRA" order exactly.
 # `blurb` = the tile text from the old homepage (verbatim); `image` = the migrated
 # tile image. Both feed the homepage "Explore" grid.

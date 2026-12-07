@@ -57,6 +57,21 @@ export const partners = load<Partners>('partners');
 export const legal = load<Legal>('legal');
 
 /**
+ * Build-time report of images whose alt text is still missing (null). They render
+ * with alt="" so nothing breaks, but the list is printed on every build until the
+ * team fills them in. "" in YAML means decorative on purpose and is not reported.
+ */
+{
+  const missing: string[] = [];
+  for (const item of news) for (const img of item.images ?? []) if (img.alt === null) missing.push(img.src);
+  for (const ev of events) if (ev.image && (ev.imageAlt ?? null) === null) missing.push(ev.image);
+  for (const g of people.groups ?? []) if (g.image && (g.imageAlt ?? null) === null) missing.push(g.image);
+  if (missing.length > 0) {
+    console.warn(`[alt-text] ${missing.length} image(s) without alt text (TODO(Cobra) in src/data): ${missing.join(', ')}`);
+  }
+}
+
+/**
  * Split events into upcoming vs past against the build date.
  * Events without a parseable `date` are treated as past so a malformed entry
  * can never masquerade as an upcoming event — unless the entry explicitly sets

@@ -12,15 +12,24 @@ items:
       to follow.
     link: null
     images:
-      - /assets/softlaunch-01.jpg
-      - /assets/softlaunch-02.jpg
-      - /assets/softlaunch-03.jpg
-      - /assets/softlaunch-04.jpg
-      - /assets/softlaunch-05.jpg
-      - /assets/softlaunch-06.jpg
-      - /assets/softlaunch-07.jpg
-      - /assets/softlaunch-08.jpg
-      - /assets/softlaunch-09.jpg
+      - src: /assets/softlaunch-01.jpg
+        alt: null # TODO(Cobra): describe what the photo shows (who/what), or "" if decorative
+      - src: /assets/softlaunch-02.jpg
+        alt: null # TODO(Cobra): describe what the photo shows (who/what), or "" if decorative
+      - src: /assets/softlaunch-03.jpg
+        alt: null # TODO(Cobra): describe what the photo shows (who/what), or "" if decorative
+      - src: /assets/softlaunch-04.jpg
+        alt: null # TODO(Cobra): describe what the photo shows (who/what), or "" if decorative
+      - src: /assets/softlaunch-05.jpg
+        alt: null # TODO(Cobra): describe what the photo shows (who/what), or "" if decorative
+      - src: /assets/softlaunch-06.jpg
+        alt: null # TODO(Cobra): describe what the photo shows (who/what), or "" if decorative
+      - src: /assets/softlaunch-07.jpg
+        alt: null # TODO(Cobra): describe what the photo shows (who/what), or "" if decorative
+      - src: /assets/softlaunch-08.jpg
+        alt: null # TODO(Cobra): describe what the photo shows (who/what), or "" if decorative
+      - src: /assets/softlaunch-09.jpg
+        alt: null # TODO(Cobra): describe what the photo shows (who/what), or "" if decorative
     credit: Photos by Sarah Hähnle
 
   - date: 2026-05 # sessions took place May 20 and May 26, 2026

@@ -14,6 +14,8 @@ intro: >-
 groups:
   - title: Core Team
     image: /assets/people-core-team.jpg
+    # TODO(Cobra): alt text for the group photo, e.g. "Portraits of the group (names listed below)" — team to approve.
+    imageAlt: null
     intro: null
     members:
       - name: Marcel Olbert
@@ -85,6 +87,8 @@ groups:
 
   - title: Academic Co-Directors
     image: /assets/people-academic-co-directors.jpg
+    # TODO(Cobra): alt text for the group photo, e.g. "Portraits of the group (names listed below)" — team to approve.
+    imageAlt: null
     intro: >-
       The Center's activities are organized around key thematic pillars coordinated by
       Academic Co-Directors, who provide strategic and operational guidance, help shape
@@ -134,6 +138,8 @@ groups:
 
   - title: Post-Doctoral Researchers
     image: /assets/people-researchers.jpg
+    # TODO(Cobra): alt text for the group photo, e.g. "Portraits of the group (names listed below)" — team to approve.
+    imageAlt: null
     intro: >-
       Early-career researchers supporting the Center's research activities and
       receiving support for their own work.
@@ -268,6 +274,8 @@ groups:
 
   - title: Academic Advisory Board
     image: /assets/people-advisory-board.jpg
+    # TODO(Cobra): alt text for the group photo, e.g. "Portraits of the group (names listed below)" — team to approve.
+    imageAlt: null
     intro: >-
       The Academic Advisory Board advises the Center on its scientific agenda, academic
       personnel development, and the design of scholarly events and initiatives.
@@ -380,6 +388,8 @@ groups:
 
   - title: Interns
     image: /assets/people-interns.jpg
+    # TODO(Cobra): alt text for the group photo, e.g. "Portraits of the group (names listed below)" — team to approve.
+    imageAlt: null
     intro: null
     members:
       - name: Rebeca Lazo Noriega

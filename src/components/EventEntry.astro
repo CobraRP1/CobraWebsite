@@ -29,7 +29,7 @@ const recordings = event.recordings ?? [];
       {event.note && <span class="note">{event.note}</span>}
     </h3>
     {event.location && <p class="location muted">{event.location}</p>}
-    {event.image && <img class="event-image" src={href(event.image)} {...imageSize(event.image)} alt={event.title} loading="lazy" />}
+    {event.image && <img class="event-image" src={href(event.image)} {...imageSize(event.image)} alt={event.imageAlt ?? ''} loading="lazy" />}
     {
       event.description &&
       event.description
