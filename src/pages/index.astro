@@ -180,7 +180,7 @@ const faces = people.groups
             {partners.map((item) => (
               <li>
                 <a class="partner highlight-box" href={href(item.path)}>
-                  {(item.photo ?? item.tile) && <img src={href((item.photo ?? item.tile)!)} width="640" height="360" alt="" loading="lazy" />}
+                  {item.photo && <img src={href(item.photo)} width="640" height="360" alt="" loading="lazy" />}
                   <span class="partner-text">
                     <span class="partner-name">{item.label}</span>
                     {item.blurb && <span class="partner-blurb">{item.blurb}</span>}

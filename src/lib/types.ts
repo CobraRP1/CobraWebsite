@@ -123,8 +123,6 @@ export interface NavItem {
   /** Tile image on the homepage "Explore" grid. */
   image?: string | null;
   /** Header dropdown; items typically link to anchors on the target page. */
-  /** Homepage tile graphic (public/assets/tiles/, made by scripts/make-tiles.mjs). */
-  tile?: string;
   /** Homepage photo (public/assets/photos/, made by scripts/make-photos.mjs). */
   photo?: string;
   submenu?: NavItem[];

@@ -82,8 +82,7 @@ story:
     linkLabel: Meet the team
     image: null
 
-# Homepage tiles use `tile` (graphics from scripts/make-tiles.mjs). The old
-# map image stays for reference only.
+# The homepage no longer has a tile grid (see `story` above). Kept for reference.
 exploreImage: null
 
 # Decorative world-map band on the homepage. alt is empty on purpose: the image
@@ -93,8 +92,9 @@ banner:
   alt: ""
 
 # The 7 sections, matching the old site's "Explore COBRA" order exactly.
-# `blurb` = the tile text from the old homepage (verbatim); `image` = the migrated
-# tile image. Both feed the homepage "Explore" grid.
+# `blurb` = the tile text from the old homepage (verbatim), used on the homepage
+# and in "Related pages"; `image` = the migrated old tile image (not shown);
+# `photo` = homepage "Who we work with" picture (scripts/make-photos.mjs).
 nav:
   # About is a top-level entry (no tile image, so it is not shown in the homepage
   # "Explore" grid). Its dropdown jumps to the sections on /about/.
@@ -106,7 +106,6 @@ nav:
     # per-pixel lighten-compositing the seven, with "About" set in the tile style.
     # TODO(Cobra): swap in an official tile if the design team makes one.
     image: /assets/section-about.jpg
-    tile: /assets/tiles/about.svg
     submenu:
       - label: What we do
         path: /about/#what-we-do
@@ -118,12 +117,10 @@ nav:
     path: /data-tools/
     blurb: Find dashboards and data access points here.
     image: /assets/section-data-tools.jpg
-    tile: /assets/tiles/data-tools.svg
   - label: Research
     path: /research/
     blurb: Explore our research, academic programs, publications and early-career opportunities.
     image: /assets/section-research.jpg
-    tile: /assets/tiles/research.svg
     # Hover dropdown in the header; each item jumps to a section on /research/.
     # The paths must match the section ids in src/pages/research.astro.
     submenu:
@@ -142,19 +139,16 @@ nav:
     photo: /assets/photos/policy.jpg # homepage "Who we work with" card
     blurb: Discover our policy insights and opportunities to discuss emerging policy issues with us.
     image: /assets/section-policy.jpg
-    tile: /assets/tiles/policy.svg
   - label: Business
     path: /business/
     photo: /assets/photos/business.jpg # homepage "Who we work with" card
     blurb: Find out how we collaborate with businesses.
     image: /assets/section-business.jpg
-    tile: /assets/tiles/business.svg
   - label: Media
     path: /media/
     photo: /assets/photos/media.jpg # homepage "Who we work with" card
     blurb: Find media coverage, expert perspectives, and accessible research-driven analysis here.
     image: /assets/section-media.jpg
-    tile: /assets/tiles/media.svg
     submenu:
       - label: In the News
         path: /media/#in-the-news
@@ -163,18 +157,15 @@ nav:
       - label: Podcast
         path: /media/podcast/
         photo: /assets/photos/podcast.jpg # homepage "Who we work with" card
-        tile: /assets/tiles/podcast.svg
         blurb: "Prof of Concept: economic policy from A to Z, in German." # TODO(Cobra): confirm wording.
   - label: Events
     path: /events/
     blurb: Upcoming conferences, workshops, policy events and PhD events.
     image: /assets/section-events.jpg
-    tile: /assets/tiles/events.svg
   - label: People
     path: /people/
     blurb: Meet the people behind COBRA, our researchers, advisors, interns, and core team.
     image: /assets/section-people.jpg
-    tile: /assets/tiles/people.svg
 
 # Pages outside the main sections; rendered in the footer.
 # (About moved into the main nav; News stays here.)
