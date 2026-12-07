@@ -1,0 +1,49 @@
+{
+  "source": "https://anchor.fm/s/1133e62b4/podcast/rss",
+  "fetched": "2026-12-07",
+  "cover": "/assets/podcast/cover.jpg",
+  "episodes": [
+    {
+      "title": "Der Lederjacken-Effekt: Wie viel ist dein CEO wert?",
+      "date": "2026-12-03",
+      "link": "https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/Der-Lederjacken-Effekt-Wie-viel-ist-dein-CEO-wert-e3tddp2",
+      "duration": "01:19:06",
+      "number": "25"
+    },
+    {
+      "title": "Killt KI den Berufseinstieg – oder rettet sie ihn?",
+      "date": "2026-11-25",
+      "link": "https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/Killt-KI-den-Berufseinstieg--oder-rettet-sie-ihn-e3t0qci",
+      "duration": "00:50:43",
+      "number": "24"
+    },
+    {
+      "title": "Ehegattensplitting abschaffen: 27 Milliarden für den Staat?",
+      "date": "2026-11-19",
+      "link": "https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/Ehegattensplitting-abschaffen-27-Milliarden-fr-den-Staat-e3sijdq",
+      "duration": "01:00:11",
+      "number": "23"
+    },
+    {
+      "title": "KI-Kreislaufdeals: Wie Nvidia seinen eigenen Umsatz finanziert",
+      "date": "2026-11-12",
+      "link": "https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/KI-Kreislaufdeals-Wie-Nvidia-seinen-eigenen-Umsatz-finanziert-e3s5kpo",
+      "duration": "00:38:23",
+      "number": "22"
+    },
+    {
+      "title": "Live aus Mannheim mit hedgefonds.henning: Wenn ich König von Deutschland wär: Das perfekte Steuersystem!",
+      "date": "2026-11-05",
+      "link": "https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/Live-aus-Mannheim-mit-hedgefonds-henning-Wenn-ich-Knig-von-Deutschland-wr-Das-perfekte-Steuersystem-e3rqgoq",
+      "duration": "01:11:32",
+      "number": "1"
+    },
+    {
+      "title": "Das Ende der Lüge? Wie KI die Welt ehrlicher macht.",
+      "date": "2026-10-29",
+      "link": "https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/Das-Ende-der-Lge--Wie-KI-die-Welt-ehrlicher-macht-e3ra85a",
+      "duration": "01:07:49",
+      "number": "20"
+    }
+  ]
+}

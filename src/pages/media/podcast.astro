@@ -2,14 +2,16 @@
 /**
  * "Prof of Concept" podcast page (proof of concept). Styled after the podcast's
  * own look — warm light background, heavy serif wordmark with an italic "of" and
- * a red full stop — rebuilt in CSS; no cover image or player is embedded.
- * All episode/platform links go out (ExtLink), so no third-party requests.
+ * a red full stop — rebuilt in CSS. No player is embedded; all episode/platform
+ * links go out (ExtLink), so visitors make no third-party requests.
  * Content: src/data/podcast.yaml (verbatim quotes from the source page).
+ * Episodes + cover: src/data/podcast-feed.json and public/assets/podcast/,
+ * refreshed from the RSS feed at build time (scripts/fetch-podcast.mjs).
  */
 import Base from '../../layouts/Base.astro';
 import ExtLink from '../../components/ExtLink.astro';
-import Placeholder from '../../components/Placeholder.astro';
-import { formatDate, pageMeta, podcast } from '../../lib/content';
+import { formatDate, pageMeta, podcast, podcastFeed } from '../../lib/content';
+import { imageSize } from '../../lib/image-size';
 import { href } from '../../lib/site';
 
 const meta = pageMeta('/media/podcast/');
@@ -17,7 +19,18 @@ const meta = pageMeta('/media/podcast/');
 
 <Base title={meta.title} description={meta.description}>
   <section class="poc-hero">
-    <div class="container">
+    <div class="container poc-hero-grid">
+      {
+        podcastFeed.cover && (
+          <img
+            class="poc-cover"
+            src={href(podcastFeed.cover)}
+            {...imageSize(podcastFeed.cover)}
+            alt={`Cover of the podcast ${podcast.name}`}
+          />
+        )
+      }
+      <div class="poc-hero-text">
       <p class="poc-kicker">Podcast · in {podcast.language}</p>
       <h1 class="poc-wordmark" aria-label={podcast.name}>
         <span aria-hidden="true">Prof <em>of</em><br />Concept<span class="poc-dot">.</span></span>
@@ -43,27 +56,26 @@ const meta = pageMeta('/media/podcast/');
           ))
         }
       </ul>
+      </div>
     </div>
   </section>
 
   <section class="section">
     <div class="container prose">
-      <Placeholder note="Proof of concept. Content is quoted from the host's podcast page and must be confirmed with the host (see src/data/podcast.yaml). Players are deliberately not embedded: links only, no third-party requests." />
-
       <h2 class="poc-episodes-title">Latest episodes</h2>
-      <p class="muted">As listed on {formatDate(podcast.episodesAsOf)}. Episodes are in German.</p>
+      <p class="muted">Episodes are in German. Updated automatically from the podcast feed (last check: {formatDate(podcastFeed.fetched)}).</p>
       <ol class="poc-episodes">
         {
-          podcast.episodes.map((ep) => (
+          podcastFeed.episodes.map((ep) => (
             <li class="poc-episode">
               <p class="poc-date">
+                {ep.number && <span>Episode {ep.number} · </span>}
                 <time datetime={ep.date}>{formatDate(ep.date)}</time>
+                {ep.duration && <span> · {ep.duration.replace(/^00:/, '')}</span>}
               </p>
               <h3 lang="de">{ep.title}</h3>
               <p class="poc-listen">
-                <span>Listen:</span>
-                <ExtLink href={ep.spotify} kind="external">Spotify</ExtLink>
-                <ExtLink href={ep.apple} kind="external">Apple Podcasts</ExtLink>
+                <ExtLink href={ep.link} kind="external">Listen to this episode</ExtLink>
               </p>
             </li>
           ))
@@ -80,6 +92,32 @@ const meta = pageMeta('/media/podcast/');
     background: var(--color-poc-bg);
     color: var(--color-poc-ink);
     padding-block: var(--space-16) var(--space-12);
+  }
+
+  /* Mobile first: cover above the text; side by side from 56.25em. */
+  .poc-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .poc-cover {
+    width: min(16rem, 100%);
+    height: auto;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (min-width: 56.25em) {
+    .poc-hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+      align-items: center;
+    }
+
+    .poc-cover {
+      order: 2;
+      width: 100%;
+    }
   }
 
   .poc-kicker {

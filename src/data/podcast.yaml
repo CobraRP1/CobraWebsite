@@ -4,8 +4,7 @@
 # https://marcelolbert.com/podcast/ (read 2026-12-07). The quotes are verbatim
 # (German). Nothing is embedded: all players are plain outgoing links, so the
 # page makes no third-party requests.
-# TODO(Cobra): confirm with the host that the podcast may be presented here, and
-# who keeps the episode list up to date (or drop the list and link only).
+# Presenting the podcast here was confirmed by the team on 2026-12-07.
 
 name: Prof of Concept
 language: German
@@ -26,18 +25,6 @@ platforms:
     url: https://www.youtube.com/playlist?list=PLEioR_KrWcyNpHjVtMAMAIgCH64fFEvXE
   - label: RSS feed
     url: https://anchor.fm/s/1133e62b4/podcast/rss
-# Latest episodes as listed on the source page on 2026-12-07 (newest first).
-episodesAsOf: 2026-12-07
-episodes:
-  - date: 2026-12-03
-    title: "Der Lederjacken-Effekt: Wie viel ist dein CEO wert?"
-    spotify: https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/Der-Lederjacken-Effekt-Wie-viel-ist-dein-CEO-wert-e3tddp2
-    apple: https://podcasts.apple.com/de/podcast/der-lederjacken-effekt-wie-viel-ist-dein-ceo-wert/id6786339773?i=1000805416181
-  - date: 2026-11-25
-    title: "Killt KI den Berufseinstieg – oder rettet sie ihn?"
-    spotify: https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/Killt-KI-den-Berufseinstieg--oder-rettet-sie-ihn-e3t0qci
-    apple: https://podcasts.apple.com/de/podcast/killt-ki-den-berufseinstieg-oder-rettet-sie-ihn/id6786339773?i=1000804042406
-  - date: 2026-11-19
-    title: "Ehegattensplitting abschaffen: 27 Milliarden für den Staat?"
-    spotify: https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/Ehegattensplitting-abschaffen-27-Milliarden-fr-den-Staat-e3sijdq
-    apple: https://podcasts.apple.com/de/podcast/ehegattensplitting-abschaffen-27-milliarden-f%C3%BCr-den/id6786339773?i=1000802872351
+# Episodes and cover are NOT kept here: scripts/fetch-podcast.mjs reads them from
+# the RSS feed above before every build (and on the weekly scheduled deploy) and
+# saves them to src/data/podcast-feed.json and public/assets/podcast/cover.jpg.

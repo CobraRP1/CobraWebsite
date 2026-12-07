@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Weekly rebuild (Mondays 06:00 UTC) so new podcast episodes appear without a
+  # commit; the build reads the feed via scripts/fetch-podcast.mjs.
+  schedule:
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read

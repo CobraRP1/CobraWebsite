@@ -276,3 +276,16 @@ third party — which is exactly what the GDPR-conscious setup is designed to av
 
 Still open before the site should be publicised: the Impressum and Datenschutzerklärung are
 **unreviewed drafts** (see `CLAUDE.md` → Open questions), and the design is a placeholder.
+
+## Podcast „Prof of Concept“ (/media/podcast/)
+
+- Folgen und Cover pflegt niemand von Hand: `scripts/fetch-podcast.mjs` liest vor jedem
+  Build den RSS-Feed (Adresse in `src/data/podcast.yaml`, Eintrag „RSS feed“) und schreibt
+  `src/data/podcast-feed.json` und `public/assets/podcast/cover.jpg`.
+- Zusätzlich baut GitHub Actions die Seite jeden Montag (06:00 UTC) neu – neue Folgen
+  erscheinen so spätestens nach einer Woche, ohne Commit.
+- Sofort aktualisieren: auf GitHub unter Actions → „Deploy to GitHub Pages“ → „Run workflow“.
+- Ist der Feed nicht erreichbar, bleibt die zuletzt gespeicherte Liste stehen; der Build
+  läuft weiter. Die beiden Dateien ab und zu mitcommitten, damit der Stand im Repo aktuell bleibt.
+- Besucher laden nichts von Spotify/Anchor: Cover wird selbst ausgeliefert, Folgen sind
+  normale Links. Folgenbeschreibungen werden bewusst nicht übernommen (Werbung, Tracking-Links).

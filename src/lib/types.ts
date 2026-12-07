@@ -49,8 +49,15 @@ export interface Podcast {
   source: string;
   host: { name: string; page: string };
   platforms: { label: string; url: string }[];
-  episodesAsOf: string;
-  episodes: { date: string; title: string; spotify: string; apple: string }[];
+}
+
+/** Written by scripts/fetch-podcast.mjs from the podcast's RSS feed. */
+export interface PodcastFeed {
+  source: string;
+  /** Date of the last successful feed read (YYYY-MM-DD). */
+  fetched: string;
+  cover: string | null;
+  episodes: { title: string; date: string; link: string; duration: string | null; number: string | null }[];
 }
 
 export interface Newsletter {

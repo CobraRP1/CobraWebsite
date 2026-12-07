@@ -6,6 +6,7 @@
  * a YAML file hot-reloads the dev server.
  */
 import yaml from 'js-yaml';
+import podcastFeedJson from '../data/podcast-feed.json';
 import type {
   About,
   BusinessContent,
@@ -22,6 +23,7 @@ import type {
   Legal,
   Newsletter,
   Podcast,
+  PodcastFeed,
 } from './types';
 
 const files = import.meta.glob('../data/*.yaml', {
@@ -59,6 +61,8 @@ export const partners = load<Partners>('partners');
 export const legal = load<Legal>('legal');
 export const newsletter = load<Newsletter>('newsletter');
 export const podcast = load<Podcast>('podcast');
+/** Latest episodes, written from the RSS feed by scripts/fetch-podcast.mjs. */
+export const podcastFeed = podcastFeedJson as PodcastFeed;
 
 /** Title / heading / description of a page from site.yaml `pages:` (by path). */
 export function pageMeta(path: string) {
