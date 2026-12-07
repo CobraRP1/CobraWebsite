@@ -180,7 +180,7 @@ const faces = people.groups
             {partners.map((item) => (
               <li>
                 <a class="partner highlight-box" href={href(item.path)}>
-                  {item.tile && <img src={href(item.tile)} width="640" height="360" alt="" loading="lazy" />}
+                  {(item.photo ?? item.tile) && <img src={href((item.photo ?? item.tile)!)} width="640" height="360" alt="" loading="lazy" />}
                   <span class="partner-text">
                     <span class="partner-name">{item.label}</span>
                     {item.blurb && <span class="partner-blurb">{item.blurb}</span>}
@@ -264,24 +264,6 @@ const faces = people.groups
     </div>
   </section>
 
-  {/* All sections at a glance (replaces the big tile grid). */}
-  <section class="chapter edge-arch areas" aria-labelledby="areas-title">
-    <div class="container">
-      <h2 class="section-title" id="areas-title">All areas</h2>
-      <ul class="area-list">
-        {
-          site.nav.map((item) => (
-            <li>
-              <a href={href(item.path)}>
-                <span class="area-name">{item.label}</span>
-                {item.blurb && <span class="area-blurb">{item.blurb}</span>}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
 </Base>
 
 <style>
@@ -508,7 +490,7 @@ const faces = people.groups
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 7;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
   }
 
@@ -553,7 +535,7 @@ const faces = people.groups
 
   /* Spotlight / Upcoming on the light-blue band. */
   .spotlight {
-    padding-bottom: calc(var(--space-12) + var(--arch-h));
+    padding-bottom: var(--space-16);
   }
 
   .card {
@@ -587,56 +569,7 @@ const faces = people.groups
     }
   }
 
-  /* All areas: a compact list of the sections. */
-  .areas {
-    padding-bottom: var(--space-16);
-  }
-
-  .area-list {
-    margin-top: var(--space-6);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0 var(--space-8);
-  }
-
-  @media (min-width: 40em) {
-    .area-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 64em) {
-    .area-list {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .area-list a {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-height: 2.75rem;
-    padding-block: var(--space-4);
-    border-top: 2px solid var(--color-primary-dark);
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .area-name {
-    font-weight: 700;
-    font-size: var(--text-lg);
-    color: var(--color-primary-dark);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
-  }
-
-  .area-blurb {
-    color: var(--color-text-muted);
-  }
-
   @media (hover: hover) {
-    .area-list a:hover .area-name,
     .partner:hover .partner-name {
       text-decoration-color: var(--color-deco);
     }

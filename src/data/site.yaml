@@ -57,19 +57,19 @@ audiences:
 # who we work with -> people. Only order, labels, headings and pictures live
 # here; each chapter's text is taken VERBATIM from the section's own file
 # (data-tools.yaml intro, research.yaml intro, nav blurbs, people.yaml intro).
-# image: decorative picture of the chapter (alt=""). TODO(Cobra): the graphics
-# are placeholders until the photos are chosen (next step).
+# image: decorative picture of the chapter (alt=""): CC0 photos with the site's
+# colour filter and drawn layer, made by scripts/make-photos.mjs.
 story:
   - id: data
     label: Data
     path: /data-tools/
     linkLabel: Explore data and tools
-    image: /assets/tiles/data-tools.svg
+    image: /assets/photos/data.jpg
   - id: research
     label: Research
     path: /research/
     linkLabel: More about our research
-    image: /assets/tiles/research.svg
+    image: /assets/photos/research.jpg
   - id: impact
     label: Impact
     title: Who we work with # TODO(Cobra): heading suggested by Claude, please confirm.
@@ -139,16 +139,19 @@ nav:
         path: /research/#publications
   - label: Policy
     path: /policy/
+    photo: /assets/photos/policy.jpg # homepage "Who we work with" card
     blurb: Discover our policy insights and opportunities to discuss emerging policy issues with us.
     image: /assets/section-policy.jpg
     tile: /assets/tiles/policy.svg
   - label: Business
     path: /business/
+    photo: /assets/photos/business.jpg # homepage "Who we work with" card
     blurb: Find out how we collaborate with businesses.
     image: /assets/section-business.jpg
     tile: /assets/tiles/business.svg
   - label: Media
     path: /media/
+    photo: /assets/photos/media.jpg # homepage "Who we work with" card
     blurb: Find media coverage, expert perspectives, and accessible research-driven analysis here.
     image: /assets/section-media.jpg
     tile: /assets/tiles/media.svg
@@ -159,6 +162,7 @@ nav:
         path: /media/#for-journalists
       - label: Podcast
         path: /media/podcast/
+        photo: /assets/photos/podcast.jpg # homepage "Who we work with" card
         tile: /assets/tiles/podcast.svg
         blurb: "Prof of Concept: economic policy from A to Z, in German." # TODO(Cobra): confirm wording.
   - label: Events

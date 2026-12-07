@@ -1,0 +1,7 @@
+# Source and licence of each photo (made by scripts/make-photos.mjs)
+data.jpg	CC0	https://commons.wikimedia.org/wiki/File:Stockmarket.jpg
+research.jpg	CC0	https://commons.wikimedia.org/wiki/File:Uppsala_Library_(Unsplash).jpg
+policy.jpg	CC0	https://commons.wikimedia.org/wiki/File:Reichstag_(28764267615).jpg
+business.jpg	CC0	https://commons.wikimedia.org/wiki/File:Skyline_Frankfurt_am_Main_2019.jpg
+media.jpg	CC0	https://commons.wikimedia.org/wiki/File:Person_reading_a_newspaper_(Unsplash).jpg
+podcast.jpg	CC0	https://commons.wikimedia.org/wiki/File:Elegant_steel_microphone_(Unsplash).jpg

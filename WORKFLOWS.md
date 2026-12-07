@@ -298,3 +298,16 @@ Still open before the site should be publicised: the Impressum and Datenschutzer
   `public/assets/people/<name>.jpg`.
 - Neue Person mit eigenem Foto: quadratisches Bild (mind. 360 × 360 px) nach
   `public/assets/people/` legen und `photo:` setzen – das Skript ist dafür nicht nötig.
+
+## Homepage photos (story chapters and "Who we work with")
+
+- The photos are CC0 files from Wikimedia Commons, listed in `scripts/make-photos.mjs`
+  (name → Commons file). The script refuses any file whose licence is not CC0.
+- Run `node scripts/make-photos.mjs`: it downloads each file, gives it the site look
+  (dark blue / light green two-colour filter plus a drawn green layer) and writes
+  `public/assets/photos/<name>.jpg` and `SOURCES.txt` (source page and licence).
+- To swap a photo: change the Commons file in `PHOTOS`, adjust the drawing in
+  `OVERLAYS` if needed (canvas 1280 × 800; keep drawings between y 60 and 740 so the
+  16:9 crop on the cards does not cut them), run the script, check, commit.
+- Which picture goes where: `story[].image` and `nav[].photo` in `src/data/site.yaml`.
+- Own photos of the center can replace these later (rights cleared first).
