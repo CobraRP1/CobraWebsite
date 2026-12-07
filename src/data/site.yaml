@@ -137,3 +137,69 @@ social:
 # disclosed in /datenschutz/. If this code ever changes, keep the
 # Datenschutzerklärung in sync IN THE SAME COMMIT.
 goatcounter: cobra-mannheim
+
+# Browser-tab title, page heading (h1) and search/social description per page,
+# keyed by path. {name} and {shortName} are replaced with the values above.
+# heading: null means the h1 comes from the page's own YAML file (e.g. policy.yaml).
+# description: null falls back to the page intro or the site description.
+pages:
+  /about/:
+    title: About
+    heading: null
+    description: null # TODO(Cobra): own description; today the About intro is reused (same as homepage).
+  /data-tools/:
+    title: Data & Tools
+    heading: Data for Evidence-Based Policy
+    description: "Research data infrastructure of {shortName}: dashboards and data access points."
+  /research/:
+    title: Research
+    heading: null
+    description: "{shortName} research on how regulation, disclosure, taxation, and economic policy shape firm behavior."
+  /policy/:
+    title: Policy
+    heading: null
+    description: "{shortName} translates rigorous academic research into accessible insights for policymakers and regulators."
+  /business/:
+    title: Business
+    heading: null
+    description: "How {shortName} collaborates with businesses: research-driven insights on regulation, taxation, and disclosure."
+  /media/:
+    title: Media
+    heading: null
+    description: "Media coverage and expert perspectives from {shortName} researchers."
+  /events/:
+    title: Events
+    heading: Events
+    description: "Conferences and workshops hosted by the {name}."
+  /people/:
+    title: People
+    heading: Our People
+    description: "The people behind {shortName}: researchers, advisors, interns, and core team."
+  /news/:
+    title: News
+    heading: News
+    description: "News from the {name}."
+  /search/:
+    title: Search
+    heading: Search
+    description: "Search the {shortName} website."
+  /newsletter/:
+    title: Newsletter
+    heading: Newsletter
+    description: null # TODO(Cobra): description once the newsletter sign-up exists (E-5).
+  /impressum/:
+    title: Impressum
+    heading: Impressum
+    description: "Impressum — {name}."
+  /datenschutz/:
+    title: Datenschutzerklärung
+    heading: Datenschutzerklärung
+    description: "Datenschutzerklärung — {name}."
+  /barrierefreiheit/:
+    title: Erklärung zur Barrierefreiheit
+    heading: Erklärung zur Barrierefreiheit
+    description: "Erklärung zur Barrierefreiheit — {name}."
+  /404/:
+    title: Page not found
+    heading: Page not found
+    description: This page does not exist.

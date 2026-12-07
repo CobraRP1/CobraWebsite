@@ -3,10 +3,13 @@ import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Placeholder from '../components/Placeholder.astro';
 import { policy, site } from '../lib/content';
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/policy/');
 ---
 
-<Base title="Policy" description={`${site.shortName} translates rigorous academic research into accessible insights for policymakers and regulators.`}>
-  <PageHeader title={policy.title} lede={policy.intro} />
+<Base title={meta.title} description={meta.description}>
+  <PageHeader title={meta.heading ?? policy.title} lede={policy.intro} />
 
   <section class="section">
     <div class="container">

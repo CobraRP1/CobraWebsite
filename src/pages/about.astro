@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { about } from '../lib/content';
+import { about, pageMeta } from '../lib/content';
+
+const meta = pageMeta('/about/');
 ---
 
-<Base title="About" description={about.hero.intro}>
+<Base title={meta.title} description={meta.description ?? about.hero.intro}>
   <div class="page-header">
     <div class="container">
       <h1>{about.hero.title}</h1>

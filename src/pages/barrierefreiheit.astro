@@ -15,14 +15,17 @@ import { formatDate, legal, site } from '../lib/content';
 
 const a = legal.accessibility;
 const todo = (value: string | null, what: string) => value ?? `[${what} — TODO(Cobra)]`;
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/barrierefreiheit/');
 ---
 
 <Base
   lang="de"
-  title="Erklärung zur Barrierefreiheit"
-  description={`Erklärung zur Barrierefreiheit — ${site.name}.`}
+  title={meta.title}
+  description={meta.description}
 >
-  <PageHeader title="Erklärung zur Barrierefreiheit" />
+  <PageHeader title={meta.heading} />
 
   <section class="section">
     <div class="container prose stack">

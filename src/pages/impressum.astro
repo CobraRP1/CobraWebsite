@@ -6,10 +6,13 @@ import { legal, site } from '../lib/content';
 
 // Missing details render as a visible bracketed marker, never as invented text.
 const todo = (value: string | null, what: string) => value ?? `[${what} — TODO(Cobra)]`;
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/impressum/');
 ---
 
-<Base lang="de" title="Impressum" description={`Impressum — ${site.name}.`}>
-  <PageHeader title="Impressum" />
+<Base lang="de" title={meta.title} description={meta.description}>
+  <PageHeader title={meta.heading} />
 
   <section class="section">
     <div class="container prose stack">

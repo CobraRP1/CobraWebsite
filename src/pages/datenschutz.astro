@@ -5,10 +5,13 @@ import Placeholder from '../components/Placeholder.astro';
 import { legal, site } from '../lib/content';
 
 const todo = (value: string | null, what: string) => value ?? `[${what} — TODO(Cobra)]`;
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/datenschutz/');
 ---
 
-<Base lang="de" title="Datenschutzerklärung" description={`Datenschutzerklärung — ${site.name}.`}>
-  <PageHeader title="Datenschutzerklärung" />
+<Base lang="de" title={meta.title} description={meta.description}>
+  <PageHeader title={meta.heading} />
 
   <section class="section">
     <div class="container prose stack">

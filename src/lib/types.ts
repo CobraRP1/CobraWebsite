@@ -22,6 +22,8 @@ export interface SiteConfig {
   nav: NavItem[];
   /** Pages outside the main sections; rendered in the footer. */
   secondaryNav: NavItem[];
+  /** Title, h1 and description per page path (see site.yaml). */
+  pages: Record<string, PageMeta>;
   banner?: ImageRef | null;
   legalNav: NavItem[];
   social: {
@@ -33,6 +35,12 @@ export interface SiteConfig {
   };
   /** GoatCounter site code; null keeps analytics off entirely. */
   goatcounter: string | null;
+}
+
+export interface PageMeta {
+  title: string;
+  heading: string | null;
+  description: string | null;
 }
 
 export interface NavItem {

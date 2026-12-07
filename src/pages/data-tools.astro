@@ -6,10 +6,13 @@ import Placeholder from '../components/Placeholder.astro';
 import { dataTools, site } from '../lib/content';
 
 const items = dataTools.items ?? [];
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/data-tools/');
 ---
 
-<Base title="Data & Tools" description={`Research data infrastructure of ${site.shortName}: dashboards and data access points.`}>
-  <PageHeader title="Data for Evidence-Based Policy" lede={dataTools.intro} />
+<Base title={meta.title} description={meta.description}>
+  <PageHeader title={meta.heading} lede={dataTools.intro} />
 
   <section class="section">
     <div class="container">

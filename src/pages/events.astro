@@ -9,10 +9,13 @@ import { events, splitEvents, site } from '../lib/content';
 // showing a past event as upcoming — the deploy runs on every push, and a
 // scheduled rebuild can be added later if that ever bites.
 const { upcoming, past } = splitEvents(events);
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/events/');
 ---
 
-<Base title="Events" description={`Conferences and workshops hosted by the ${site.name}.`}>
-  <PageHeader title="Events" />
+<Base title={meta.title} description={meta.description}>
+  <PageHeader title={meta.heading} />
 
   <section class="section">
     <div class="container">

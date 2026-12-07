@@ -13,10 +13,13 @@ const populated = people.groups.filter((g) => g.members.length > 0);
 
 // The advisory board is a compact list (name – affiliation – field), not bio cards.
 const isCompact = (title: string) => title === 'Academic Advisory Board';
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/people/');
 ---
 
-<Base title="People" description={`The people behind ${site.shortName}: researchers, advisors, interns, and core team.`}>
-  <PageHeader title="Our People" lede={people.intro} />
+<Base title={meta.title} description={meta.description}>
+  <PageHeader title={meta.heading} lede={people.intro} />
 
   <section class="section">
     <div class="container">

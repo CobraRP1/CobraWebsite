@@ -2,10 +2,13 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { href } from '../lib/site';
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/404/');
 ---
 
-<Base title="Page not found" description="This page does not exist.">
-  <PageHeader title="Page not found" lede="This page does not exist, or it has moved." />
+<Base title={meta.title} description={meta.description}>
+  <PageHeader title={meta.heading} lede="This page does not exist, or it has moved." />
 
   <section class="section">
     <div class="container">

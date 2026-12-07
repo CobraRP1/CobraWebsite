@@ -6,9 +6,12 @@ import { publications, workingPapers, research, site } from '../lib/content';
 
 const insightPapers = [...publications, ...workingPapers].filter((p) => p.insight);
 const { support, predoc, seminars, publicationsBlurb } = research;
+import { pageMeta } from '../lib/content';
+
+const meta = pageMeta('/research/');
 ---
 
-<Base title="Research" description={`${site.shortName} research on how regulation, disclosure, taxation, and economic policy shape firm behavior.`}>
+<Base title={meta.title} description={meta.description}>
   <div class="page-header">
     <div class="container">
       <h1>{research.title}</h1>

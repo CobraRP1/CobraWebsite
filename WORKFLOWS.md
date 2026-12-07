@@ -137,6 +137,12 @@ items:
 `src/data/about.yaml`: `intro` (also used as the homepage headline paragraph), `mission`, and
 any number of extra `sections`. Partners and funders live in `partners.yaml`.
 
+## Change a page title, heading or description
+
+Browser-tab titles, page headings (h1) and the short descriptions for search engines and
+link previews live in `src/data/site.yaml` under `pages:`, keyed by path. `{name}` and
+`{shortName}` are filled in automatically. A new page needs an entry there, or the build stops.
+
 ## Accessibility statement (Erklärung zur Barrierefreiheit)
 
 `/barrierefreiheit/` is a frame only. All values live in the `accessibility:` block of

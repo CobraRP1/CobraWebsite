@@ -56,6 +56,15 @@ export const research = load<ResearchContent>('research');
 export const partners = load<Partners>('partners');
 export const legal = load<Legal>('legal');
 
+/** Title / heading / description of a page from site.yaml `pages:` (by path). */
+export function pageMeta(path: string) {
+  const meta = site.pages?.[path];
+  if (!meta) throw new Error(`site.yaml: no pages entry for ${path}`);
+  const fill = (text: string | null) =>
+    text === null ? undefined : text.replaceAll('{shortName}', site.shortName).replaceAll('{name}', site.name);
+  return { title: fill(meta.title) as string, heading: fill(meta.heading), description: fill(meta.description) };
+}
+
 /**
  * Build-time report of images whose alt text is still missing (null). They render
  * with alt="" so nothing breaks, but the list is printed on every build until the
