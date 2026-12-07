@@ -1,115 +1,96 @@
-# CobraWebsite — website of the Mannheim Center for Corporate Behavior and Regulation Analysis (COBRA)
+# CLAUDE.md – COBRA Website
 
-Astro static site. **All content lives in `src/data/*.yaml`** — content edits are YAML edits;
-never hardcode content into a page or component. Architecture mirrors `marcelolbert.com`
-(see `MarcelOlbert.md`, kept local/untracked — it contains personal details).
+Diese Datei enthält die festen Regeln für jede Arbeitssitzung in diesem Projekt.
+Der vollständige Plan steht in `BRIEFING.md`. Aufträge stehen in `AUFTRAG_*.md`.
 
-**Day-to-day recipes live in `WORKFLOWS.md`** (add a paper, a person, an event, news, the logo,
-the domain). Keep it in sync when workflows change.
+> Hinweis: Falls es in diesem Ordner bereits eine `CLAUDE.md` gab, wurde sie nicht
+> überschrieben, sondern als `CLAUDE.alt.md` gesichert. Inhalte daraus, die weiterhin
+> gelten, hier unten unter „Übernommen aus alter CLAUDE.md“ eintragen.
 
-## Why this site exists (context)
+## Projekt in einem Satz
+Relaunch der Website des COBRA-Projekts (Universität Mannheim / MBS-Umfeld):
+mobile first, barrierefrei nach deutschem Recht, datenschutzkonform, visuell angelehnt an wellcome.org und stripe.com.
 
-COBRA's original web presence is embedded in the Mannheim Business School site
-(reference / content template — **do not republish this material publicly**):
-- DE: https://www.mannheim-business-school.com/de/the-mannheim-experience/faculty-research/cobra-mannheim-center-for-corporate-behavior-and-regulation-analysis/
-- EN: https://www.mannheim-business-school.com/en/the-mannheim-experience/faculty-research/cobra-mannheim-center-for-corporate-behavior-and-regulation-analysis/
+## Arbeitsweise
+- Sprache im Chat: Deutsch. Sprache der Website: Englisch (DE/EN noch offen, siehe BRIEFING.md).
+- Vor jeder größeren Änderung: kurz sagen, was geändert wird, und auf Freigabe warten.
+- Kleine, nachvollziehbare Commits mit aussagekräftiger Nachricht.
+- Punkte, die in BRIEFING.md als **[OFFEN]** markiert sind, NICHT selbst entscheiden. Nachfragen oder Platzhalter setzen.
+- Gibt es mehrere Lösungswege oder kollidieren Wünsche mit Vorgaben: **Entscheidungs-Pipeline** aus BRIEFING.md Abschnitt 7 verwenden (Analyse → 2 Bewerter mit unterschiedlichem Kontext → Kritiker → Protokoll → Freigabe).
+- Keine Inhalte erfinden (Namen, Zahlen, Zitate, Personen, Rechtstexte). Platzhalter verwenden: `[TODO: …]`.
 
-The center wants its **own site with its own top-level navigation** instead of living
-under MBS's information architecture. **All content on this site was migrated from those
-old pages in July 2026** (text verbatim from the raw HTML; images, ZIPs, and insight PDFs
-downloaded and self-hosted). The old site remains the content source of record until the
-center starts updating this one directly. The research page's "Research Insights" are shown
-as an auto-advancing slideshow (`InsightsCarousel.astro`) mirroring the old EN research page,
-with the round author photos (`/assets/author-*.jpg`) pulled from that page.
+## Harte Vorgaben (gelten immer)
+1. **Mobile first.** Erst für 360 px Breite bauen, dann größer. Jede Seite muss auf dem Handy perfekt funktionieren.
+2. **Schriftgröße nie unter 16 px**, auch nicht für Fußnoten, Labels, Captions oder Navigation.
+3. **Barrierefreiheit WCAG 2.2 AA** (Minimum nach EN 301 549: 2.1 AA): semantisches HTML, Alt-Texte, Kontrast ≥ 4.5:1 (Text) bzw. 3:1 (große Schrift/UI), sichtbarer Fokus, vollständig per Tastatur bedienbar, `lang`-Attribut, Skip-Link, Zoom bis 200 % ohne Inhaltsverlust.
+4. **Hover nur als Zusatz.** Informationen, die per Hover erscheinen, müssen auch per Tap und Tastatur erreichbar sein.
+5. **Animationen** respektieren `prefers-reduced-motion`.
+6. **Keine externen Ressourcen ohne Einwilligung:** keine Google Fonts per CDN (Fonts selbst hosten), keine YouTube-/Maps-/Social-Embeds ohne Zwei-Klick-Lösung, keine Tracker mit Cookies.
+7. **Stil von Wellcome/Stripe nur als Inspiration** – keine Grafiken, Fonts, Texte oder Code von dort kopieren.
+8. **Das Analytics-Dashboard ist ein separates, externes Projekt.** Nicht in die Website einbauen. Die Website liefert nur Tracking-Daten; der Export ins Dashboard läuft über die Schnittstelle des Analytics-Tools (siehe BRIEFING A-5 bis A-7).
 
-## Stack & operations
+## Sicherheit (gilt immer)
+- **Niemals echte Zugangsdaten** (Passwörter, API-Keys, Tokens) in Code, Commits oder Chat. Nur Platzhalter, echte Werte gehören in `.env` (nicht versioniert).
+- `.env`, `.vscode/sftp.json`, `*.pem`, `*.key` und ähnliche Dateien stehen in `.gitignore`.
+- Geheime Schlüssel nur serverseitig verwenden, nie im Frontend-Bundle.
+- Formulareingaben serverseitig prüfen.
+- Findest du ein Geheimnis im Code oder in der Git-Historie: **Wert nicht ausgeben**, nur Datei, Zeile und Art melden und Rotation empfehlen.
 
-- **Astro 5**, static output, no client-side framework.
-- **Deploy**: `git push` to `main` → GitHub Actions (`.github/workflows/deploy.yml`, Node 24)
-  → GitHub Pages. Repo: `CobraRP1/CobraWebsite`.
-- Live at **https://cobrarp1.github.io/CobraWebsite/** — a GitHub *project* page, so the site
-  serves from a **sub-path**. Every internal link and asset path MUST go through `href()` in
-  `src/lib/site.ts`; a hardcoded leading `/` works in dev and 404s in production.
-- Local: `npm run dev` → localhost:4321. Build check: `npm run build`, then `npm run preview`
-  (sub-path bugs only show in the built output).
-- Node 24 installed system-wide via winget. If `node` isn't found, restart the terminal.
-- YAML is loaded with `CORE_SCHEMA` so `2026-05-20` stays a string — don't remove that.
+## Übernommen aus alter CLAUDE.md
+Vollständige alte Fassung: `CLAUDE.alt.md` (lokal, nicht versioniert). Bei Widerspruch zwischen
+alter und neuer Regel gilt im Zweifel die alte (strengere) – Abweichungen sind unten markiert.
 
-## Local resources (never committed)
+### Technik & Betrieb
+- **Astro 5**, statische Ausgabe, kein Client-Framework. Lokal: `npm run dev` (localhost:4321);
+  Build-Check: `npm run build`, dann `npm run preview`.
+- **Deploy:** `git push` auf `main` → GitHub Actions (`.github/workflows/deploy.yml`, Node 24) →
+  GitHub Pages, Repo `CobraRP1/CobraWebsite` (**öffentlich**). Live unter
+  https://cobrarp1.github.io/CobraWebsite/ – ein **Unterpfad**: jeder interne Link und jeder
+  Asset-Pfad MUSS über `href()` aus `src/lib/site.ts` laufen (ein führendes `/` geht lokal, 404 live).
+- Domain **cobra-mannheim.com** ist reserviert, aber noch nicht umgestellt (Schritte in `WORKFLOWS.md`).
+- YAML wird mit `CORE_SCHEMA` geladen, damit `2026-05-20` ein String bleibt – nicht entfernen.
+- Alltags-Rezepte (Paper, Person, Event, News, Logo, Domain) stehen in **`WORKFLOWS.md`**; bei
+  geänderten Abläufen mitpflegen.
 
-Brand/CD material used to build the site but that must NOT be published lives in the
-**`resources/`** folder, which is **gitignored** (see `.gitignore`). Nothing in it is tracked
-or deployed. Current contents: `MBS Stylesheet Aktualisierung.pdf` (official MBS corporate-design
-colour/type sheet, März 2021 — source of the dark blue `--color-primary-dark: #003056`).
-**Never put internal documents in `public/`** — everything under `public/` is served publicly.
-Move only files that are meant to be public into `public/assets/`.
+### Inhalte
+- **Alle Inhalte stehen in `src/data/*.yaml`** – nie Inhalte in Seiten/Komponenten hart codieren.
+- Inhalte wurden im Juli 2026 **wörtlich** von der alten MBS-Seite übernommen; diese bleibt
+  Quelle, bis das Zentrum die neue Seite selbst pflegt. Material der alten Seite nicht
+  anderweitig neu veröffentlichen; nie Bilder/Dateien vom MBS-Server verlinken (selbst hosten).
+- Abstracts nur **wörtlich** vom Verlag/SSRN oder `null`. Die `insight`-Texte sind Texte des
+  Zentrums, keine Abstracts, und dürfen nicht als solche dargestellt werden.
+- Unbekannte Werte in YAML: **`null` + Kommentar `TODO(Cobra)`** (nicht raten). In Texten und
+  Dokumenten außerhalb der YAML gilt `[TODO: …]` aus dieser Datei.
+- Stand der Navigation (bis E-10 entschieden ist): **About · Data & Tools · Research · Policy ·
+  Business · Media · Events · People**; About und Research mit Dropdown; News im Footer.
 
-## Navigation
+### Externe Ressourcen, Analytics, Recht
+- **Strenger als Regel 6 oben (alte Regel gilt):** gar keine Anfragen an Dritte – auch nicht
+  mit Zwei-Klick-Lösung. Keine YouTube-iframes, Aufzeichnungen nur als ausgehende Links.
+  Fonts selbst gehostet (fontsource). Nach Änderungen: bauen, `dist/` nach externen Hosts durchsuchen.
+- **Einzige Ausnahme: GoatCounter** (cookiefrei, Skript selbst gehostet in `public/count.js`,
+  Endpoint `cobra-mannheim.goatcounter.com`), offengelegt in `/datenschutz/`. Nicht auf `gc.zgo.at`
+  zurückstellen. Jede Analytics-Änderung **im selben Commit** in `/datenschutz/` nachziehen;
+  `goatcounter: null` in `site.yaml` schaltet es ab. Ein Wechsel zu Matomo ist E-7 (offen).
+- Impressum/Datenschutzerklärung sind **ungeprüfte Claude-Entwürfe, keine Rechtsberatung**.
+  Neue Rechtstexte formuliert Claude nicht mehr (R-6); ob die Entwürfe durch Platzhalter
+  ersetzt werden, entscheidet das Team.
+- MBS-Logo und Akkreditierungs-Siegel (AACSB/EQUIS/AMBA/LEA) gehören MBS und erscheinen
+  hier nicht.
 
-Top-level nav: **About** + the old site's 7 "Explore COBRA" sections, in order:
-**About · Data & Tools · Research · Policy · Business · Media · Events · People**.
-About (first) and Research have a hover/tap **dropdown** (`submenu` in `site.yaml`) that jumps to
-anchored sections on their page. The homepage "Explore" grid only shows nav items that have a tile
-`image` (the 7 sections), so About is excluded there. **News** stays in `secondaryNav` (footer).
+### Design
+- **Design-Tokens nur in `src/styles/global.css`.** Die aktuelle Palette/Schrift ist ein
+  neutraler Platzhalter; einzig übernommen ist das MBS-Dunkelblau `--color-primary-dark: #003056`.
 
-## Content model (`src/data/`)
+### Nicht-öffentliche Dateien
+- `resources/` ist per `.gitignore` ausgeschlossen (enthält u. a. das MBS-Stylesheet als PDF –
+  das ist das in BRIEFING Abschnitt 0 genannte „MBS Corporate Stylesheet“).
+- Ebenfalls nur lokal: `BRIEFING.md`, `AUFTRAG_*.md`, `AUDIT.md`, `*_ENTSCHEIDUNGEN.md`,
+  `CLAUDE.alt.md` und die Referenznotiz zur Schwesterseite (siehe `.gitignore`). **Nie committen, keine Namen oder internen Daten in
+  versionierte Dateien.**
+- **Nie interne Dokumente in `public/`** – alles dort wird öffentlich ausgeliefert.
 
-| File | What | Convention |
-|---|---|---|
-| `site.yaml` | Name, tagline, contact, nav (7 sections + tile blurbs/images), `secondaryNav`, social, `goatcounter` | Global settings |
-| `about.yaml` | What We Do / Who We Serve / Our Impact | Drives /about/ + homepage |
-| `people.yaml` | Groups: Core Team, Academic Co-Directors, Post-Docs, PhD, Pre-Docs, Affiliated, Advisory Board, Interns | Group photos, no individual portraits; empty groups hidden; Advisory Board renders as a compact list |
-| `publications.yaml` | Published papers | New on top; `selected: true` → homepage; `insight` = center's verbatim write-up (not the abstract) |
-| `working-papers.yaml` | Working papers | Same conventions |
-| `research.yaml` | Research page sections (support, pre-doc program, seminars…) | |
-| `news.yaml` | "In the Spotlight" + /news/ | date `YYYY-MM(-DD)`, `images` gallery + `credit` supported |
-| `events.yaml` | Events | Upcoming/past split by date; `upcoming: true` + `dateText` for events without exact dates; `materials` (self-hosted files) + `recordings` (external links) |
-| `data-tools.yaml` | EPT, Orbis, textual reporting data, CbCR repository | `access` line verbatim from old site |
-| `policy.yaml` | Policy page (5 policy areas etc.) | |
-| `business.yaml` | Business page | |
-| `media.yaml` | "In the News" items + For Journalists | |
-| `partners.yaml` | Partner institutions and funders | Shown on /about/; still empty |
-| `legal.yaml` | Impressum / Datenschutz details | All null until someone supplies them |
-
-## Hard rules
-
-- **Never invent facts.** No guessed dates, names, roles, affiliations, titles, or mission
-  statements. Abstracts are copied **verbatim** from the publisher/SSRN or left `null`.
-  The `insight` blocks are the center's own write-ups, verbatim from the old site — they are
-  not abstracts and must not be presented as such.
-- An unknown value is `null`, not a plausible guess. Nulls render as nothing or as a visible
-  `<Placeholder>` box. Everything unverified carries a `TODO(Cobra)` comment in the YAML.
-- **No third-party requests** (GDPR; German institutional audience) — the sole exception is
-  the disclosed GoatCounter count ping (see Analytics below). Fonts self-hosted via fontsource.
-  No Google Fonts, no CDNs, **no YouTube iframes — recordings are outbound links only**. All
-  old-site images/files were downloaded and self-hosted; never hotlink the MBS server. Verify
-  after changes: build, then grep `dist/` for external hosts (WORKFLOWS.md).
-- **Design tokens live only in `src/styles/global.css`.** Current palette/fonts are NEUTRAL
-  PLACEHOLDERS, not the official Uni Mannheim / MBS corporate design.
-- MBS branding (logo, AACSB/EQUIS/AMBA/LEA accreditation marks) was deliberately **not**
-  migrated — those marks belong to MBS and must not appear on a non-MBS site.
-- Analytics: **GoatCounter is ON** (`goatcounter: cobra-mannheim` in site.yaml, endpoint
-  `cobra-mannheim.goatcounter.com`). The script is **self-hosted** at `public/count.js` — do
-  not switch it back to `gc.zgo.at`. The count ping is the site's ONLY external request and is
-  disclosed in `/datenschutz/`; any analytics change must keep that page in sync **in the same
-  commit**. Setting `goatcounter: null` turns it off entirely (then update /datenschutz/ too).
-- Impressum/Datenschutzerklärung are **unreviewed Claude drafts, not legal advice**.
-
-## Open questions (blocking a public launch)
-
-1. **Contact email** — the old site prints `cobra@mannheim-business.school.com`, whose domain
-   has **no MX record** (cannot receive mail; looks like a typo for
-   `cobra@mannheim-business-school.com`). `site.yaml` has `email: null` until the center
-   confirms the real address.
-2. **Corporate design** — no logo or CD manual yet; placeholder tokens in `global.css`.
-3. **Image rights** — group photos and event photos were published on the center's old page
-   (soft-launch photos credited "Photos by Sarah Hähnle"); confirm the center holds usage
-   rights before public launch.
-4. **Legal pages** — is COBRA covered by the university's/MBS's central Impressum &
-   Datenschutzerklärung? "Based at Mannheim Business School" (old site) is not a statement of
-   legal responsibility.
-5. **Domain** — **cobra-mannheim.com is reserved** (per the center, July 2026) but not yet
-   pointed at the site; cutover steps in WORKFLOWS.md. Until then the sub-path above serves.
-6. **Media item dates** — the old site gives none for the four "In the News" items.
-7. **Summer School dates** — "July 2026, fully booked" per old site; exact dates unknown
-   (`upcoming: true` + `dateText` in events.yaml until known — likely already past, then flip).
+### Offene Punkte aus der alten Fassung (Launch-Blocker)
+Kontakt-E-Mail (Adresse der alten Seite hat keinen MX-Eintrag), Bildrechte der Gruppen- und
+Eventfotos, Zuständigkeit für Impressum/Datenschutz (→ E-8), Domain-Umstellung, Datum der
+„In the News“-Einträge, genaue Termine der Summer School.

@@ -14,6 +14,14 @@ pnpm-debug.log*
 # environment
 .env
 .env.production
+.env.*
+!.env.example
+
+# keys / certificates / deploy credentials
+*.pem
+*.key
+*.p12
+.vscode/sftp.json
 
 # Reference notes for the sibling site (marcelolbert.com). Kept locally as the
 # architectural reference for this repo, but NOT committed: it contains personal
@@ -25,6 +33,15 @@ MarcelOlbert.md
 # is public). Drop such files in resources/. The whole folder is ignored — nothing
 # inside it is ever tracked or deployed. See CLAUDE.md ("Local resources").
 resources/
+
+# Internal relaunch planning (briefing, task specs, audit, decision logs, backup of the
+# previous CLAUDE.md). Contains team names, responsibilities and internal plans — kept
+# local only, never committed (this repo is public).
+BRIEFING.md
+AUFTRAG_*.md
+AUDIT.md
+*_ENTSCHEIDUNGEN.md
+CLAUDE.alt.md
 
 # editor / OS
 .DS_Store
