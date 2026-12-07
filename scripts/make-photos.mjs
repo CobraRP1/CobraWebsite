@@ -33,31 +33,18 @@ const dot = (x, y, r = 14) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${W}" 
 const NAVY = '#003056';
 const G_DARK = '#7f9408';
 const G_LIGHT = '#dbe79c';
-// Soft shadow for the floating cards.
-const DEFS = `<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
-// A floating white card with a soft shadow; inner content in card coordinates.
-const card = (x, y, w, h, inner) =>
-  `<rect x="${x + 6}" y="${y + 18}" width="${w}" height="${h}" rx="20" fill="#001a30" opacity="0.45" filter="url(#sh)"/>` +
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="${W}"/>` +
-  `<g transform="translate(${x} ${y})">${inner}</g>`;
-// Thin connector from a card to a point in the photo, ending in a ringed dot.
-const pin = (x1, y1, x2, y2) =>
-  line(`M${x1} ${y1} L${x2} ${y2}`, 3, W) +
-  `<circle cx="${x2}" cy="${y2}" r="24" fill="none" stroke="${G}" stroke-width="3" opacity="0.85"/>` +
-  `<circle cx="${x2}" cy="${y2}" r="10" fill="${G}" stroke="${W}" stroke-width="4"/>`;
-// Isometric box: front, side and top faces (3D look).
-const C30 = Math.cos(Math.PI / 6), S30 = Math.sin(Math.PI / 6);
-const prism = (x, base, w, d, h, front, side, top) => {
-  const dx = d * C30, dy = d * S30, t = base - h;
-  return `<path d="M${x} ${t} h${w} v${h} h${-w} Z" fill="${front}"/>` +
-    `<path d="M${x + w} ${t} l${dx} ${-dy} v${h} l${-dx} ${dy} Z" fill="${side}"/>` +
-    `<path d="M${x} ${t} h${w} l${dx} ${-dy} h${-w} Z" fill="${top}"/>`;
-};
-// Isometric flat plate (rhombus with a thin edge).
-const plate = (cx, cy, r, thick, top, edge) => {
-  const dx = r * C30, dy = r * S30;
-  return `<path d="M${cx - dx} ${cy} L${cx} ${cy + dy} L${cx + dx} ${cy} v${thick} L${cx} ${cy + dy + thick} L${cx - dx} ${cy + thick} Z" fill="${edge}"/>` +
-    `<path d="M${cx} ${cy - dy} L${cx + dx} ${cy} L${cx} ${cy + dy} L${cx - dx} ${cy} Z" fill="${top}"/>`;
+// Short radial tick marks along an ellipse arc (a measuring scale).
+const ticks = (cx, cy, rx, ry, from, to, step, len) => {
+  let out = '';
+  for (let a = from; a <= to + 1e-9; a += step) {
+    const t = (a * Math.PI) / 180;
+    const x = cx + rx * Math.cos(t), y = cy - ry * Math.sin(t);
+    const nx = Math.cos(t) / rx, ny = -Math.sin(t) / ry, n = Math.hypot(nx, ny);
+    const major = Math.round(a) % 30 === 0;
+    const l = major ? len * 1.8 : len;
+    out += line(`M${x.toFixed(1)} ${y.toFixed(1)} l${((nx / n) * l).toFixed(1)} ${((ny / n) * l).toFixed(1)}`, major ? 4 : 2.5, major ? G : W);
+  }
+  return out;
 };
 
 const OVERLAYS = {
@@ -74,46 +61,43 @@ const OVERLAYS = {
       `<circle cx="1200" cy="250" r="26" fill="none" stroke="${G}" stroke-width="3" opacity="0.7"/>` +
       `<circle cx="1200" cy="250" r="11" fill="${G}" stroke="${W}" stroke-width="4"/>`;
   })(),
-  // Research: a callout card with a scatter plot, a fitted line and its
-  // confidence band (empirical research), pinned to a book on the shelf.
-  research: DEFS + (() => {
-    // Points scattered around the fitted line y = 196 - 0.4235 (x - 40).
-    const noise = [18, -14, 6, -22, 12, -8, 20, -16, 4, -20, 14, -6, 10, -12];
-    const pts = noise.map((n, i) => { const x = 56 + i * 23; return [x, 196 - 0.4235 * (x - 40) + n]; });
-    return pin(500, 250, 860, 470) + card(80, 100, 420, 300,
-      line('M36 40 V236 H390', 3, NAVY) +
-      `<path d="M40 214 L380 70 L380 34 L40 178 Z" fill="${G}" opacity="0.25"/>` +
-      line('M40 196 L380 52', 5) +
-      pts.map(([x, y], i) => `<circle cx="${x}" cy="${y.toFixed(1)}" r="6.5" fill="${i % 4 === 3 ? G_DARK : NAVY}"/>`).join('') +
-      [100, 180, 260, 340].map((x) => line(`M${x} 236 v8`, 3, NAVY)).join('') +
-      [80, 140, 200].map((y) => line(`M28 ${y} h8`, 3, NAVY)).join(''));
+  // Research: the lens itself is drawn by LENSES below (a real enlargement
+  // of the shelf); here only its thin rim and a slim handle.
+  research: `<circle cx="820" cy="360" r="168" fill="none" stroke="${G}" stroke-width="6"/>` +
+    `<circle cx="820" cy="360" r="160" fill="none" stroke="${W}" stroke-width="2" opacity="0.9"/>` +
+    line('M716 290 A 124 124 0 0 1 790 240', 4, W) +
+    line('M940 480 L962 502', 18) +
+    line('M966 506 L1070 610', 16, NAVY) +
+    line('M972 506 L1072 606', 2.5, W),
+  // Policy: a measuring arc around the dome, with a scale of ticks and a
+  // marked top point.
+  policy: line('M222 400 A 383 316 0 0 1 988 400', 4) +
+    ticks(605, 400, 383, 316, 0, 180, 10, 12) +
+    `<path d="M200 400 A 405 338 0 0 1 1010 400" fill="none" stroke="${W}" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>` +
+    `<circle cx="605" cy="84" r="22" fill="none" stroke="${G}" stroke-width="3" opacity="0.85"/>` +
+    `<circle cx="605" cy="84" r="9" fill="${G}" stroke="${W}" stroke-width="3.5"/>`,
+  // Business: the skyline read as a chart: a fine line over the roofs of the
+  // towers, ringed points on the tops, the highest roof marked.
+  business: (() => {
+    const tops = [[30, 512], [155, 505], [265, 358], [365, 388], [458, 400], [527, 335], [604, 212],
+      [672, 253], [716, 300], [836, 293], [880, 333], [940, 407], [990, 402], [1050, 470], [1115, 520], [1240, 497]];
+    const d = 'M' + tops.map((p) => p.join(' ')).join(' L');
+    return line(d, 4) +
+      tops.filter((_, i) => i !== 6).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${W}" stroke="${G}" stroke-width="3.5"/>`).join('') +
+      `<circle cx="604" cy="212" r="24" fill="none" stroke="${G}" stroke-width="3" opacity="0.85"/>` +
+      `<circle cx="604" cy="212" r="10" fill="${G}" stroke="${W}" stroke-width="4"/>`;
   })(),
-  // Policy: layers of rules (isometric plates) above a small block (a firm),
-  // linked by a dashed arrow; pinned to the dome.
-  policy: DEFS + pin(470, 470, 640, 190) + card(70, 400, 400, 330,
-    plate(200, 90, 120, 10, G, G_DARK) +
-    plate(200, 140, 120, 10, G_LIGHT, '#b6c46a') +
-    plate(200, 190, 120, 10, W, '#c9d0d8') +
-    `<path d="M${200 - 120 * C30} 190 L200 ${190 + 60} L${200 + 120 * C30} 190" fill="none" stroke="${NAVY}" stroke-width="2"/>` +
-    `<path d="M${200 - 120 * C30} 190 L200 ${190 - 60} L${200 + 120 * C30} 190" fill="none" stroke="${NAVY}" stroke-width="2" opacity="0.3"/>` +
-    line('M330 70 V250', 3, NAVY) +
-    `<path d="M330 70 V250" stroke="${W}" stroke-width="3" stroke-dasharray="6 10"/>` +
-    line('M318 238 L330 254 L342 238', 3, NAVY) +
-    prism(306, 300, 40, 30, 36, NAVY, '#2c5680', '#4f79a3')),
-  // Business: an isometric 3D bar chart on a card, pinned to the towers.
-  business: DEFS + pin(840, 480, 600, 230) + card(810, 380, 400, 340,
-    `<path d="M40 290 H300 l${90 * C30} ${-90 * S30}" fill="none" stroke="${NAVY}" stroke-width="2"/>` +
-    [[60, 70], [125, 120], [190, 170], [255, 235]].map(([x, h]) =>
-      prism(x, 290, 44, 34, h, G, G_DARK, G_LIGHT)).join('') +
-    line('M82 205 L147 158 L212 110 L277 46', 3, NAVY) +
-    [[82, 205], [147, 158], [212, 110], [277, 46]].map(([x, y]) =>
-      `<circle cx="${x}" cy="${y}" r="7" fill="${W}" stroke="${NAVY}" stroke-width="3"/>`).join('')),
   // A speech bubble.
   media: line('M110 90 H470 a40 40 0 0 1 40 40 V280 a40 40 0 0 1 -40 40 H230 L160 390 L170 320 H110 a40 40 0 0 1 -40 -40 V130 a40 40 0 0 1 40 -40 Z', 14) +
     line('M140 170 H440', 12, W) + line('M140 240 H360', 12, W),
   // Sound waves next to the microphone.
   podcast: [110, 190, 270].map((r, i) =>
     line(`M${720 + r * Math.cos(-0.7)} ${400 + r * Math.sin(-0.7)} A ${r} ${r} 0 0 1 ${720 + r * Math.cos(0.7)} ${400 + r * Math.sin(0.7)}`, 16 - i * 3, i === 2 ? W : G)).join(''),
+};
+
+// Real magnifying lenses: [centre x, centre y, radius, zoom] in 1280 × 800.
+const LENSES = {
+  research: [820, 360, 160, 1.8],
 };
 
 // Duotone ends: shadows -> dark blue, highlights -> light green-white.
@@ -150,9 +134,25 @@ for (const [name, title] of Object.entries(PHOTOS)) {
     const t = data[p] / 255;
     for (let c = 0; c < 3; c++) rgb[p * 3 + c] = Math.round(DARK[c] + (LIGHT[c] - DARK[c]) * t);
   }
+  const layers = [];
+  const lens = LENSES[name];
+  if (lens) {
+    const [cx, cy, r, zoom] = lens;
+    const side = Math.round((2 * r) / zoom);
+    const zoomed = await sharp(rgb, { raw: { width: i.width, height: i.height, channels: 3 } })
+      .extract({ left: Math.round(cx - side / 2), top: Math.round(cy - side / 2), width: side, height: side })
+      .resize(2 * r, 2 * r)
+      .modulate({ brightness: 1.06 })
+      .composite([{ input: Buffer.from(`<svg width="${2 * r}" height="${2 * r}"><circle cx="${r}" cy="${r}" r="${r}"/></svg>`), blend: 'dest-in' }])
+      .png()
+      .toBuffer();
+    // Soft shadow under the glass, then the enlarged view.
+    layers.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"><defs><filter id="b"><feGaussianBlur stdDeviation="12"/></filter></defs><circle cx="${cx + 8}" cy="${cy + 14}" r="${r + 6}" fill="#001a30" opacity="0.55" filter="url(#b)"/></svg>`) });
+    layers.push({ input: zoomed, left: cx - r, top: cy - r });
+  }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${i.width}" height="${i.height}" viewBox="0 0 1280 800">${OVERLAYS[name] ?? ''}</svg>`;
   await sharp(rgb, { raw: { width: i.width, height: i.height, channels: 3 } })
-    .composite([{ input: Buffer.from(svg) }])
+    .composite([...layers, { input: Buffer.from(svg) }])
     .jpeg({ quality: 78, mozjpeg: true })
     .toFile(`${OUT}/${name}.jpg`);
   credits.push(`${name}.jpg\t${meta.license}\t${meta.page}`);
