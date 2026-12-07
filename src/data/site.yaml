@@ -148,6 +148,8 @@ nav:
 secondaryNav:
   - label: News
     path: /news/
+  - label: Contact
+    path: /contact/
 
 # Legal pages, in their own "Legal" list in the footer. German page names, so
 # they are marked lang: de for screen readers.
@@ -236,6 +238,10 @@ pages:
     heading: Prof of Concept
     description: "Prof of Concept: a German-language podcast on economic policy by a {shortName} researcher." # TODO(Cobra): confirm wording.
     related: [/media/, /policy/]
+  /contact/:
+    title: Contact
+    heading: Get in touch
+    description: "How to reach {shortName}." # TODO(Cobra): confirm wording.
   /newsletter/:
     title: Newsletter
     heading: Newsletter

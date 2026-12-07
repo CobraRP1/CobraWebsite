@@ -1,0 +1,301 @@
+---
+/**
+ * Contact page with a contact form.
+ *
+ * PLACEHOLDER until the team adds a contact address (site.yaml `email`):
+ * - There is no server and no form service (no third-party requests). When an
+ *   address exists, "Send" opens the visitor's own e-mail program with the
+ *   message filled in (mailto:) — nothing is stored or sent by this website.
+ * - Until then the form can be filled in, but "Send" only explains that the
+ *   form is not active yet.
+ * - Privacy notice: [TODO] from the team (Claude does not write legal texts).
+ *
+ * Accessibility: visible labels, autocomplete, required fields marked in text,
+ * errors listed in a summary (role="alert") AND next to each field
+ * (aria-describedby, aria-invalid), focus moves to the summary.
+ */
+import Base from '../layouts/Base.astro';
+import Placeholder from '../components/Placeholder.astro';
+import { pageMeta, site } from '../lib/content';
+
+const meta = pageMeta('/contact/');
+const topics = ['General question', 'Press and media', 'Research collaboration', 'Data and tools', 'Events'];
+---
+
+<Base title={meta.title} description={meta.description}>
+  <section class="contact section--dark">
+    <div class="container contact-grid">
+      <div class="contact-intro">
+        <h1>{meta.heading}</h1>
+        <p class="lede">Questions about our research, data, events or a press request? Write to us.</p>
+        {
+          site.email ? (
+            <p class="contact-mail">
+              Or e-mail us directly: <a href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+          ) : (
+            <p class="contact-mail">E-mail address: to be added.</p>
+          )
+        }
+      </div>
+
+      <div class="contact-card">
+        {
+          !site.email && (
+            <Placeholder note="This form is not active yet. Once the team adds a contact address in src/data/site.yaml, “Send message” opens your own e-mail program with the message filled in. Nothing is sent or stored by this website." />
+          )
+        }
+        <form class="contact-form" data-email={site.email ?? ''} novalidate>
+          <div class="error-summary" role="alert" tabindex="-1" hidden>
+            <p class="error-summary-title">Please check the form:</p>
+            <ul></ul>
+          </div>
+
+          <p class="required-note">All fields are required.</p>
+
+          <div class="field">
+            <label for="contact-name">Name</label>
+            <input id="contact-name" name="name" type="text" autocomplete="name" required aria-describedby="contact-name-error" />
+            <p class="field-error" id="contact-name-error" hidden>Please enter your name.</p>
+          </div>
+
+          <div class="field">
+            <label for="contact-email">E-mail address</label>
+            <input id="contact-email" name="email" type="email" autocomplete="email" required aria-describedby="contact-email-error" />
+            <p class="field-error" id="contact-email-error" hidden>Please enter an e-mail address like name@example.org.</p>
+          </div>
+
+          <div class="field">
+            <label for="contact-topic">Topic</label>
+            <select id="contact-topic" name="topic" required aria-describedby="contact-topic-error">
+              <option value="">Choose a topic</option>
+              {topics.map((t) => <option>{t}</option>)}
+            </select>
+            <p class="field-error" id="contact-topic-error" hidden>Please choose a topic.</p>
+          </div>
+
+          <div class="field">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" name="message" rows="6" required aria-describedby="contact-message-error"></textarea>
+            <p class="field-error" id="contact-message-error" hidden>Please write a message.</p>
+          </div>
+
+          <p class="privacy-note">[TODO: privacy notice for the contact form — to be provided by the team.]</p>
+
+          <button type="submit" class="contact-submit">Send message</button>
+          <p class="contact-status" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.contact-form');
+  if (form) {
+    const summary = form.querySelector<HTMLElement>('.error-summary')!;
+    const list = summary.querySelector('ul')!;
+    const status = form.querySelector<HTMLElement>('.contact-status')!;
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, select, textarea')];
+
+    const valid = (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) =>
+      el.value.trim() !== '' && (el.type !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      status.textContent = '';
+      list.innerHTML = '';
+      const invalid = fields.filter((el) => !valid(el));
+      for (const el of fields) {
+        const bad = invalid.includes(el);
+        el.setAttribute('aria-invalid', String(bad));
+        const error = document.getElementById(`${el.id}-error`);
+        if (error) error.hidden = !bad;
+        if (bad && error) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `#${el.id}`;
+          a.textContent = error.textContent ?? '';
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            el.focus();
+          });
+          li.append(a);
+          list.append(li);
+        }
+      }
+      summary.hidden = invalid.length === 0;
+      if (invalid.length > 0) {
+        summary.focus();
+        return;
+      }
+
+      const to = form.dataset.email;
+      if (!to) {
+        status.textContent = 'Thank you! This form is not active yet, so nothing was sent. Please try again later.';
+        return;
+      }
+      const get = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
+      const subject = `[${get('topic')}] Message from ${get('name')}`;
+      const body = `${get('message')}\n\n${get('name')}\n${get('email')}`;
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      status.textContent = 'Your e-mail program should open now with your message. If nothing happens, please e-mail us directly.';
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  /* Mobile first: intro above the form; side by side from 56.25em. */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 56.25em) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--space-16);
+      align-items: start;
+    }
+  }
+
+  .contact h1 {
+    color: var(--color-on-dark);
+  }
+
+  .contact .lede {
+    margin-top: var(--space-4);
+  }
+
+  .contact-mail {
+    margin-top: var(--space-6);
+  }
+
+  /* The form sits on a white card: normal light-background colours inside. */
+  .contact-card {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    color: #1c1c1a;
+    border-radius: var(--radius-lg);
+    --color-text: #1c1c1a;
+    --color-text-muted: #5d5d57;
+    --color-link: var(--color-primary-dark);
+    border: 1px solid transparent;
+  }
+
+  @media (min-width: 40em) {
+    .contact-card {
+      padding: var(--space-8);
+    }
+  }
+
+  .contact-form {
+    margin-top: var(--space-4);
+  }
+
+  .required-note {
+    color: var(--color-text-muted);
+  }
+
+  .field {
+    margin-top: var(--space-6);
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: var(--space-2);
+  }
+
+  input,
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    font-size: var(--text-base);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 2px solid var(--color-control);
+    border-radius: var(--radius);
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  [aria-invalid='true'] {
+    border-color: #b00020;
+    border-width: 3px;
+  }
+
+  .field-error {
+    margin-top: var(--space-2);
+    color: #b00020;
+    font-weight: 600;
+  }
+
+  .field-error::before {
+    content: '! ';
+  }
+
+  .error-summary {
+    padding: var(--space-4);
+    border: 3px solid #b00020;
+    border-radius: var(--radius);
+    margin-bottom: var(--space-4);
+  }
+
+  .error-summary-title {
+    font-weight: 700;
+  }
+
+  .error-summary ul {
+    margin-top: var(--space-2);
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+
+  .error-summary a {
+    color: #b00020;
+    display: inline-block;
+    min-height: 2.75rem;
+    padding-block: var(--space-2);
+  }
+
+  .privacy-note {
+    margin-top: var(--space-6);
+    color: var(--color-text-muted);
+  }
+
+  .contact-submit {
+    margin-top: var(--space-6);
+    min-height: 3rem;
+    padding: var(--space-3) var(--space-8);
+    font: inherit;
+    font-weight: 700;
+    color: var(--color-on-dark);
+    background: var(--color-primary-dark);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .contact-submit:hover {
+      background: #001f38;
+    }
+  }
+
+  .contact-status:not(:empty) {
+    margin-top: var(--space-4);
+    font-weight: 600;
+  }
+</style>

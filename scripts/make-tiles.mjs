@@ -1,12 +1,12 @@
 // Builds the homepage tile graphics: public/assets/tiles/<section>.svg
 //
-// Design rules (plan v2, reviewed 2026-12-07):
-// - Shared grammar: two mild-green planes meeting at the same "horizon" (62 % of
-//   the height) in every tile, ONE large dark-blue form cropped by the frame,
-//   at most one small MBS-green accent. Flat fills only: no strokes as drawing,
-//   no gradients, no shadows, no text, nothing that reads as an icon.
-// - The top quarter stays light (the first row of tiles sits on the dark hero).
-// - Purely decorative (alt=""). Colours match the tokens in src/styles/global.css.
+// Design rules (v3, 2026-12-07 — v2 abstract shapes were rejected as saying
+// nothing): one clear, recognisable motif per section, drawn flat and large in
+// the site colours — dark blue as the main ink, light greens as secondary
+// fills, ONE small MBS-green accent. White "sky" and a light-green ground plane
+// at the same horizon (62 %) in every tile, so the set reads as one family.
+// No text, no gradients, no shadows. Purely decorative (alt="").
+// Colours match the tokens in src/styles/global.css.
 //
 // Run: node scripts/make-tiles.mjs
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -15,55 +15,111 @@ const W = 640;
 const H = 360;
 const HORIZON = Math.round(H * 0.62);
 const C = {
-  sky: '#f2f5e1', // --color-band
-  ground: '#e6edc6', // --color-band-2
-  tint: '#d4e08c', // one step darker (decoration only)
-  tint2: '#c3d46a',
+  sky: '#ffffff',
+  ground: '#e6edc6', // --color-plane-2
+  tint: '#d4e08c', // decoration only
+  tint2: '#b9cc5a',
   navy: '#003056', // --color-primary-dark
   green: '#afca0b', // --color-deco
+  white: '#ffffff',
 };
 
 const base = `<rect width="${W}" height="${H}" fill="${C.sky}"/><rect y="${HORIZON}" width="${W}" height="${H - HORIZON}" fill="${C.ground}"/>`;
 const circle = (cx, cy, r, fill) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
-const rect = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+const ellipse = (cx, cy, rx, ry, fill) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+const rect = (x, y, w, h, fill, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
+const arc = (d, stroke, width) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"/>`;
+
+// Data & Tools: a stack of three database cylinders.
+const cylinders = [];
+for (const [i, top] of [[2, 300], [1, 222], [0, 144]]) {
+  cylinders.push(rect(200, top, 240, 64, C.navy), ellipse(320, top + 64, 120, 28, C.navy), ellipse(320, top, 120, 28, i === 0 ? C.tint : C.tint2));
+}
+cylinders.push(ellipse(320, 144, 34, 9, C.green));
+
+// Business: three office towers with window grids.
+const windows = (x0, y0, cols, rows, fill, skip = -1) => {
+  const out = [];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) out.push(rect(x0 + c * 28, y0 + r * 32, 16, 20, r * cols + c === skip ? C.green : fill, 2));
+  return out;
+};
+
+// People: three round figures with eyes.
+const person = (x, headY, fill, eyes) => [
+  circle(x, H + 20, 92, fill),
+  circle(x, headY, 52, fill),
+  circle(x - 17, headY - 6, 7, eyes),
+  circle(x + 17, headY - 6, 7, eyes),
+];
 
 const tiles = {
-  // Origin: a huge dark circle rising from the bottom-left, one green dot.
-  about: [circle(150, 360, 250, C.navy), circle(440, 168, 16, C.green)],
+  // About: a large "i" (information) in a dark disc.
+  about: [circle(320, 236, 168, C.navy), circle(320, 150, 24, C.white), rect(298, 192, 44, 124, C.white, 10), circle(500, 96, 12, C.green)],
 
-  // Slabs rising to the right and bleeding off the bottom; the last is dark.
-  'data-tools': [
-    rect(210, 262, 96, 120, C.tint),
-    rect(318, 214, 96, 160, C.tint2),
-    rect(426, 160, 96, 220, C.tint),
-    rect(534, 112, 120, 260, C.navy),
-    rect(534, 98, 120, 14, C.green),
+  'data-tools': cylinders,
+
+  // Research: a magnifying glass over three small bars.
+  research: [
+    arc('M372 238 L470 336', C.navy, 46),
+    circle(290, 158, 108, C.navy),
+    circle(290, 158, 80, C.white),
+    rect(236, 150, 24, 52, C.tint2, 3),
+    rect(270, 116, 24, 86, C.green, 3),
+    rect(304, 136, 24, 66, C.tint2, 3),
   ],
 
-  // A thick ring cropped by the right edge; inside it the plane is darker.
-  research: [circle(530, 250, 170, C.navy), circle(530, 250, 118, C.tint), circle(300, 150, 13, C.green)],
-
-  // One wide arch cut into a dark block, green keystone.
+  // Policy: a classical public building (pediment, four columns, steps).
   policy: [
-    `<path d="M200 ${H} V250 A120 120 0 0 1 440 250 V${H} Z" fill="${C.navy}"/>`,
-    `<path d="M262 ${H} V262 A58 58 0 0 1 378 262 V${H} Z" fill="${C.ground}"/>`,
-    rect(306, 118, 28, 22, C.green),
+    `<polygon points="150,134 320,58 490,134" fill="${C.navy}"/>`,
+    circle(320, 110, 11, C.green),
+    rect(166, 134, 308, 22, C.navy),
+    ...[188, 256, 344, 412].map((x) => rect(x, 156, 40, 136, C.navy)),
+    rect(156, 292, 328, 24, C.navy),
+    rect(136, 316, 368, 50, C.navy),
   ],
 
-  // Three wide steps climbing to the right; the top one is dark.
-  business: [rect(180, 286, 460, 80, C.tint), rect(330, 220, 310, 140, C.tint2), rect(470, 150, 170, 210, C.navy)],
+  // Business: office towers.
+  business: [
+    rect(140, 168, 116, 200, C.tint2),
+    ...windows(158, 186, 3, 5, C.white),
+    rect(272, 84, 124, 290, C.navy),
+    ...windows(292, 104, 3, 8, C.tint, 13),
+    rect(412, 196, 104, 170, C.tint2),
+    ...windows(428, 214, 3, 4, C.white),
+  ],
 
-  // Concentric quarter bands spreading from the bottom-left corner.
-  media: [circle(0, H, 330, C.navy), circle(0, H, 268, C.tint2), circle(0, H, 206, C.tint), circle(0, H, 144, C.ground), circle(500, 130, 12, C.green)],
+  // Media: a newspaper page.
+  media: [
+    rect(176, 70, 288, 320, C.navy, 12),
+    rect(204, 98, 232, 28, C.white, 3),
+    rect(204, 144, 104, 78, C.green, 3),
+    ...[148, 170, 192, 214].map((y) => rect(324, y, 112, 10, C.white, 3)),
+    ...[244, 266, 288, 310].map((y) => rect(204, y, 232, 10, C.white, 3)),
+  ],
 
-  // Stepped half-rings around the bottom centre, one green spot.
-  events: [circle(320, H, 280, C.navy), circle(320, H, 222, C.tint2), circle(320, H, 164, C.tint), circle(320, H, 106, C.ground), circle(118, 236, 14, C.green)],
+  // Events: a calendar sheet with one highlighted day.
+  events: [
+    rect(184, 92, 272, 290, C.white, 16),
+    `<rect x="184" y="92" width="272" height="290" rx="16" fill="none" stroke="${C.navy}" stroke-width="10"/>`,
+    rect(184, 92, 272, 62, C.navy, 16),
+    rect(184, 130, 272, 24, C.navy),
+    rect(234, 66, 18, 50, C.navy, 9),
+    rect(388, 66, 18, 50, C.navy, 9),
+    ...[0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => rect(214 + c * 56, 176 + r * 46, 40, 30, r === 1 && c === 2 ? C.green : C.tint, 5))),
+  ],
 
-  // Three large touching forms along the bottom; the middle one is dark.
-  people: [circle(150, 350, 128, C.tint2), circle(500, 360, 122, C.tint), circle(330, 318, 136, C.navy), circle(560, 140, 12, C.green)],
+  // People: three round figures with eyes; the middle one dark.
+  people: [...person(176, 192, C.tint2, C.navy), ...person(464, 192, C.tint2, C.navy), ...person(320, 168, C.navy, C.white)],
 
-  // Two overlapping discs, cropped right and bottom.
-  podcast: [circle(300, 330, 150, C.tint2), circle(500, 270, 160, C.navy), circle(170, 150, 12, C.green)],
+  // Podcast: a loudspeaker with sound waves.
+  podcast: [
+    rect(160, 140, 66, 92, C.navy, 6),
+    `<polygon points="222,140 318,78 318,294 222,232" fill="${C.navy}"/>`,
+    arc('M360 136 A72 72 0 0 1 360 236', C.green, 18),
+    arc('M398 104 A118 118 0 0 1 398 268', C.tint2, 18),
+    arc('M436 72 A164 164 0 0 1 436 300', C.tint, 18),
+  ],
 };
 
 await mkdir('public/assets/tiles', { recursive: true });

@@ -72,6 +72,15 @@ const attr = (block, name, attribute) => {
   return m ? decode(m[1]) : null;
 };
 
+// Short teaser: the FIRST paragraph of the episode description only (verbatim),
+// as plain text. The rest is skipped on purpose (sponsor notes, tracking links).
+function teaserOf(html) {
+  // The summary is HTML-escaped inside the XML: unescape first, then split.
+  const first = decode(html).split(/<\/p>/i)[0] ?? '';
+  const text = decode(first.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return text && !/https?:\/\//.test(text) ? text : null;
+}
+
 const firstItem = xml.indexOf('<item>');
 if (firstItem < 0) fail('no episodes in the feed');
 const channel = xml.slice(0, firstItem);
@@ -87,11 +96,29 @@ const episodes = items
     link: tag(it, 'link'),
     duration: tag(it, 'itunes:duration'),
     number: tag(it, 'itunes:episode'),
+    image: attr(it, 'itunes:image', 'href'),
+    teaser: teaserOf(tag(it, 'itunes:summary') ?? tag(it, 'description') ?? ''),
   }))
   .filter((ep) => ep.title && ep.date && ep.link?.startsWith('https://'))
   .sort((a, b) => b.date.localeCompare(a.date))
   .slice(0, MAX_EPISODES);
 if (episodes.length === 0) fail('no usable episodes in the feed');
+
+// Episode images: downloaded at build time and saved as our own small files.
+// If one fails, that episode falls back to the podcast cover.
+for (const ep of episodes) {
+  const url = ep.image;
+  ep.image = null;
+  if (!url?.startsWith('https://') || !ep.number) continue;
+  const file = `public/assets/podcast/episode-${ep.number}.jpg`;
+  try {
+    const buf = Buffer.from(await (await get(url)).arrayBuffer());
+    await sharp(buf).resize(320, 320, { fit: 'cover' }).jpeg({ quality: 80, mozjpeg: true }).toFile(file);
+    ep.image = `/assets/podcast/episode-${ep.number}.jpg`;
+  } catch (e) {
+    console.warn(`[podcast] image for episode ${ep.number} not saved (${e.message}).`);
+  }
+}
 
 // Cover: download once per build, resize, save as our own file.
 const coverUrl = attr(channel, 'itunes:image', 'href');

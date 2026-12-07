@@ -40,8 +40,11 @@ const audiences = site.audiences ?? [];
             <a class="footer-mail" href={`mailto:${site.email}`}>{site.email}</a>
           </p>
         ) : (
-          /* TODO(Cobra): add a contact email to site.yaml. */
-          <p class="footer-placeholder">Contact: email address to be added</p>
+          /* TODO(Cobra): add a contact email to site.yaml; until then the
+             contact form page is the way in. */
+          <p>
+            <a class="link-more" href={href('/contact/')}>Get in touch</a>
+          </p>
         )
       }
     </div>
@@ -169,15 +172,6 @@ const audiences = site.audiences ?? [];
 
   .footer-top > * + * {
     margin-top: var(--space-3);
-  }
-
-  /* Unfinished content is marked clearly, never disguised as real text. */
-  .footer-placeholder {
-    display: inline-block;
-    padding: var(--space-1) var(--space-3);
-    border: 1px dashed var(--color-on-dark-muted);
-    border-radius: var(--radius);
-    color: var(--color-on-dark-muted);
   }
 
   .footer-mail {

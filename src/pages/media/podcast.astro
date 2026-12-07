@@ -15,6 +15,7 @@ import { imageSize } from '../../lib/image-size';
 import { href } from '../../lib/site';
 
 const meta = pageMeta('/media/podcast/');
+const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
 ---
 
 <Base title={meta.title} description={meta.description}>
@@ -61,26 +62,40 @@ const meta = pageMeta('/media/podcast/');
   </section>
 
   <section class="section">
-    <div class="container prose">
-      <h2 class="poc-episodes-title">Latest episodes</h2>
-      <p class="muted">Episodes are in German. Updated automatically from the podcast feed (last check: {formatDate(podcastFeed.fetched)}).</p>
+    <div class="container">
+      <h2 class="section-title">Latest episodes</h2>
+      <p class="muted poc-note">Episodes are in German. Updated automatically from the podcast feed (last check: {formatDate(podcastFeed.fetched)}).</p>
       <ol class="poc-episodes">
         {
           podcastFeed.episodes.map((ep) => (
             <li class="poc-episode">
-              <p class="poc-date">
-                {ep.number && <span>Episode {ep.number} · </span>}
-                <time datetime={ep.date}>{formatDate(ep.date)}</time>
-                {ep.duration && <span> · {ep.duration.replace(/^00:/, '')}</span>}
-              </p>
-              <h3 lang="de">{ep.title}</h3>
-              <p class="poc-listen">
-                <ExtLink href={ep.link} kind="external">Listen to this episode</ExtLink>
-              </p>
+              {/* The picture is a second way to the same link for mouse and touch;
+                  hidden from screen readers and the tab order (no duplicate). */}
+              <a class="poc-thumb" href={ep.link} rel="noopener" tabindex="-1" aria-hidden="true">
+                <img src={href(ep.image ?? podcastFeed.cover ?? '')} width="320" height="320" alt="" loading="lazy" />
+              </a>
+              <div class="poc-ep-text">
+                <p class="poc-date">
+                  {ep.number && <span>Episode {ep.number} · </span>}
+                  <time datetime={ep.date}>{formatDate(ep.date)}</time>
+                  {ep.duration && <span> · {ep.duration.replace(/^00:/, '')}</span>}
+                </p>
+                <h3 lang="de">
+                  <ExtLink href={ep.link} kind="external">{ep.title}</ExtLink>
+                </h3>
+                {ep.teaser && <p class="poc-teaser" lang="de">{ep.teaser}</p>}
+              </div>
             </li>
           ))
         }
       </ol>
+      {
+        spotify && (
+          <p class="poc-all">
+            <a class="link-more" href={spotify.url} rel="noopener">All episodes on Spotify<span class="visually-hidden"> (external site)</span></a>
+          </p>
+        )
+      }
     </div>
   </section>
 </Base>
@@ -102,7 +117,7 @@ const meta = pageMeta('/media/podcast/');
   }
 
   .poc-cover {
-    width: min(16rem, 100%);
+    width: min(12rem, 100%);
     height: auto;
     border-radius: var(--radius);
     box-shadow: var(--shadow-md);
@@ -110,12 +125,12 @@ const meta = pageMeta('/media/podcast/');
 
   @media (min-width: 56.25em) {
     .poc-hero-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-      align-items: center;
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-12);
     }
 
     .poc-cover {
-      order: 2;
       width: 100%;
     }
   }
@@ -196,22 +211,53 @@ const meta = pageMeta('/media/podcast/');
     }
   }
 
-  .poc-episodes-title {
-    margin-top: var(--space-8);
+  .poc-note {
+    margin-top: calc(-1 * var(--space-4));
   }
 
+  /* Episode list. Mobile first: picture left (5.5rem), text right; two
+     columns of episodes from 64em. */
   .poc-episodes {
-    margin-top: var(--space-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+    margin-top: var(--space-8);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6) var(--space-8);
+  }
+
+  @media (min-width: 64em) {
+    .poc-episodes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .poc-episode {
-    padding: var(--space-6);
-    background: var(--color-surface);
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    padding-top: var(--space-6);
+    border-top: 2px solid var(--color-poc-ink);
+  }
+
+  @media (min-width: 40em) {
+    .poc-episode {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+  }
+
+  .poc-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
     border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
+  }
+
+  @media (hover: hover) {
+    .poc-thumb:hover img {
+      outline: 3px solid var(--color-poc-accent);
+      outline-offset: 2px;
+    }
   }
 
   .poc-date {
@@ -225,17 +271,22 @@ const meta = pageMeta('/media/podcast/');
     font-size: var(--text-lg);
   }
 
-  .poc-listen {
-    margin-top: var(--space-3);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--space-4);
+  .poc-episode h3 :global(a) {
+    color: var(--color-poc-ink);
   }
 
-  .poc-listen :global(a) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
+  /* Two-line teaser (the full text stays available to screen readers). */
+  .poc-teaser {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .poc-all {
+    margin-top: var(--space-8);
   }
 </style>
