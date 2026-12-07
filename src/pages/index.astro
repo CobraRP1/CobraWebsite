@@ -1,7 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import NewsEntry from '../components/NewsEntry.astro';
-import EventEntry from '../components/EventEntry.astro';
 import Placeholder from '../components/Placeholder.astro';
 import {
   site,
@@ -13,6 +11,7 @@ import {
   research,
   people,
   selectedPapers,
+  formatDate,
 } from '../lib/content';
 import { href } from '../lib/site';
 import type { NavItem } from '../lib/types';
@@ -20,6 +19,10 @@ import type { NavItem } from '../lib/types';
 const { upcoming } = splitEvents(events);
 const latestNews = news.slice(0, 3);
 const nextEvents = upcoming.slice(0, 2);
+// Spotlight: the newest item as a picture card with a short teaser, the next
+// ones as compact title rows. Full texts stay on /news/ and /events/.
+const [leadNews, ...moreNews] = latestNews;
+const leadImage = leadNews?.images?.[0]?.src ?? null;
 
 // Simple line icons for the audience bar (drawn for this site; 24×24 grid).
 const icons: Record<string, string> = {
@@ -225,13 +228,30 @@ const faces = people.groups
       <div>
         <h2 class="section-title">In the Spotlight</h2>
         {
-          latestNews.length > 0 ? (
+          leadNews ? (
             <div>
-              {latestNews.map((item) => (
-                <div class="card">
-                  <NewsEntry item={item} />
+              <article class="spot-card">
+                {leadImage && <img class="spot-img" src={href(leadImage)} width="640" height="360" alt="" loading="lazy" />}
+                <div class="spot-body">
+                  {leadNews.date && <p class="spot-meta"><time datetime={leadNews.date}>{formatDate(leadNews.date)}</time></p>}
+                  <h3 class="spot-title">
+                    <a href={href(leadNews.link ?? '/news/')}>{leadNews.title}</a>
+                  </h3>
+                  {leadNews.body && <p class="spot-teaser">{leadNews.body}</p>}
                 </div>
-              ))}
+              </article>
+              {moreNews.length > 0 && (
+                <ul class="spot-list">
+                  {moreNews.map((item) => (
+                    <li>
+                      {item.date && <p class="spot-meta"><time datetime={item.date}>{formatDate(item.date)}</time></p>}
+                      <h3 class="spot-row-title">
+                        <a href={href(item.link ?? '/news/')}>{item.title}</a>
+                      </h3>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <p class="more">
                 <a class="link-more" href={href('/news/')}>All news</a>
               </p>
@@ -248,9 +268,21 @@ const faces = people.groups
           nextEvents.length > 0 ? (
             <div>
               {nextEvents.map((event) => (
-                <div class="card">
-                  <EventEntry event={event} />
-                </div>
+                <article class="spot-card">
+                  {event.image && <img class="spot-img" src={href(event.image)} width="640" height="360" alt="" loading="lazy" />}
+                  <div class="spot-body">
+                    <p class="spot-meta">
+                      <span class="spot-date">{event.dateText ?? formatDate(event.date)}</span>
+                      {event.kind && <span> · {event.kind}</span>}
+                      {event.location && <span> · {event.location}</span>}
+                    </p>
+                    <h3 class="spot-title">
+                      <a href={href(event.link?.startsWith('/') ? event.link : '/events/')}>{event.title}</a>
+                    </h3>
+                    {event.note && <p class="spot-note">{event.note}</p>}
+                    {event.description && <p class="spot-teaser">{event.description}</p>}
+                  </div>
+                </article>
               ))}
               <p class="more">
                 <a class="link-more" href={href('/events/')}>All events</a>
@@ -263,7 +295,6 @@ const faces = people.groups
       </div>
     </div>
   </section>
-
 </Base>
 
 <style>
@@ -538,19 +569,114 @@ const faces = people.groups
     padding-bottom: var(--space-16);
   }
 
-  .card {
+  /* Spotlight cards: picture on top, date line, title, a teaser cut to three
+     lines (the full text is on /news/ and /events/). The title link covers the
+     whole card for mouse and touch (stretched link); one tab stop per card. */
+  .spot-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .spot-card + .spot-card {
+    margin-top: var(--space-6);
+  }
+
+  .spot-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .spot-body {
+    padding: var(--space-6);
+  }
+
+  .spot-meta {
+    color: var(--color-text-muted);
+  }
+
+  .spot-date {
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .spot-title {
+    margin-top: var(--space-2);
+    font-size: var(--text-xl);
+    line-height: var(--leading-tight);
+  }
+
+  .spot-title a {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .spot-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .spot-card:focus-within {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .spot-title a:focus-visible {
+    outline: none;
+  }
+
+  .spot-note {
+    display: inline-block;
+    margin-top: var(--space-2);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-text-muted);
     border-radius: var(--radius);
-    padding: var(--space-4) var(--space-6);
   }
 
-  .card + .card {
-    margin-top: var(--space-4);
+  .spot-teaser {
+    margin-top: var(--space-3);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
   }
 
-  .card :global(.news-item),
-  .card :global(.event) {
-    border-bottom: none;
+  @media (hover: hover) {
+    .spot-card:hover .spot-title a {
+      text-decoration-color: var(--color-deco);
+    }
+  }
+
+  /* Further news: compact rows with a dividing line. */
+  .spot-list {
+    margin-top: var(--space-6);
+  }
+
+  .spot-list li {
+    padding-block: var(--space-4);
+    border-top: 2px solid var(--color-primary-dark);
+  }
+
+  .spot-row-title {
+    margin-top: var(--space-1);
+    font-size: var(--text-lg);
+    line-height: var(--leading-tight);
+  }
+
+  .spot-row-title a {
+    display: inline-block;
+    padding-block: var(--space-2);
+    color: var(--color-primary-dark);
   }
 
   .two-col {
