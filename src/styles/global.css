@@ -37,6 +37,21 @@
   /* Outlines of controls (dots, form fields, buttons): ≥ 3:1 on all light
      areas (WCAG 1.4.11). MBS grey #62636c. */
   --color-control: #62636c;
+  /* ---- MBS colour areas (Stylesheet 2021) ----------------------- */
+  /* Dark blocks: MBS dark blue with white text (13.5:1). */
+  --color-dark: var(--color-primary-dark);
+  --color-on-dark: #ffffff;
+  /* Secondary text on dark blocks: MBS blue tint (10.5:1 on dark blue). */
+  --color-on-dark-muted: #dce4f1;
+  /* Light band behind alternating sections: MBS blue tint. Body text, muted
+     text and links all stay ≥ 4.5:1 on it. */
+  --color-band: #dce4f1;
+  /* MBS green: DECORATION ONLY (bars, highlights) — never text, never the only
+     sign of a state (1.79:1 on white). */
+  --color-deco: #afca0b;
+  /* How far the homepage tiles reach up into the dark hero. */
+  --overlap: 3rem;
+
   /* Background of search hits: light tint of the MBS green; text stays dark. */
   --color-mark: #eef3c2;
   /* Dimmed page behind modal dialogs (search). */
@@ -240,6 +255,27 @@ a:focus-visible {
   border-top: 1px solid var(--color-border);
 }
 
+/* Coloured bands: a light MBS-blue section, or a dark-blue block with white
+   text. Text always sits on the flat colour, never on an image. */
+.section--band {
+  background: var(--color-band);
+}
+
+.section--dark {
+  background: var(--color-dark);
+  color: var(--color-on-dark);
+  --color-text: var(--color-on-dark);
+  --color-text-muted: var(--color-on-dark-muted);
+  --color-link: var(--color-on-dark);
+}
+
+.section--band,
+.section--dark,
+.section--band + .section,
+.section--dark + .section {
+  border-top: none;
+}
+
 .section-title {
   font-size: var(--text-meta);
   font-family: var(--font-body);
@@ -287,6 +323,52 @@ a:focus-visible {
   margin-top: var(--space-4);
 }
 
+/* ---- Highlight for big boxes (cards, tiles) ----------------------- */
+/* A green bar (MBS green, decoration only) at the top edge of a box: on hover
+   (devices with hover), on keyboard focus inside the box, and on touch screens
+   for the box in the middle of the screen while scrolling (script in
+   Base.astro). Drawn on top of the box, so nothing moves or changes size. */
+.highlight-box {
+  position: relative;
+}
+
+.highlight-box::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-deco);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.highlight-box.is-centered::after,
+.highlight-box:focus-visible::after,
+.highlight-box:focus-within::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .highlight-box:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .highlight-box::after {
+    transition: opacity 0.2s ease;
+  }
+}
+
+/* High-contrast mode hides backgrounds: show the highlight as an outline. */
+@media (forced-colors: active) {
+  .highlight-box.is-centered,
+  .highlight-box:focus-within {
+    outline: 3px solid Highlight;
+  }
+}
+
 /* ---- Placeholder marker ------------------------------------------ */
 /* Every unverified/invented-free stub on the site wears this, so nothing
    fake can quietly ship. Remove the marker when real content lands. */
@@ -315,6 +397,7 @@ a:focus-visible {
 
 @media (min-width: 40em) {
   :root {
+    --overlap: 5rem;
     --header-h: 6rem;
     --text-2xl: 1.75rem;
     --text-3xl: 2.25rem;

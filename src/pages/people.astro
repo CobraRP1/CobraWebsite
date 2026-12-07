@@ -96,6 +96,13 @@ const meta = pageMeta('/people/');
     font-size: var(--text-meta);
   }
 
+  /* Name links are 44 px tall touch targets (project rule). */
+  .board a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
   .board-name {
     font-weight: 500;
   }

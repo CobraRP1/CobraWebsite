@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import OnThisPage from '../components/OnThisPage.astro';
 import InsightsCarousel from '../components/InsightsCarousel.astro';
 import Placeholder from '../components/Placeholder.astro';
 import { publications, workingPapers, research, site } from '../lib/content';
@@ -23,6 +24,8 @@ const meta = pageMeta('/research/');
     </div>
   </div>
 
+  <OnThisPage path="/research/" />
+
   <section class="section" id="research-insights">
     <div class="container">
       <h2 class="subsection-title">Research Insights</h2>
@@ -44,7 +47,7 @@ const meta = pageMeta('/research/');
       <div class="support-grid">
         {
           support.items.map((item) => (
-            <div class="support-item">
+            <div class="support-item highlight-box">
               <h3>{item.title}</h3>
               <p class="muted">{item.description}</p>
             </div>
@@ -60,7 +63,7 @@ const meta = pageMeta('/research/');
       {predoc.intro && <p class="blurb">{predoc.intro}</p>}
 
       <div class="programs">
-        <article class="program-card">
+        <article class="program-card highlight-box">
           <h3>{predoc.programTitle}</h3>
           <p class="program-body">{predoc.programBody}</p>
 
@@ -85,7 +88,7 @@ const meta = pageMeta('/research/');
           }
         </article>
 
-        <article class="program-card">
+        <article class="program-card highlight-box">
           <h3>{predoc.internshipsTitle}</h3>
           {predoc.internshipsBody.map((p) => <p class="program-body">{p}</p>)}
 

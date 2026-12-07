@@ -40,12 +40,22 @@ const socialLinks = Object.entries(site.social)
     </div>
 
     <div class="footer-block">
+      {/* Footer doubles as a sitemap: every section with its sub-sections. */}
       <nav aria-label="Site">
-        <ul>
+        <ul class="sitemap">
           {
-            [...site.nav, ...site.secondaryNav].map((item) => (
+            [...site.nav, ...site.secondaryNav, { label: 'Search', path: '/search/' }].map((item) => (
               <li>
-                <a href={href(item.path)}>{item.label}</a>
+                <a href={href(item.path)} class="sitemap-top">{item.label}</a>
+                {'submenu' in item && item.submenu && (
+                  <ul class="sitemap-sub">
+                    {item.submenu.map((sub) => (
+                      <li>
+                        <a href={href(sub.path)}>{sub.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))
           }
@@ -88,7 +98,6 @@ const socialLinks = Object.entries(site.social)
 <style>
   .site-footer {
     border-top: 1px solid var(--color-border);
-    margin-top: var(--space-24);
     /* Extra room at the bottom so the fixed back-to-top button never covers
        the last footer line. */
     padding-block: var(--space-12) var(--space-24);
@@ -133,6 +142,28 @@ const socialLinks = Object.entries(site.social)
     }
   }
 
+  .sitemap-top {
+    font-weight: 600;
+  }
+
+  .sitemap-sub {
+    padding-left: var(--space-4);
+  }
+
+  /* Sitemap in two text columns from 32.5em, so the footer stays short.
+     Sections are never split across the columns. */
+  @media (min-width: 32.5em) {
+    .footer-block .sitemap {
+      display: block;
+      columns: 2;
+      column-gap: var(--space-6);
+    }
+
+    .sitemap > li {
+      break-inside: avoid;
+    }
+  }
+
   .legal {
     margin-top: var(--space-4);
   }
@@ -143,7 +174,7 @@ const socialLinks = Object.entries(site.social)
 
   @media (min-width: 45em) {
     .footer-inner {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
       gap: var(--space-8);
     }
   }

@@ -25,6 +25,10 @@ export interface SiteConfig {
   /** Title, h1 and description per page path (see site.yaml). */
   pages: Record<string, PageMeta>;
   banner?: ImageRef | null;
+  /** Shared, text-free background image of the homepage Explore tiles. */
+  exploreImage?: string | null;
+  /** Audience shortcuts in the homepage hero. */
+  audiences?: { label: string; path: string }[];
   legalNav: NavItem[];
   social: {
     linkedin: string | null;
@@ -64,6 +68,8 @@ export interface PageMeta {
   title: string;
   heading: string | null;
   description: string | null;
+  /** Paths of related sections, shown as "Continue exploring" at the end. */
+  related?: string[];
 }
 
 export interface NavItem {

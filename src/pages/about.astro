@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import OnThisPage from '../components/OnThisPage.astro';
 import { about, pageMeta } from '../lib/content';
 
 const meta = pageMeta('/about/');
@@ -12,6 +13,8 @@ const meta = pageMeta('/about/');
       <p class="lede">{about.hero.intro}</p>
     </div>
   </div>
+
+  <OnThisPage path="/about/" />
 
   {
     about.sections.map((section) => (
@@ -36,7 +39,7 @@ const meta = pageMeta('/about/');
           {section.cards && section.cards.length > 0 && (
             <div class="card-grid">
               {section.cards.map((card) => (
-                <div class="info-card">
+                <div class="info-card highlight-box">
                   <h3>{card.term}</h3>
                   <p>{card.description}</p>
                 </div>

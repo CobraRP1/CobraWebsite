@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import RelatedPages from '../components/RelatedPages.astro';
 import { site } from '../lib/content';
 import { href } from '../lib/site';
 
@@ -16,6 +17,10 @@ interface Props {
 }
 
 const { title, description, lang = 'en', searchable = true } = Astro.props;
+// "Continue exploring" block, if site.yaml lists related pages for this path.
+const pageKey = ('/' + Astro.url.pathname.slice(import.meta.env.BASE_URL.length)).replaceAll('//', '/');
+const related = site.pages?.[pageKey]?.related ?? [];
+
 // Only set lang on the English chrome when the page itself is not English.
 const chromeLang = lang === 'en' ? undefined : 'en';
 
@@ -88,6 +93,7 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
     <Nav lang={chromeLang} />
     <main id="main" tabindex="-1" data-pagefind-body={searchable ? '' : undefined}>
       <slot />
+      <RelatedPages related={related} />
     </main>
     <Footer lang={chromeLang} />
 
@@ -112,6 +118,17 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
     </a>
 
     <script>
+      // Touch screens have no hover: while scrolling, highlight the big box
+      // (.highlight-box, see global.css) that crosses the middle of the screen.
+      if (window.matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((entry) => entry.target.classList.toggle('is-centered', entry.isIntersecting)),
+          { rootMargin: '-45% 0px -45% 0px' }, // a thin strip across the middle
+        );
+        document.querySelectorAll('.highlight-box').forEach((box) => observer.observe(box));
+      }
+
       // Show the "back to the top" button only after the page is scrolled down,
       // and scroll to the very top when it's clicked.
       const backToTop = document.querySelector('.back-to-top');

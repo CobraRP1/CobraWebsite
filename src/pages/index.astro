@@ -10,10 +10,17 @@ import { href } from '../lib/site';
 const { upcoming } = splitEvents(events);
 const latestNews = news.slice(0, 3);
 const nextEvents = upcoming.slice(0, 2);
+
+// Zoom centres for the shared tile map: each tile shows a different, clean part
+// of it (Europe hub, Africa, South America, the lines over the Atlantic …).
+const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '28% 100%', '85% 25%'];
 ---
 
 <Base>
-  <section class="hero">
+  {/* Dark-blue hero. The "Explore" heading is still inside the dark block; the
+      tiles below reach up into it (negative margin in normal flow, so nothing
+      overlaps at 200 % zoom or on small screens — the overlap just shrinks). */}
+  <section class="hero section--dark">
     <div class="container">
       <p class="eyebrow">{site.name}</p>
       <h1>{site.tagline}</h1>
@@ -21,31 +28,51 @@ const nextEvents = upcoming.slice(0, 2);
       <p class="cta">
         <a href={href('/about/')}>About the center</a>
       </p>
+      {
+        site.audiences && site.audiences.length > 0 && (
+          <nav class="audiences" aria-label="Shortcuts by audience">
+            <ul>
+              {site.audiences.map((a) => (
+                <li>
+                  <a href={href(a.path)}>{a.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      <h2 class="section-title explore-title" id="explore-title">Explore COBRA</h2>
     </div>
   </section>
 
-  <section class="section">
+  <section class="explore" aria-labelledby="explore-title">
     <div class="container">
-      <h2 class="section-title">Explore COBRA</h2>
       <div class="explore-grid">
         {
           site.nav
             .filter((item) => item.image)
-            .map((item) => (
-            <a class="tile" href={href(item.path)}>
-              {item.image && <img src={href(item.image)} {...imageSize(item.image)} alt="" loading="lazy" />}
+            .map((item, i) => {
+              const img = site.exploreImage ?? item.image;
+              return (
+            <a class="tile highlight-box" href={href(item.path)} style={`--crop: ${crops[i % crops.length]}`}>
+              {img && (
+                <div class="tile-media">
+                  <img src={href(img)} {...imageSize(img)} alt="" loading="lazy" />
+                </div>
+              )}
               <div class="tile-text">
                 <h3>{item.label}</h3>
                 {item.blurb && <p class="muted">{item.blurb}</p>}
               </div>
             </a>
-          ))
+              );
+            })
         }
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section--band">
     <div class="container two-col">
       <div>
         <h2 class="section-title">In the Spotlight</h2>
@@ -53,7 +80,9 @@ const nextEvents = upcoming.slice(0, 2);
           latestNews.length > 0 ? (
             <div>
               {latestNews.map((item) => (
-                <NewsEntry item={item} />
+                <div class="card highlight-box">
+                  <NewsEntry item={item} />
+                </div>
               ))}
               <p class="more">
                 <a href={href('/news/')}>All news →</a>
@@ -71,7 +100,9 @@ const nextEvents = upcoming.slice(0, 2);
           nextEvents.length > 0 ? (
             <div>
               {nextEvents.map((event) => (
-                <EventEntry event={event} />
+                <div class="card highlight-box">
+                  <EventEntry event={event} />
+                </div>
               ))}
               <p class="more">
                 <a href={href('/events/')}>All events →</a>
@@ -110,8 +141,60 @@ const nextEvents = upcoming.slice(0, 2);
 
 <style>
   .hero {
-    padding-block: var(--space-16) var(--space-12);
-    border-bottom: 1px solid var(--color-border);
+    padding-block: var(--space-16) calc(var(--overlap) + var(--space-6));
+  }
+
+  .hero h1 {
+    color: var(--color-on-dark);
+  }
+
+  /* Audience shortcuts: outlined white buttons on the dark hero, 44 px tall. */
+  .audiences {
+    margin-top: var(--space-8);
+  }
+
+  .audiences ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .audiences a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid var(--color-on-dark);
+    border-radius: 999px;
+    color: var(--color-on-dark);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  @media (hover: hover) {
+    .audiences a:hover {
+      background: var(--color-on-dark);
+      color: var(--color-dark);
+    }
+  }
+
+  .audiences a:focus-visible {
+    background: var(--color-on-dark);
+    color: var(--color-dark);
+  }
+
+  .explore-title {
+    margin-top: var(--space-12);
+    margin-bottom: 0;
+  }
+
+  /* The tiles start inside the dark hero: pull the grid up by --overlap. */
+  .explore {
+    padding-bottom: var(--space-12);
+  }
+
+  .explore-grid {
+    margin-top: calc(-1 * var(--overlap));
   }
 
   .eyebrow {
@@ -163,30 +246,29 @@ const nextEvents = upcoming.slice(0, 2);
     overflow: hidden;
     text-decoration: none;
     color: var(--color-text);
-    transition: border-color 0.15s ease;
+    box-shadow: var(--shadow-md);
   }
 
-  @media (hover: hover) {
-    .tile:hover {
-      border-color: var(--color-accent);
-      color: var(--color-text);
-    }
-  }
-
-  .tile:focus-visible {
-    border-color: var(--color-accent);
-    color: var(--color-text);
+  /* All tiles share one map image; each shows a different slice of it
+     (--crop is set per tile), so the grid does not look repetitive. */
+  .tile-media {
+    overflow: hidden;
   }
 
   .tile img {
     width: 100%;
-    aspect-ratio: 47 / 27;
+    aspect-ratio: 5 / 2;
     object-fit: cover;
+    object-position: 50% 40%;
+    /* Zoom in and shift the zoom centre per tile; transform does not affect layout. */
+    transform: scale(1.6);
+    transform-origin: var(--crop, 50% 40%);
   }
 
   .tile-text {
     padding: var(--space-4) var(--space-6) var(--space-6);
   }
+
 
   .tile h3 {
     font-family: var(--font-display);
@@ -196,6 +278,23 @@ const nextEvents = upcoming.slice(0, 2);
   .tile p {
     margin-top: var(--space-2);
     font-size: var(--text-meta);
+  }
+
+  /* News and events as white cards on the blue band. */
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .card + .card {
+    margin-top: var(--space-4);
+  }
+
+  .card :global(.news-item),
+  .card :global(.event) {
+    border-bottom: none;
   }
 
   .two-col {
@@ -220,7 +319,7 @@ const nextEvents = upcoming.slice(0, 2);
     }
 
     .hero {
-      padding-block: var(--space-24) var(--space-16);
+      padding-block: var(--space-24) calc(var(--overlap) + var(--space-8));
     }
   }
 </style>
