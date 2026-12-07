@@ -1,4 +1,5 @@
 ---
+import ExtLink from '../components/ExtLink.astro';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Placeholder from '../components/Placeholder.astro';
@@ -19,9 +20,7 @@ import { formatDate } from '../lib/content';
             {media.inTheNews.items.map((item) => (
               <li>
                 {item.link ? (
-                  <a href={item.link} rel="noopener">
-                    {item.text} ↗
-                  </a>
+                  <ExtLink href={item.link}>{item.text}</ExtLink>
                 ) : (
                   item.text
                 )}

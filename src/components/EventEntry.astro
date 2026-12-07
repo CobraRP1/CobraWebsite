@@ -1,4 +1,5 @@
 ---
+import ExtLink from './ExtLink.astro';
 import type { EventItem } from '../lib/types';
 import { formatDate } from '../lib/content';
 import { imageSize } from '../lib/image-size';
@@ -44,7 +45,7 @@ const recordings = event.recordings ?? [];
           <ul>
             {materials.map((m) => (
               <li>
-                <a href={href(m.file)}>{m.label}</a>
+                <ExtLink href={m.file}>{m.label}</ExtLink>
               </li>
             ))}
           </ul>
@@ -60,7 +61,7 @@ const recordings = event.recordings ?? [];
             {recordings.map((r) => (
               <li>
                 {/* External links (YouTube) — deliberately links, never embeds. */}
-                <a href={r.url} rel="noopener">{r.label} ↗</a>
+                <ExtLink href={r.url}>{r.label}</ExtLink>
               </li>
             ))}
           </ul>

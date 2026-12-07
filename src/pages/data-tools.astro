@@ -1,4 +1,5 @@
 ---
+import ExtLink from '../components/ExtLink.astro';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Placeholder from '../components/Placeholder.astro';
@@ -30,9 +31,8 @@ const items = dataTools.items ?? [];
               )}
               {item.link && (
                 <p class="link">
-                  <a href={item.link} rel="noopener">
-                    Open →
-                  </a>
+                  {/* Link text names the target (WCAG 2.4.4); linkLabel can override it. */}
+                  <ExtLink href={item.link}>{item.linkLabel ?? `Open ${item.title}`}</ExtLink>
                 </p>
               )}
             </article>

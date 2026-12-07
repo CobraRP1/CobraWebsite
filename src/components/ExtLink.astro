@@ -1,0 +1,71 @@
+---
+/**
+ * Link to another website or to a downloadable file, with the target made
+ * visible in the link text (WCAG 2.4.4, 3.2.5):
+ *
+ *   external → "Label ↗" + hidden "(external site)" for screen readers
+ *   pdf/zip  → "Label (PDF, 1.2 MB)" — size read from public/ at build time
+ *   video    → "Label (video, external site)"
+ *
+ * Links always open in the same tab (no target="_blank"): the visitor decides.
+ * The kind is detected from the URL unless given explicitly.
+ *
+ *   <ExtLink href={paper.link}>{paper.title}</ExtLink>
+ *   <ExtLink href="/assets/insight.pdf">Download the insight</ExtLink>
+ */
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
+import { href as withBase } from '../lib/site';
+
+type Kind = 'external' | 'pdf' | 'zip' | 'video' | 'internal';
+
+interface Props {
+  href: string;
+  kind?: Kind;
+  class?: string;
+}
+
+const { href: target, kind: given, class: className } = Astro.props;
+
+const isExternal = /^https?:\/\//i.test(target);
+const ext = target.split(/[?#]/)[0].split('.').pop()?.toLowerCase() ?? '';
+const kind: Kind =
+  given ??
+  (/youtu\.?be|vimeo\.com/i.test(target)
+    ? 'video'
+    : ext === 'pdf'
+      ? 'pdf'
+      : ext === 'zip'
+        ? 'zip'
+        : isExternal
+          ? 'external'
+          : 'internal');
+
+// File size for self-hosted downloads, read from public/ (path WITHOUT the base).
+let size = '';
+if (!isExternal && (kind === 'pdf' || kind === 'zip')) {
+  try {
+    const bytes = statSync(join(process.cwd(), 'public', target.replace(/^\//, ''))).size;
+    size = bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  } catch {
+    size = '';
+  }
+}
+
+const format = kind === 'pdf' ? 'PDF' : kind === 'zip' ? 'ZIP' : '';
+const url = isExternal ? target : withBase(target);
+---
+
+<a href={url} class={className} rel={isExternal ? 'noopener' : undefined}>
+  <slot />
+  {format && <span class="ext-meta"> ({format}{size && `, ${size}`})</span>}
+  {kind === 'video' && <span class="ext-meta"> (video, external site)</span>}
+  {
+    kind === 'external' && (
+      <>
+        <span aria-hidden="true"> ↗</span>
+        <span class="visually-hidden"> (external site)</span>
+      </>
+    )
+  }
+</a>

@@ -3,6 +3,7 @@
  * A featured "Research Insight" — the center's own accessible write-up of a paper,
  * migrated verbatim from the old site (quote, what the paper asks, analysis, impact).
  */
+import ExtLink from './ExtLink.astro';
 import type { Paper } from '../lib/types';
 import { imageSize } from '../lib/image-size';
 import { href } from '../lib/site';
@@ -57,16 +58,16 @@ const authors = paper.authors?.join(', ') ?? '';
     {
       insight.publishedNote &&
         (paper.link ? (
-          <a href={paper.link} rel="noopener">{insight.publishedNote} ↗</a>
+          <ExtLink href={paper.link}>{insight.publishedNote}</ExtLink>
         ) : (
           insight.publishedNote
         ))
     }
     {
       insight.pdf && (
-        <a class="pdf" href={href(insight.pdf)} target="_blank" rel="noopener">
-          View / download insight (PDF)
-        </a>
+        <ExtLink href={insight.pdf}>
+          Download the insight
+        </ExtLink>
       )
     }
   </p>

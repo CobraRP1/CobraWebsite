@@ -182,6 +182,8 @@ export interface DataToolItem {
   description: string;
   access: string | null;
   link: string | null;
+  /** Visible link text; default "Open <title>". */
+  linkLabel?: string | null;
 }
 
 export interface DataTools {
