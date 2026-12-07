@@ -55,7 +55,7 @@ const meta = pageMeta('/media/podcast/');
       <ol class="poc-episodes">
         {
           podcast.episodes.map((ep) => (
-            <li class="poc-episode highlight-box">
+            <li class="poc-episode">
               <p class="poc-date">
                 <time datetime={ep.date}>{formatDate(ep.date)}</time>
               </p>

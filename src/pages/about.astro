@@ -9,7 +9,7 @@ const meta = pageMeta('/about/');
 <Base title={meta.title} description={meta.description ?? about.hero.intro}>
   <div class="page-header">
     <div class="container">
-      <h1>{about.hero.title}</h1>
+      <h1>{meta.heading ?? about.hero.title}</h1>
       <p class="lede">{about.hero.intro}</p>
     </div>
   </div>
@@ -39,7 +39,7 @@ const meta = pageMeta('/about/');
           {section.cards && section.cards.length > 0 && (
             <div class="card-grid">
               {section.cards.map((card) => (
-                <div class="info-card highlight-box">
+                <div class="info-card">
                   <h3>{card.term}</h3>
                   <p>{card.description}</p>
                 </div>

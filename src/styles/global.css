@@ -50,15 +50,16 @@
      sign of a state (1.79:1 on white). */
   --color-deco: #afca0b;
   /* Soft green glow ("shimmer") around a highlighted box. Decoration only. */
-  --color-deco-glow: rgba(175, 202, 11, 0.45);
+  --color-deco-glow: rgba(175, 202, 11, 0.28);
   /* Podcast page ("Prof of Concept" look): warm light grey, near-black ink,
      deep red full stop (decoration only). Ink on bg ≈ 15:1. */
   --color-poc-bg: #eeeae6;
   --color-poc-ink: #141414;
   --color-poc-accent: #8c1c1c;
 
-  /* How far the homepage tiles reach up into the dark hero. */
-  --overlap: 3rem;
+  /* How far the homepage tiles reach up into the dark hero: the blue runs
+     behind most of the first row of tiles (tiles are ~15–18rem tall). */
+  --overlap: 12rem;
 
   /* Background of search hits: light tint of the MBS green; text stays dark. */
   --color-mark: #eef3c2;
@@ -332,7 +333,9 @@ a:focus-visible {
 }
 
 /* ---- Highlight for big boxes (cards, tiles) ----------------------- */
-/* A green bar (MBS green, decoration only) at the top edge of a box: on hover
+/* Used sparingly: only the homepage "Explore" tiles and the "Continue
+   exploring" cards (more boxes made it tiring).
+   A green bar (MBS green, decoration only) at the top edge of a box: on hover
    (devices with hover), on keyboard focus inside the box, and on touch screens
    for the box in the middle of the screen while scrolling (script in
    Base.astro). Drawn on top of the box, so nothing moves or changes size. */
@@ -386,28 +389,6 @@ a:focus-visible {
 
   .highlight-box::after {
     transition: opacity 0.2s ease;
-    /* A light sweep runs once across the bar when it appears. */
-    background: linear-gradient(90deg, var(--color-deco) 40%, #e4f28a 50%, var(--color-deco) 60%) 100% 0 / 300% 100%;
-  }
-
-  .highlight-box.is-centered::after,
-  .highlight-box:focus-within::after {
-    animation: deco-sweep 0.9s ease-out;
-  }
-
-  @media (hover: hover) {
-    .highlight-box:hover::after {
-      animation: deco-sweep 0.9s ease-out;
-    }
-  }
-}
-
-@keyframes deco-sweep {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
   }
 }
 
@@ -447,7 +428,7 @@ a:focus-visible {
 
 @media (min-width: 40em) {
   :root {
-    --overlap: 5rem;
+    --overlap: 14rem;
     --header-h: 6rem;
     --text-2xl: 1.75rem;
     --text-3xl: 2.25rem;

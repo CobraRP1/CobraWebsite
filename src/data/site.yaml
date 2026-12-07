@@ -176,7 +176,8 @@ goatcounter: cobra-mannheim
 pages:
   /about/:
     title: About
-    heading: null
+    # Own heading, so About no longer repeats the homepage tagline.
+    heading: Rigorous Evidence for a Regulated World # TODO(Cobra): suggestion by Claude, please confirm.
     description: null # TODO(Cobra): own description; today the About intro is reused (same as homepage).
     related: [/research/, /people/, /policy/]
   /data-tools/:

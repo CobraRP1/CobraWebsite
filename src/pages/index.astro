@@ -26,29 +26,6 @@ const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '
 ---
 
 <Base>
-  {/* Audience shortcuts as a slim bar of icons under the header (like a chapter
-      bar). Icons are decorative; the text label is the link name. */}
-  {
-    site.audiences && site.audiences.length > 0 && (
-      <nav class="audiences" aria-label="Shortcuts by audience">
-        <div class="container">
-          <ul>
-            {site.audiences.map((a) => (
-              <li>
-                <a href={href(a.path)}>
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d={icons[a.icon ?? ''] ?? icons.default} />
-                  </svg>
-                  <span>{a.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
-    )
-  }
-
   {/* Dark-blue hero. The "Explore" heading is still inside the dark block; the
       tiles below reach up into it (negative margin in normal flow, so nothing
       overlaps at 200 % zoom or on small screens — the overlap just shrinks). */}
@@ -60,6 +37,26 @@ const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '
       <p class="cta">
         <a href={href('/about/')}>About the center</a>
       </p>
+      {/* Audience shortcuts: a white card inside the hero, icon above the
+          label (like a chapter bar). Icons are decorative; the text is the link name. */}
+      {
+        site.audiences && site.audiences.length > 0 && (
+          <nav class="audiences" aria-label="Shortcuts by audience">
+            <ul>
+              {site.audiences.map((a) => (
+                <li>
+                  <a href={href(a.path)}>
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d={icons[a.icon ?? ''] ?? icons.default} />
+                    </svg>
+                    <span>{a.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
       <h2 class="section-title explore-title" id="explore-title">Explore COBRA</h2>
     </div>
   </section>
@@ -99,7 +96,7 @@ const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '
           latestNews.length > 0 ? (
             <div>
               {latestNews.map((item) => (
-                <div class="card highlight-box">
+                <div class="card">
                   <NewsEntry item={item} />
                 </div>
               ))}
@@ -119,7 +116,7 @@ const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '
           nextEvents.length > 0 ? (
             <div>
               {nextEvents.map((event) => (
-                <div class="card highlight-box">
+                <div class="card">
                   <EventEntry event={event} />
                 </div>
               ))}
@@ -167,10 +164,16 @@ const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '
     color: var(--color-on-dark);
   }
 
-  /* Audience bar: light strip under the header, icon above the label.
-     Mobile first: 2 × 2; one row of 4 from 40em. */
+  /* Audience card: white box in the dark hero, icon above the label.
+     Mobile first: 2 × 2; one row of 4 from 40em. Inside the card the normal
+     (light-background) colours apply again. */
   .audiences {
-    border-bottom: 1px solid var(--color-border);
+    margin-top: var(--space-8);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    /* Visible edge in Windows high-contrast mode. */
+    border: 1px solid transparent;
   }
 
   .audiences ul {
@@ -184,23 +187,22 @@ const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-    min-height: 5.5rem;
-    padding: var(--space-3) var(--space-2);
-    color: var(--color-text);
+    min-height: 6rem;
+    padding: var(--space-4) var(--space-2);
+    color: var(--color-primary-dark);
     text-align: center;
     text-decoration: none;
-    font-weight: 500;
+    font-weight: 600;
   }
 
-  .audiences svg {
-    color: var(--color-primary-dark);
+  /* Focus ring inside the white card: dark blue on white. */
+  .audiences a:focus-visible {
+    outline-color: var(--color-primary-dark);
+    outline-offset: -4px;
+    box-shadow: none;
   }
 
   @media (hover: hover) {
-    .audiences a:hover {
-      color: var(--color-link);
-    }
-
     .audiences a:hover span {
       text-decoration: underline;
       text-underline-offset: 0.2em;
@@ -209,9 +211,7 @@ const crops = ['68% 0%', '92% 55%', '8% 92%', '72% 100%', '100% 0%', '50% 0%', '
 
   @media (min-width: 40em) {
     .audiences ul {
-      grid-template-columns: repeat(4, minmax(0, 10.5rem));
-      justify-content: center;
-      column-gap: var(--space-6);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
