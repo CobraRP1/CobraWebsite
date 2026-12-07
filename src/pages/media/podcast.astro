@@ -91,7 +91,6 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
   <section class="section">
     <div class="container">
       <h2 class="section-title">Latest episodes</h2>
-      <p class="muted poc-note">Episodes are in German. Updated automatically from the podcast feed (last check: {formatDate(podcastFeed.fetched)}).</p>
       <ol class="poc-episodes">
         {
           podcastFeed.episodes.map((ep) => (
@@ -282,10 +281,6 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
       background: transparent;
       color: #ffffff;
     }
-  }
-
-  .poc-note {
-    margin-top: calc(-1 * var(--space-4));
   }
 
   /* Episode list. Mobile first: picture left (5.5rem), text right; two
