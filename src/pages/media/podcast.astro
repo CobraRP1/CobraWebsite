@@ -61,6 +61,33 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
     </div>
   </section>
 
+  {
+    podcastFeed.latestVideo && (
+      <section class="section poc-latest" aria-labelledby="poc-latest-title">
+        <div class="container">
+          <h2 class="section-title" id="poc-latest-title">Newest video</h2>
+          {/* Not an embedded player: a saved picture that links to YouTube, so the
+              page makes no request to YouTube and nothing plays by itself. */}
+          <a class="poc-latest-link" href={podcastFeed.latestVideo.url} rel="noopener">
+            <span class="poc-latest-media">
+              <img src={href(podcastFeed.latestVideo.image)} width="640" height="360" alt="" />
+              <span class="poc-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="36" height="36"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+              </span>
+            </span>
+            <span class="poc-latest-text">
+              <span class="poc-date">
+                {podcastFeed.latestVideo.number && <>Episode {podcastFeed.latestVideo.number} · </>}
+                {podcastFeed.latestVideo.date && formatDate(podcastFeed.latestVideo.date)}
+              </span>
+              <span class="poc-latest-title" lang="de">{podcastFeed.latestVideo.title}</span>
+              <span class="poc-latest-cta">Watch on YouTube<span class="visually-hidden"> (video, external site)</span></span>
+            </span>
+          </a>
+        </div>
+      </section>
+    )
+  }
   <section class="section">
     <div class="container">
       <h2 class="section-title">Latest episodes</h2>
@@ -102,31 +129,6 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
         }
       </ol>
       {
-        podcastFeed.latestVideo && (
-          <section class="poc-latest" aria-labelledby="poc-latest-title">
-            <h2 class="section-title" id="poc-latest-title">Newest video</h2>
-            {/* Not an embedded player: a saved picture that links to YouTube, so the
-                page makes no request to YouTube and nothing plays by itself. */}
-            <a class="poc-latest-link" href={podcastFeed.latestVideo.url} rel="noopener">
-              <span class="poc-latest-media">
-                <img src={href(podcastFeed.latestVideo.image)} width="640" height="360" alt="" loading="lazy" />
-                <span class="poc-play" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="36" height="36"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-                </span>
-              </span>
-              <span class="poc-latest-text">
-                <span class="poc-date">
-                  {podcastFeed.latestVideo.number && <>Episode {podcastFeed.latestVideo.number} · </>}
-                  {podcastFeed.latestVideo.date && formatDate(podcastFeed.latestVideo.date)}
-                </span>
-                <span class="poc-latest-title" lang="de">{podcastFeed.latestVideo.title}</span>
-                <span class="poc-latest-cta">Watch on YouTube<span class="visually-hidden"> (video, external site)</span></span>
-              </span>
-            </a>
-          </section>
-        )
-      }
-      {
         spotify && (
           <p class="poc-all">
             <a class="link-more" href={spotify.url} rel="noopener">All episodes on Spotify<span class="visually-hidden"> (external site)</span></a>
@@ -140,16 +142,18 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
 <style>
   /* Podcast look: warm light grey, black heavy serif, red full stop. The red is
      decoration only (the dot); all text is near-black (≥ 15:1). */
-  /* Header in the cover's own red, so the big cover blends into it. */
+  /* Header in a light tint of the cover red (softer next to the white page
+     and the dark-blue site header); text near-black, links and quote bar in
+     the cover red (9.6:1 on the tint). */
   .poc-hero {
-    background: var(--color-poc-red);
-    color: #ffffff;
+    background: var(--color-poc-tint);
+    color: var(--color-poc-ink);
     padding-bottom: var(--space-12);
   }
 
   .poc-hero a,
   .poc-hero :global(a) {
-    color: #ffffff;
+    color: var(--color-poc-red);
   }
 
   /* Mobile first: the cover runs edge to edge on top, text below; from 56.25em
@@ -175,7 +179,11 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
 
   @media (min-width: 56.25em) {
     .poc-hero {
-      padding-bottom: 0;
+      padding-block: var(--space-12);
+    }
+
+    .poc-cover {
+      border-radius: var(--radius-lg);
     }
 
     .poc-hero-grid {
@@ -230,7 +238,7 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
   .poc-quote {
     margin: var(--space-6) 0 0;
     padding-left: var(--space-4);
-    border-left: 4px solid #ffffff;
+    border-left: 4px solid var(--color-poc-red);
     max-width: var(--prose-width);
     font-size: var(--text-lg);
   }
@@ -242,7 +250,7 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
 
   .poc-source :global(a),
   .poc-hero a {
-    color: #ffffff;
+    color: var(--color-poc-red);
   }
 
   .poc-platforms {
@@ -257,9 +265,9 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
     align-items: center;
     min-height: 2.75rem;
     padding: var(--space-2) var(--space-4);
-    background: #ffffff;
-    color: var(--color-poc-red);
-    border: 2px solid #ffffff;
+    background: var(--color-poc-red);
+    color: #ffffff;
+    border: 2px solid var(--color-poc-red);
     border-radius: var(--radius);
     font-weight: 600;
     text-decoration: none;
@@ -268,7 +276,7 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
   @media (hover: hover) {
     .poc-platforms :global(.poc-platform:hover) {
       background: transparent;
-      color: #ffffff;
+      color: var(--color-poc-red);
     }
   }
 
@@ -325,7 +333,7 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
   /* Newest video: a big picture with a play symbol; the whole block is one
      link. Mobile first: text below the picture; beside it from 56.25em. */
   .poc-latest {
-    margin-top: var(--space-16);
+    padding-bottom: var(--space-8);
   }
 
   .poc-latest-link {
