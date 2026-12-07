@@ -78,7 +78,7 @@ const audiences = site.audiences ?? [];
       {
         audiences.length > 0 && (
           <div class="sitemap-col">
-            <p class="sitemap-head" id="footer-audiences">Start here</p>
+            <p class="sitemap-head" id="footer-audiences">By audience</p>
             <ul aria-labelledby="footer-audiences">
               {audiences.map((a) => (
                 <li>
@@ -206,8 +206,6 @@ const audiences = site.audiences ?? [];
 
   /* p.sitemap-head is a label, not a link. */
   p.sitemap-head {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--color-on-dark-muted);
     font-weight: 600;
   }

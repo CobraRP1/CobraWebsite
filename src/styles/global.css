@@ -15,7 +15,7 @@
 
 :root {
   /* ---- Color (PLACEHOLDER) ---------------------------------------- */
-  --color-bg: #fbfaf8;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
   --color-text: #1c1c1a;
   --color-text-muted: #5d5d57;
@@ -46,12 +46,14 @@
   /* Light band behind alternating sections: MBS blue tint. Body text, muted
      text and links all stay ≥ 4.5:1 on it. */
   --color-band: #dce4f1;
+  /* Large calm colour planes (wellcome-style): a very mild green and one step
+     darker. Body text, muted text (≥ 5.4:1) and links stay ≥ 4.5:1 on both. */
+  --color-plane: #f2f5e1;
+  --color-plane-2: #e6edc6;
   /* MBS green: DECORATION ONLY (bars, highlights) — never text, never the only
      sign of a state (1.79:1 on white). */
   --color-deco: #afca0b;
   /* Soft green glow ("shimmer") around a highlighted box. Decoration only. */
-  /* Light MBS-green tint for alternating boxes (text 14.9:1, muted 5.8:1). */
-  --color-deco-tint: #eef3cc;
   --color-deco-glow: rgba(175, 202, 11, 0.28);
   /* Podcast page ("Prof of Concept" look): warm light grey, near-black ink,
      deep red full stop (decoration only). Ink on bg ≈ 15:1. */
@@ -62,6 +64,8 @@
   /* How far the homepage tiles reach up into the dark hero: the blue runs
      behind most of the first row of tiles (tiles are ~15–18rem tall). */
   --overlap: 12rem;
+  /* Height of the arched top edge of .edge-arch sections. */
+  --arch-h: 2.5rem;
 
   /* Background of search hits: light tint of the MBS green; text stays dark. */
   --color-mark: #eef3c2;
@@ -70,7 +74,8 @@
 
   /* Shadows (decorative only). */
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.18);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.1);
+  /* Cards are flat (no drop shadow); they stand out by colour plane instead. */
+  --shadow-md: none;
 
   /* ---- Type ------------------------------------------------------- */
   --font-display: 'Source Serif 4 Variable', Georgia, serif;
@@ -85,7 +90,7 @@
   /* Heading sizes are mobile first; larger values from 40em (end of file). */
   --text-2xl: 1.5rem;
   --text-3xl: 1.75rem;
-  --text-4xl: 2.25rem;
+  --text-4xl: 2.5rem;
 
   --leading-tight: 1.2;
   --leading-normal: 1.6;
@@ -106,7 +111,9 @@
      readable via the narrower --prose-width below. */
   --content-width: 84rem;
   --prose-width: 42rem;
-  --radius: 3px;
+  --radius: 6px;
+  /* Larger rounding for big cards and tiles. */
+  --radius-lg: 1rem;
 
   /* Height of the header bar (logo row, without the open mobile menu). Used for
      anchor offsets and the height of the mobile menu panel. Keep in sync with
@@ -199,6 +206,12 @@ h3 {
 }
 
 h1 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+h1 {
   font-size: var(--text-4xl);
 }
 h2 {
@@ -272,6 +285,17 @@ a:focus-visible {
   background: var(--color-band);
 }
 
+/* Soft, arched top edge instead of a hard horizontal line between two colour
+   areas. The section is pulled up by --arch-h so the colour of the section
+   above shows in the corners; that section needs --arch-h extra bottom padding.
+   Only the background shape changes; content is unaffected. */
+.edge-arch {
+  position: relative;
+  margin-top: calc(-1 * var(--arch-h));
+  border-top-left-radius: 50% var(--arch-h);
+  border-top-right-radius: 50% var(--arch-h);
+}
+
 .section--dark {
   background: var(--color-dark);
   color: var(--color-on-dark);
@@ -287,13 +311,65 @@ a:focus-visible {
   border-top: none;
 }
 
-.section-title {
-  font-size: var(--text-meta);
-  font-family: var(--font-body);
+/* "More" links (All news, More about COBRA …): bold, underlined, with a small
+   MBS-green chevron after the text (decoration only — the underline and the
+   words carry the meaning). Works on light and dark areas. */
+.link-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 2.75rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.link-more::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 0.5em;
+  height: 0.5em;
+  border-top: 3px solid var(--color-deco);
+  border-right: 3px solid var(--color-deco);
+  transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+  .link-more:hover {
+    text-decoration-color: var(--color-deco);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link-more::after {
+    transition: translate 0.2s ease;
+  }
+
+  .link-more:focus-visible::after {
+    translate: 0.2em 0;
+  }
+
+  @media (hover: hover) {
+    .link-more:hover::after {
+      translate: 0.2em 0;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .link-more::after {
+    border-color: LinkText;
+  }
+}
+
+/* Section headings: plain, big and bold, in sentence case (no small spaced
+   capitals). */
+.section-title {
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
   margin-bottom: var(--space-8);
 }
 
@@ -423,18 +499,17 @@ a:focus-visible {
   display: block;
   font-size: var(--text-meta);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   margin-bottom: var(--space-1);
 }
 
 @media (min-width: 40em) {
   :root {
     --overlap: 14rem;
+    --arch-h: 4.5rem;
     --header-h: 6rem;
     --text-2xl: 1.75rem;
     --text-3xl: 2.25rem;
-    --text-4xl: 3rem;
+    --text-4xl: 3.5rem;
   }
 
   .section {
