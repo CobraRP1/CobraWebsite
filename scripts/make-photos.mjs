@@ -24,26 +24,52 @@ const PHOTOS = {
 };
 
 // Drawn layer on top of each photo (photo + drawing = the site's own look):
-// thick MBS-green strokes with white accents, in a 1280 × 800 canvas. No text.
+// fine MBS-green strokes with white accents, in a 1280 × 800 canvas. No text.
 const G = '#afca0b';
 const W = '#ffffff';
 const line = (d, w = 14, c = G) =>
   `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const dot = (x, y, r = 14) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${W}" stroke="${G}" stroke-width="8"/>`;
 const OVERLAYS = {
-  // A rising line chart across the price board.
-  data: line('M60 660 L330 560 L560 610 L800 420 L1040 470 L1220 230') +
-    [[330, 560], [560, 610], [800, 420], [1040, 470]].map(([x, y]) => dot(x, y)).join('') +
-    line('M1150 230 L1220 230 L1220 300'),
-  // A magnifying glass over the shelves.
-  research: `<circle cx="760" cy="370" r="150" fill="rgba(255,255,255,0.12)" stroke="${G}" stroke-width="18"/>` +
-    line('M868 478 L1010 620', 34) + line('M690 310 A 90 90 0 0 1 790 270', 8, W),
-  // An arch drawn around the dome.
-  policy: line('M200 470 A 440 420 0 0 1 1080 470', 14) + line('M150 470 A 490 470 0 0 1 1130 470', 6, W) + dot(640, 52, 16),
-  // Rising bars with an arrow.
-  business: [[960, 120], [1050, 210], [1140, 310]]
-      .map(([x, h]) => `<rect x="${x}" y="${740 - h}" width="64" height="${h}" rx="6" fill="${G}"/>`).join('') +
-    line('M880 640 L1220 330', 12, W) + line('M1150 330 L1220 330 L1220 400', 12, W),
+  // A fine line chart across the price board: soft green area under the line,
+  // small ringed points, a "live" point at the end.
+  data: (() => {
+    const pts = [[60, 640], [330, 560], [560, 600], [800, 430], [1040, 470], [1200, 250]];
+    const d = 'M' + pts.map((p) => p.join(' ')).join(' L');
+    return `<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${G}" stop-opacity="0.45"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></linearGradient></defs>` +
+      `<path d="${d} L1200 760 L60 760 Z" fill="url(#area)"/>` +
+      line('M60 760 H1220', 2, W) +
+      line(d, 6) +
+      pts.slice(1, -1).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${W}" stroke="${G}" stroke-width="4"/>`).join('') +
+      `<circle cx="1200" cy="250" r="26" fill="none" stroke="${G}" stroke-width="3" opacity="0.7"/>` +
+      `<circle cx="1200" cy="250" r="11" fill="${G}" stroke="${W}" stroke-width="4"/>`;
+  })(),
+  // A slim magnifying glass: thin ring with an inner rim and glint, green
+  // collar, dark handle with a light edge.
+  research: `<circle cx="760" cy="370" r="150" fill="${W}" fill-opacity="0.12" stroke="${G}" stroke-width="8"/>` +
+    `<circle cx="760" cy="370" r="136" fill="none" stroke="${W}" stroke-width="2" opacity="0.8"/>` +
+    line('M668 318 A 106 106 0 0 1 742 266', 5, W) +
+    line('M870 480 L900 510', 26) +
+    line('M904 514 L1030 640', 22, '#003056') +
+    line('M912 514 L1032 634', 3, W),
+  // A fine double arch around the dome with small points along it.
+  policy: line('M200 470 A 440 420 0 0 1 1080 470', 5) +
+    `<path d="M160 470 A 480 460 0 0 1 1120 470" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 14"/>` +
+    [[-0.75], [-0.4], [0.4], [0.75]].map(([t]) => {
+      const x = 640 + 440 * Math.sin(t), y = 470 - 420 * Math.cos(t);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${W}" stroke="${G}" stroke-width="3"/>`;
+    }).join('') +
+    `<circle cx="640" cy="50" r="10" fill="${G}" stroke="${W}" stroke-width="4"/>`,
+  // Slender rising bars with light caps and a thin trend line.
+  business: [80, 130, 190, 250, 330].map((h, i) => {
+      const x = 900 + i * 64;
+      return `<rect x="${x}" y="${740 - h}" width="36" height="${h}" rx="3" fill="${G}" fill-opacity="0.9"/>` +
+        line(`M${x + 4} ${740 - h} H${x + 32}`, 4, W);
+    }).join('') +
+    line('M880 740 H1220', 2, W) +
+    line('M870 630 L1176 370', 4, W) +
+    line('M1140 368 L1180 366 L1176 406', 4, W),
   // A speech bubble.
   media: line('M110 90 H470 a40 40 0 0 1 40 40 V280 a40 40 0 0 1 -40 40 H230 L160 390 L170 320 H110 a40 40 0 0 1 -40 -40 V130 a40 40 0 0 1 40 -40 Z', 14) +
     line('M140 170 H440', 12, W) + line('M140 240 H360', 12, W),
