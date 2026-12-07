@@ -67,8 +67,6 @@
      header. White text on it: 11.2:1; light pink text: 8.8:1. */
   --color-poc-red: #7b0516;
   --color-poc-on-red-muted: #f3dfe1;
-  /* Light tint of the cover red: podcast header background. */
-  --color-poc-tint: #f7e8ea;
 
   /* How far the homepage tiles reach up into the dark hero: the blue runs
      behind most of the first row of tiles (tiles are ~15–18rem tall). */

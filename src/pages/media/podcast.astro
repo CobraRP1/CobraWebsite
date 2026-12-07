@@ -142,18 +142,22 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
 <style>
   /* Podcast look: warm light grey, black heavy serif, red full stop. The red is
      decoration only (the dot); all text is near-black (≥ 15:1). */
-  /* Header in a light tint of the cover red (softer next to the white page
-     and the dark-blue site header); text near-black, links and quote bar in
-     the cover red (9.6:1 on the tint). */
+  /* Header in the cover's own red, so the big cover blends into it. */
+  /* Softer start under the white site header: a short tint strip, then the
+     red with a gently arched top (same curve as the homepage sections). */
   .poc-hero {
-    background: var(--color-poc-tint);
-    color: var(--color-poc-ink);
+    margin-top: var(--space-4);
+    background: var(--color-poc-red);
+    color: #ffffff;
     padding-bottom: var(--space-12);
+    border-top-left-radius: 50% var(--arch-h);
+    border-top-right-radius: 50% var(--arch-h);
+    overflow: hidden;
   }
 
   .poc-hero a,
   .poc-hero :global(a) {
-    color: var(--color-poc-red);
+    color: #ffffff;
   }
 
   /* Mobile first: the cover runs edge to edge on top, text below; from 56.25em
@@ -179,7 +183,7 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
 
   @media (min-width: 56.25em) {
     .poc-hero {
-      padding-block: var(--space-12);
+      padding-block: calc(var(--arch-h) + var(--space-4)) var(--space-12);
     }
 
     .poc-cover {
@@ -238,7 +242,7 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
   .poc-quote {
     margin: var(--space-6) 0 0;
     padding-left: var(--space-4);
-    border-left: 4px solid var(--color-poc-red);
+    border-left: 4px solid #ffffff;
     max-width: var(--prose-width);
     font-size: var(--text-lg);
   }
@@ -250,7 +254,7 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
 
   .poc-source :global(a),
   .poc-hero a {
-    color: var(--color-poc-red);
+    color: #ffffff;
   }
 
   .poc-platforms {
@@ -265,9 +269,9 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
     align-items: center;
     min-height: 2.75rem;
     padding: var(--space-2) var(--space-4);
-    background: var(--color-poc-red);
-    color: #ffffff;
-    border: 2px solid var(--color-poc-red);
+    background: #ffffff;
+    color: var(--color-poc-red);
+    border: 2px solid #ffffff;
     border-radius: var(--radius);
     font-weight: 600;
     text-decoration: none;
@@ -276,7 +280,7 @@ const spotify = podcast.platforms.find((p) => p.label === 'Spotify');
   @media (hover: hover) {
     .poc-platforms :global(.poc-platform:hover) {
       background: transparent;
-      color: var(--color-poc-red);
+      color: #ffffff;
     }
   }
 
