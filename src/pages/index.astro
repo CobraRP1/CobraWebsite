@@ -4,6 +4,7 @@ import NewsEntry from '../components/NewsEntry.astro';
 import EventEntry from '../components/EventEntry.astro';
 import Placeholder from '../components/Placeholder.astro';
 import { site, about, news, events, splitEvents } from '../lib/content';
+import { imageSize } from '../lib/image-size';
 import { href } from '../lib/site';
 
 const { upcoming } = splitEvents(events);
@@ -32,7 +33,7 @@ const nextEvents = upcoming.slice(0, 2);
             .filter((item) => item.image)
             .map((item) => (
             <a class="tile" href={href(item.path)}>
-              {item.image && <img src={href(item.image)} alt="" loading="lazy" />}
+              {item.image && <img src={href(item.image)} {...imageSize(item.image)} alt="" loading="lazy" />}
               <div class="tile-text">
                 <h3>{item.label}</h3>
                 {item.blurb && <p class="muted">{item.blurb}</p>}
@@ -85,7 +86,7 @@ const nextEvents = upcoming.slice(0, 2);
   </section>
 
   <div class="banner">
-    <img src={href('/assets/banner-home.jpg')} alt="" loading="lazy" />
+    <img src={href('/assets/banner-home.jpg')} {...imageSize('/assets/banner-home.jpg')} alt="" loading="lazy" />
   </div>
 
   <section class="section">
@@ -109,12 +110,12 @@ const nextEvents = upcoming.slice(0, 2);
 
 <style>
   .hero {
-    padding-block: var(--space-24) var(--space-16);
+    padding-block: var(--space-16) var(--space-12);
     border-bottom: 1px solid var(--color-border);
   }
 
   .eyebrow {
-    font-size: var(--text-xs);
+    font-size: var(--text-meta);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-text-muted);
@@ -133,22 +134,23 @@ const nextEvents = upcoming.slice(0, 2);
     margin-top: var(--space-8);
   }
 
+  /* Mobile first: 1 column, 2 from 32.5em, 4 from 56.25em (the 8 tiles then
+     form 4×2: About first, Business starts row 2). */
   .explore-grid {
     display: grid;
-    /* 4 columns: the 8 tiles form 4×2 (About first, Business starts row 2). */
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
 
-  @media (max-width: 900px) {
+  @media (min-width: 32.5em) {
     .explore-grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 520px) {
+  @media (min-width: 56.25em) {
     .explore-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
@@ -186,12 +188,12 @@ const nextEvents = upcoming.slice(0, 2);
 
   .tile p {
     margin-top: var(--space-2);
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
   }
 
   .two-col {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-12);
   }
 
@@ -202,7 +204,7 @@ const nextEvents = upcoming.slice(0, 2);
 
   .more {
     margin-top: var(--space-6);
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
   }
 
   .more a {
@@ -213,14 +215,13 @@ const nextEvents = upcoming.slice(0, 2);
     text-decoration: underline;
   }
 
-  @media (max-width: 720px) {
+  @media (min-width: 45em) {
     .two-col {
-      grid-template-columns: 1fr;
-      gap: var(--space-12);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .hero {
-      padding-block: var(--space-16) var(--space-12);
+      padding-block: var(--space-24) var(--space-16);
     }
   }
 </style>

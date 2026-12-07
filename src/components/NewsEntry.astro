@@ -1,6 +1,7 @@
 ---
 import type { NewsItem } from '../lib/types';
 import { formatDate } from '../lib/content';
+import { imageSize } from '../lib/image-size';
 import { href } from '../lib/site';
 
 interface Props {
@@ -27,7 +28,7 @@ const linkHref = item.link ? href(item.link) : null;
       <figure class="gallery">
         <div class="grid">
           {images.map((src, i) => (
-            <img src={href(src)} alt={`${item.title} — photo ${i + 1}`} loading="lazy" />
+            <img src={href(src)} {...imageSize(src)} alt={`${item.title} — photo ${i + 1}`} loading="lazy" />
           ))}
         </div>
         {item.credit && <figcaption class="muted">{item.credit}</figcaption>}
@@ -43,7 +44,7 @@ const linkHref = item.link ? href(item.link) : null;
   }
 
   .date {
-    font-size: var(--text-xs);
+    font-size: var(--text-meta);
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
@@ -65,7 +66,7 @@ const linkHref = item.link ? href(item.link) : null;
 
   .body {
     margin-top: var(--space-2);
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
     max-width: var(--prose-width);
   }
@@ -89,6 +90,6 @@ const linkHref = item.link ? href(item.link) : null;
 
   figcaption {
     margin-top: var(--space-2);
-    font-size: var(--text-xs);
+    font-size: var(--text-meta);
   }
 </style>

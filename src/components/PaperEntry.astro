@@ -55,16 +55,16 @@ const link = paper.link ?? (paper.doi ? `https://doi.org/${paper.doi}` : null);
 
   .authors {
     margin-top: var(--space-1);
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
   }
 
   .meta {
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
   }
 
   summary {
     cursor: pointer;
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
     color: var(--color-accent);
     margin-top: var(--space-3);
   }
@@ -72,7 +72,7 @@ const link = paper.link ?? (paper.doi ? `https://doi.org/${paper.doi}` : null);
   .abstract {
     max-width: var(--prose-width);
     margin-top: var(--space-3);
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
   }
 </style>

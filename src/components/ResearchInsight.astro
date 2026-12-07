@@ -4,6 +4,7 @@
  * migrated verbatim from the old site (quote, what the paper asks, analysis, impact).
  */
 import type { Paper } from '../lib/types';
+import { imageSize } from '../lib/image-size';
 import { href } from '../lib/site';
 
 interface Props {
@@ -21,6 +22,7 @@ const authors = paper.authors?.join(', ') ?? '';
       <img
         class="authors-photo"
         src={href(insight.authorsImage)}
+        {...imageSize(insight.authorsImage)}
         alt={insight.authorsImageAlt ?? authors}
         loading="lazy"
       />
@@ -102,7 +104,7 @@ const authors = paper.authors?.join(', ') ?? '';
 
   .authors {
     margin-top: var(--space-1);
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
   }
 
   blockquote {
@@ -117,7 +119,7 @@ const authors = paper.authors?.join(', ') ?? '';
 
   h4 {
     margin-top: var(--space-6);
-    font-size: var(--text-xs);
+    font-size: var(--text-meta);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-text-muted);
@@ -125,7 +127,7 @@ const authors = paper.authors?.join(', ') ?? '';
 
   .para {
     margin-top: var(--space-3);
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
   }
 
   .links {
@@ -133,6 +135,6 @@ const authors = paper.authors?.join(', ') ?? '';
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-6);
-    font-size: var(--text-sm);
+    font-size: var(--text-meta);
   }
 </style>
