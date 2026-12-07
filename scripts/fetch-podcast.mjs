@@ -104,19 +104,59 @@ const episodes = items
   .slice(0, MAX_EPISODES);
 if (episodes.length === 0) fail('no usable episodes in the feed');
 
-// Episode images: downloaded at build time and saved as our own small files.
-// If one fails, that episode falls back to the podcast cover.
-for (const ep of episodes) {
-  const url = ep.image;
-  ep.image = null;
-  if (!url?.startsWith('https://') || !ep.number) continue;
-  const file = `public/assets/podcast/episode-${ep.number}.jpg`;
+// Episode pictures come from the YouTube playlist (the audio feed only has the
+// show cover). Public playlist feed: video id, title with "# <episode number>",
+// date. Thumbnails are downloaded HERE, at build time, and saved as our own
+// 16:9 files — visitors never load anything from YouTube. If YouTube fails, the
+// episodes simply show the cover.
+const saveThumb = async (videoId, file) => {
+  for (const size of ['maxresdefault', 'hqdefault']) {
+    try {
+      const buf = Buffer.from(await (await get(`https://i.ytimg.com/vi/${videoId}/${size}.jpg`)).arrayBuffer());
+      // hqdefault is 4:3 with black bars: cropping to 16:9 removes them.
+      await sharp(buf).resize(640, 360, { fit: 'cover' }).jpeg({ quality: 80, mozjpeg: true }).toFile(file);
+      return true;
+    } catch {
+      // try the next size
+    }
+  }
+  return false;
+};
+
+let latestVideo = null;
+for (const ep of episodes) ep.image = null;
+const ytPlaylist = config.platforms?.find((p) => p.label === 'YouTube')?.url?.match(/[?&]list=([\w-]+)/)?.[1];
+if (ytPlaylist) {
   try {
-    const buf = Buffer.from(await (await get(url)).arrayBuffer());
-    await sharp(buf).resize(320, 320, { fit: 'cover' }).jpeg({ quality: 80, mozjpeg: true }).toFile(file);
-    ep.image = `/assets/podcast/episode-${ep.number}.jpg`;
+    const yt = await (await get(`https://www.youtube.com/feeds/videos.xml?playlist_id=${ytPlaylist}`)).text();
+    const videos = [...yt.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
+      .map((m) => ({
+        id: tag(m[1], 'yt:videoId'),
+        title: tag(m[1], 'title'),
+        date: tag(m[1], 'published')?.slice(0, 10) ?? null,
+      }))
+      .filter((v) => v.id && /^[\w-]{6,20}$/.test(v.id))
+      .map((v) => ({ ...v, number: v.title?.match(/#\s*(\d+)\s*$/)?.[1] ?? null }));
+    for (const ep of episodes) {
+      const video = videos.find((v) => v.number && v.number === ep.number);
+      if (!video) continue;
+      ep.youtube = `https://www.youtube.com/watch?v=${video.id}`;
+      if (await saveThumb(video.id, `public/assets/podcast/episode-${ep.number}.jpg`)) {
+        ep.image = `/assets/podcast/episode-${ep.number}.jpg`;
+      }
+    }
+    const newest = [...videos].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))[0];
+    if (newest && (await saveThumb(newest.id, 'public/assets/podcast/latest-video.jpg'))) {
+      latestVideo = {
+        title: newest.title.replace(/\s*\|\s*Prof of Concept\s*#\s*\d+\s*$/i, ''),
+        number: newest.number,
+        date: newest.date,
+        url: `https://www.youtube.com/watch?v=${newest.id}`,
+        image: '/assets/podcast/latest-video.jpg',
+      };
+    }
   } catch (e) {
-    console.warn(`[podcast] image for episode ${ep.number} not saved (${e.message}).`);
+    console.warn(`[podcast] YouTube pictures not updated (${e.message}).`);
   }
 }
 
@@ -126,7 +166,7 @@ let cover = null;
 if (coverUrl?.startsWith('https://')) {
   try {
     const buf = Buffer.from(await (await get(coverUrl)).arrayBuffer());
-    await sharp(buf).resize(480, 480, { fit: 'cover' }).jpeg({ quality: 82, mozjpeg: true }).toFile(OUT_COVER);
+    await sharp(buf).resize(1000, 1000, { fit: 'cover' }).jpeg({ quality: 82, mozjpeg: true }).toFile(OUT_COVER);
     cover = '/assets/podcast/cover.jpg';
   } catch (e) {
     console.warn(`[podcast] cover not updated (${e.message}); keeping the saved one.`);
@@ -134,7 +174,7 @@ if (coverUrl?.startsWith('https://')) {
   }
 }
 
-const out = { source: rss, fetched: new Date().toISOString().slice(0, 10), cover, episodes };
+const out = { source: rss, fetched: new Date().toISOString().slice(0, 10), cover, latestVideo, episodes };
 await writeFile(OUT_JSON, JSON.stringify(out, null, 2) + '\n');
 console.log(`[podcast] ${episodes.length} episodes saved (newest: ${episodes[0].date}).`);
 }

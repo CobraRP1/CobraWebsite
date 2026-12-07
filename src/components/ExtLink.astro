@@ -3,7 +3,7 @@
  * Link to another website or to a downloadable file, with the target made
  * visible in the link text (WCAG 2.4.4, 3.2.5):
  *
- *   external → "Label ↗" + hidden "(external site)" for screen readers
+ *   external → "Label" + small arrow icon (SVG) + hidden "(external site)" for screen readers
  *   pdf/zip  → "Label (PDF, 1.2 MB)" — size read from public/ at build time
  *   video    → "Label (video, external site)"
  *
@@ -63,9 +63,22 @@ const url = isExternal ? target : withBase(target);
   {
     kind === 'external' && (
       <>
-        <span aria-hidden="true"> ↗</span>
+        {/* Drawn as SVG: the "↗" character turns into a colour emoji on some phones. */}
+        <svg class="ext-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         <span class="visually-hidden"> (external site)</span>
       </>
     )
   }
 </a>
+
+<style>
+  .ext-icon {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-left: 0.2em;
+    vertical-align: 0.05em;
+  }
+</style>

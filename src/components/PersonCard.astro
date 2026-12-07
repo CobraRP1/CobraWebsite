@@ -1,12 +1,19 @@
 ---
+/**
+ * One person: round portrait, name, role, affiliation; the bio is folded away
+ * behind "Read more" (native <details>: works with keyboard, tap and screen
+ * readers, and without JavaScript).
+ * compact: small card without bio (advisory board).
+ */
 import type { Person } from '../lib/types';
 import { href } from '../lib/site';
 
 interface Props {
   person: Person;
+  compact?: boolean;
 }
 
-const { person } = Astro.props;
+const { person, compact = false } = Astro.props;
 
 // No photo yet -> initials, never a stock image or a stranger's face.
 const initials = person.name
@@ -18,11 +25,12 @@ const initials = person.name
   .toUpperCase();
 ---
 
-<article class="person">
+<article class:list={['person', { 'is-compact': compact }]}>
   <div class="portrait">
     {
       person.photo ? (
-        <img src={href(person.photo)} alt={person.name} loading="lazy" width="120" height="120" />
+        /* alt="": the name is written right next to the picture. */
+        <img src={href(person.photo)} alt="" loading="lazy" width="360" height="360" />
       ) : (
         <span class="initials" aria-hidden="true">
           {initials}
@@ -31,39 +39,50 @@ const initials = person.name
     }
   </div>
 
-  <div>
-    <h3>
-      {person.url ? <a href={person.url} rel="noopener">{person.name}</a> : person.name}
-    </h3>
-    {person.role && <p class="role muted">{person.role}</p>}
-    {person.affiliation && <p class="affiliation muted">{person.affiliation}</p>}
-    {person.bio && <p class="bio">{person.bio}</p>}
-    {
-      person.email && (
-        <p class="email">
-          <a href={`mailto:${person.email}`}>{person.email}</a>
-        </p>
-      )
-    }
-  </div>
+  <h3>
+    {person.url ? <a href={person.url} rel="noopener">{person.name}</a> : person.name}
+  </h3>
+  {person.role && <p class="role">{person.role}</p>}
+  {person.affiliation && <p class="affiliation">{person.affiliation}</p>}
+  {
+    !compact && person.bio && (
+      <details class="bio">
+        <summary>
+          Read more<span class="visually-hidden"> about {person.name}</span>
+        </summary>
+        <p>{person.bio}</p>
+      </details>
+    )
+  }
+  {
+    person.email && (
+      <p class="email">
+        <a href={`mailto:${person.email}`}>{person.email}</a>
+      </p>
+    )
+  }
 </article>
 
 <style>
   .person {
     display: flex;
-    gap: var(--space-4);
+    flex-direction: column;
     align-items: flex-start;
   }
 
   .portrait {
-    flex: 0 0 auto;
-    width: 72px;
-    height: 72px;
+    width: 9rem;
+    aspect-ratio: 1;
     border-radius: 50%;
     overflow: hidden;
-    background: var(--color-border);
+    background: var(--color-plane-2);
     display: grid;
     place-items: center;
+    margin-bottom: var(--space-4);
+  }
+
+  .is-compact .portrait {
+    width: 6.5rem;
   }
 
   .portrait img {
@@ -73,41 +92,77 @@ const initials = person.name
   }
 
   .initials {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    color: var(--color-text-muted);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--color-primary-dark);
   }
 
   h3 {
-    font-size: var(--text-base);
+    font-size: var(--text-lg);
+    font-weight: 700;
   }
 
   h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     color: var(--color-text);
-    text-decoration: none;
   }
 
-  @media (hover: hover) {
-    h3 a:hover {
-      color: var(--color-accent);
-      text-decoration: underline;
-    }
+  .role {
+    margin-top: var(--space-1);
+    font-weight: 600;
+    color: var(--color-primary-dark);
   }
 
-  h3 a:focus-visible {
-    color: var(--color-accent);
-    text-decoration: underline;
-  }
-
-  .role,
-  .affiliation,
-  .email {
-    font-size: var(--text-meta);
-    line-height: 1.4;
+  .affiliation {
+    color: var(--color-text-muted);
   }
 
   .bio {
     margin-top: var(--space-2);
-    font-size: var(--text-meta);
+    width: 100%;
+  }
+
+  .bio summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .bio summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Green chevron that turns when open (decoration; the text says what it does). */
+  .bio summary::after {
+    content: '';
+    width: 0.45em;
+    height: 0.45em;
+    border-right: 3px solid var(--color-deco);
+    border-bottom: 3px solid var(--color-deco);
+    transform: rotate(45deg) translateY(-0.15em);
+  }
+
+  .bio[open] summary::after {
+    transform: rotate(225deg) translateY(-0.1em);
+  }
+
+  .bio p {
+    margin-top: var(--space-2);
+  }
+
+  @media (forced-colors: active) {
+    .bio summary::after {
+      border-color: LinkText;
+    }
   }
 </style>

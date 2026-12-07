@@ -4,8 +4,6 @@ import PageHeader from '../components/PageHeader.astro';
 import PersonCard from '../components/PersonCard.astro';
 import Placeholder from '../components/Placeholder.astro';
 import { people, site } from '../lib/content';
-import { imageSize } from '../lib/image-size';
-import { href } from '../lib/site';
 
 // Only render groups that actually have members — an empty group heading would
 // imply the center has none of that role, which we don't know.
@@ -28,33 +26,14 @@ const meta = pageMeta('/people/');
           populated.map((group) => (
             <div class="group">
               <h2 class="section-title">{group.title}</h2>
-              {group.image && (
-                <img class="group-photo" src={href(group.image)} {...imageSize(group.image)} alt={group.imageAlt ?? ''} loading="lazy" />
-              )}
+              {/* The old group pictures (with names burned in) are no longer shown:
+                  single portraits are cut from them (scripts/make-portraits.mjs). */}
               {group.intro && <p class="group-intro prose">{group.intro}</p>}
-              {isCompact(group.title) ? (
-                <ul class="board">
-                  {group.members.map((person) => (
-                    <li>
-                      {person.url ? (
-                        <a href={person.url} rel="noopener">
-                          {person.name}
-                        </a>
-                      ) : (
-                        <span class="board-name">{person.name}</span>
-                      )}
-                      {person.affiliation && <span class="muted"> — {person.affiliation}</span>}
-                      {person.role && <span class="board-field"> · {person.role}</span>}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div class="people-grid">
-                  {group.members.map((person) => (
-                    <PersonCard person={person} />
-                  ))}
-                </div>
-              )}
+              <div class:list={['people-grid', { 'is-compact': isCompact(group.title) }]}>
+                {group.members.map((person) => (
+                  <PersonCard person={person} compact={isCompact(group.title)} />
+                ))}
+              </div>
             </div>
           ))
         ) : (
@@ -72,43 +51,21 @@ const meta = pageMeta('/people/');
     border-top: 1px solid var(--color-border);
   }
 
-  .group-photo {
-    width: 100%;
-    border-radius: var(--radius);
-    margin-bottom: var(--space-6);
-  }
-
   .group-intro {
     margin-bottom: var(--space-8);
     color: var(--color-text-muted);
   }
 
+  /* Mobile first: one person per row; as many columns as fit (≥ 15rem each).
+     Advisory board: smaller cards, two per row already on phones. */
   .people-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
-    gap: var(--space-8);
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+    gap: var(--space-12) var(--space-8);
   }
 
-  .board {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    font-size: var(--text-meta);
+  .people-grid.is-compact {
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    gap: var(--space-8) var(--space-6);
   }
-
-  /* Name links are 44 px tall touch targets (project rule). */
-  .board a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-  }
-
-  .board-name {
-    font-weight: 500;
-  }
-
-  .board-field {
-    color: var(--color-text-muted);
-  }
-
 </style>

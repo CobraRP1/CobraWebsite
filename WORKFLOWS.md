@@ -289,3 +289,12 @@ Still open before the site should be publicised: the Impressum and Datenschutzer
   läuft weiter. Die beiden Dateien ab und zu mitcommitten, damit der Stand im Repo aktuell bleibt.
 - Besucher laden nichts von Spotify/Anchor: Cover wird selbst ausgeliefert, Folgen sind
   normale Links. Folgenbeschreibungen werden bewusst nicht übernommen (Werbung, Tracking-Links).
+
+## Porträts auf /people/
+
+- Einzelporträts werden per `node scripts/make-portraits.mjs` aus den Gruppenbildern
+  `public/assets/people-*.jpg` ausgeschnitten (Kreise werden automatisch erkannt; die
+  Namensreihenfolge pro Bild steht im Skript). `photo:` in `people.yaml` zeigt auf
+  `public/assets/people/<name>.jpg`.
+- Neue Person mit eigenem Foto: quadratisches Bild (mind. 360 × 360 px) nach
+  `public/assets/people/` legen und `photo:` setzen – das Skript ist dafür nicht nötig.

@@ -2,6 +2,13 @@
   "source": "https://anchor.fm/s/1133e62b4/podcast/rss",
   "fetched": "2026-12-07",
   "cover": "/assets/podcast/cover.jpg",
+  "latestVideo": {
+    "title": "Der Lederjacken-Effekt: Wie viel ist dein CEO wert?",
+    "number": "25",
+    "date": "2026-12-03",
+    "url": "https://www.youtube.com/watch?v=yDP5yYkWMqY",
+    "image": "/assets/podcast/latest-video.jpg"
+  },
   "episodes": [
     {
       "title": "Der Lederjacken-Effekt: Wie viel ist dein CEO wert?",
@@ -10,7 +17,8 @@
       "duration": "01:19:06",
       "number": "25",
       "image": "/assets/podcast/episode-25.jpg",
-      "teaser": "Kann ein einzelner Mensch 1,5 Billionen Dollar Börsenwert bewegen – oder ist der CEO-Kult um Jensen Huang längst irrational?"
+      "teaser": "Kann ein einzelner Mensch 1,5 Billionen Dollar Börsenwert bewegen – oder ist der CEO-Kult um Jensen Huang längst irrational?",
+      "youtube": "https://www.youtube.com/watch?v=yDP5yYkWMqY"
     },
     {
       "title": "Killt KI den Berufseinstieg – oder rettet sie ihn?",
@@ -19,7 +27,8 @@
       "duration": "00:50:43",
       "number": "24",
       "image": "/assets/podcast/episode-24.jpg",
-      "teaser": "Nimmt KI den Berufseinsteigern gerade die Jobs weg – oder steckt viel mehr dahinter?"
+      "teaser": "Nimmt KI den Berufseinsteigern gerade die Jobs weg – oder steckt viel mehr dahinter?",
+      "youtube": "https://www.youtube.com/watch?v=CQVbj5bAONI"
     },
     {
       "title": "Ehegattensplitting abschaffen: 27 Milliarden für den Staat?",
@@ -28,7 +37,8 @@
       "duration": "01:00:11",
       "number": "23",
       "image": "/assets/podcast/episode-23.jpg",
-      "teaser": "Lohnt sich Heiraten vor allem, wenn einer weniger arbeitet – und drängt das Ehegattensplitting Frauen an den Herd?"
+      "teaser": "Lohnt sich Heiraten vor allem, wenn einer weniger arbeitet – und drängt das Ehegattensplitting Frauen an den Herd?",
+      "youtube": "https://www.youtube.com/watch?v=2RHSzhpQpcc"
     },
     {
       "title": "KI-Kreislaufdeals: Wie Nvidia seinen eigenen Umsatz finanziert",
@@ -37,7 +47,8 @@
       "duration": "00:38:23",
       "number": "22",
       "image": "/assets/podcast/episode-22.jpg",
-      "teaser": "Schiebt sich die KI-Branche ihre Umsätze im Kreis zu – und wie viel Risiko steckt im Kleingedruckten der Bilanzen?"
+      "teaser": "Schiebt sich die KI-Branche ihre Umsätze im Kreis zu – und wie viel Risiko steckt im Kleingedruckten der Bilanzen?",
+      "youtube": "https://www.youtube.com/watch?v=oCan-yB2q_8"
     },
     {
       "title": "Live aus Mannheim mit hedgefonds.henning: Wenn ich König von Deutschland wär: Das perfekte Steuersystem!",
@@ -45,7 +56,7 @@
       "link": "https://podcasters.spotify.com/pod/show/prof-of-concept/episodes/Live-aus-Mannheim-mit-hedgefonds-henning-Wenn-ich-Knig-von-Deutschland-wr-Das-perfekte-Steuersystem-e3rqgoq",
       "duration": "01:11:32",
       "number": "1",
-      "image": "/assets/podcast/episode-1.jpg",
+      "image": null,
       "teaser": "Wie sähe das perfekte Steuersystem für Deutschland aus – und warum ist es so schwer, ein gewachsenes System umzubauen?"
     },
     {
@@ -55,7 +66,8 @@
       "duration": "01:07:49",
       "number": "20",
       "image": "/assets/podcast/episode-20.jpg",
-      "teaser": "Muss KI-Content nur gekennzeichnet sein – oder sollte er auch stimmen?"
+      "teaser": "Muss KI-Content nur gekennzeichnet sein – oder sollte er auch stimmen?",
+      "youtube": "https://www.youtube.com/watch?v=phWXnGqzR78"
     }
   ]
 }

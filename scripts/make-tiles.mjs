@@ -20,6 +20,8 @@ const C = {
   tint: '#d4e08c', // decoration only
   tint2: '#b9cc5a',
   navy: '#003056', // --color-primary-dark
+  navy2: '#2c5680', // lighter blue for side faces (depth)
+  shade: '#d3dea6', // soft ground shadow
   green: '#afca0b', // --color-deco
   white: '#ffffff',
 };
@@ -28,10 +30,12 @@ const base = `<rect width="${W}" height="${H}" fill="${C.sky}"/><rect y="${HORIZ
 const circle = (cx, cy, r, fill) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
 const ellipse = (cx, cy, rx, ry, fill) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
 const rect = (x, y, w, h, fill, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
+// Soft flat shadow on the ground under an object (gives depth without blur).
+const shadow = (cx, w) => ellipse(cx, 300, w / 2, 16, C.shade);
 const arc = (d, stroke, width) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"/>`;
 
 // Data & Tools: a stack of three database cylinders.
-const cylinders = [];
+const cylinders = [shadow(330, 300)];
 for (const [i, top] of [[2, 300], [1, 222], [0, 144]]) {
   cylinders.push(rect(200, top, 240, 64, C.navy), ellipse(320, top + 64, 120, 28, C.navy), ellipse(320, top, 120, 28, i === 0 ? C.tint : C.tint2));
 }
@@ -55,13 +59,21 @@ const person = (x, headY, fill, eyes) => [
 
 const tiles = {
   // About: a large "i" (information) in a dark disc.
-  about: [circle(320, 236, 168, C.navy), circle(320, 150, 24, C.white), rect(298, 192, 44, 124, C.white, 10), circle(500, 96, 12, C.green)],
+  about: [
+    circle(320, 236, 196, C.tint),
+    circle(320, 236, 168, C.navy),
+    circle(320, 150, 24, C.white),
+    rect(298, 192, 44, 124, C.white, 10),
+    circle(520, 96, 12, C.green),
+  ],
 
   'data-tools': cylinders,
 
   // Research: a magnifying glass over three small bars.
   research: [
+    shadow(350, 330),
     arc('M372 238 L470 336', C.navy, 46),
+    arc('M420 286 L470 336', C.navy2, 46),
     circle(290, 158, 108, C.navy),
     circle(290, 158, 80, C.white),
     rect(236, 150, 24, 52, C.tint2, 3),
@@ -71,19 +83,25 @@ const tiles = {
 
   // Policy: a classical public building (pediment, four columns, steps).
   policy: [
+    shadow(320, 420),
     `<polygon points="150,134 320,58 490,134" fill="${C.navy}"/>`,
+    `<polygon points="196,124 320,70 444,124" fill="${C.navy2}"/>`,
     circle(320, 110, 11, C.green),
     rect(166, 134, 308, 22, C.navy),
-    ...[188, 256, 344, 412].map((x) => rect(x, 156, 40, 136, C.navy)),
+    ...[188, 256, 344, 412].flatMap((x) => [rect(x, 156, 40, 136, C.navy, 4), rect(x + 26, 156, 14, 136, C.navy2)]),
     rect(156, 292, 328, 24, C.navy),
     rect(136, 316, 368, 50, C.navy),
   ],
 
   // Business: office towers.
   business: [
+    shadow(330, 440),
     rect(140, 168, 116, 200, C.tint2),
+    rect(236, 168, 20, 200, C.tint),
     ...windows(158, 186, 3, 5, C.white),
     rect(272, 84, 124, 290, C.navy),
+    rect(370, 84, 26, 290, C.navy2),
+    rect(316, 64, 36, 20, C.navy),
     ...windows(292, 104, 3, 8, C.tint, 13),
     rect(412, 196, 104, 170, C.tint2),
     ...windows(428, 214, 3, 4, C.white),
@@ -91,6 +109,8 @@ const tiles = {
 
   // Media: a newspaper page.
   media: [
+    shadow(330, 340),
+    `<rect x="206" y="58" width="288" height="320" rx="12" fill="${C.tint}" transform="rotate(6 350 218)"/>`,
     rect(176, 70, 288, 320, C.navy, 12),
     rect(204, 98, 232, 28, C.white, 3),
     rect(204, 144, 104, 78, C.green, 3),
@@ -100,6 +120,7 @@ const tiles = {
 
   // Events: a calendar sheet with one highlighted day.
   events: [
+    shadow(320, 340),
     rect(184, 92, 272, 290, C.white, 16),
     `<rect x="184" y="92" width="272" height="290" rx="16" fill="none" stroke="${C.navy}" stroke-width="10"/>`,
     rect(184, 92, 272, 62, C.navy, 16),
@@ -114,7 +135,9 @@ const tiles = {
 
   // Podcast: a loudspeaker with sound waves.
   podcast: [
+    shadow(250, 220),
     rect(160, 140, 66, 92, C.navy, 6),
+    rect(160, 140, 20, 92, C.navy2),
     `<polygon points="222,140 318,78 318,294 222,232" fill="${C.navy}"/>`,
     arc('M360 136 A72 72 0 0 1 360 236', C.green, 18),
     arc('M398 104 A118 118 0 0 1 398 268', C.tint2, 18),

@@ -57,7 +57,19 @@ export interface PodcastFeed {
   /** Date of the last successful feed read (YYYY-MM-DD). */
   fetched: string;
   cover: string | null;
-  episodes: { title: string; date: string; link: string; duration: string | null; number: string | null }[];
+  /** Newest video of the YouTube playlist (thumbnail saved locally). */
+  latestVideo: { title: string; number: string | null; date: string | null; url: string; image: string } | null;
+  episodes: {
+    title: string;
+    date: string;
+    link: string;
+    duration: string | null;
+    number: string | null;
+    /** Local 16:9 picture from the YouTube video, or null (then the cover is shown). */
+    image: string | null;
+    teaser: string | null;
+    youtube?: string;
+  }[];
 }
 
 export interface Newsletter {

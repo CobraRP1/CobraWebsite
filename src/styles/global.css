@@ -10,7 +10,10 @@
    they all read these variables, so the swap is one commit.
    ========================================================================= */
 
-@import '@fontsource-variable/inter';
+/* Atkinson Hyperlegible Next (Braille Institute; OFL): made for readers with
+   low vision — clearly different letter shapes (I l 1, O 0, b d p q).
+   Source Serif is kept only for the podcast wordmark. Both self-hosted. */
+@import '@fontsource-variable/atkinson-hyperlegible-next';
 @import '@fontsource-variable/source-serif-4';
 
 :root {
@@ -60,6 +63,10 @@
   --color-poc-bg: #eeeae6;
   --color-poc-ink: #141414;
   --color-poc-accent: #8c1c1c;
+  /* Background red of the podcast cover, so the cover blends into the page
+     header. White text on it: 11.2:1; light pink text: 8.8:1. */
+  --color-poc-red: #7b0516;
+  --color-poc-on-red-muted: #f3dfe1;
 
   /* How far the homepage tiles reach up into the dark hero: the blue runs
      behind most of the first row of tiles (tiles are ~15–18rem tall). */
@@ -78,8 +85,11 @@
   --shadow-md: none;
 
   /* ---- Type ------------------------------------------------------- */
-  --font-display: 'Source Serif 4 Variable', Georgia, serif;
-  --font-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  /* One family for everything; headings differ by weight and size only. */
+  --font-display: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, sans-serif;
+  /* Podcast "Prof of Concept" wordmark only. */
+  --font-poc: 'Source Serif 4 Variable', Georgia, serif;
 
   /* Smallest text size on the site: labels, meta lines, captions, nav,
      footer. Project rule: no font size below 16 px — never add a token < 1rem. */

@@ -1,7 +1,7 @@
 # People of the center. Content migrated VERBATIM from the old site's People page
 # (bios are the center's own published wording). Group photos migrated from the same
-# page — there are no individual portraits on the old site; `photo: null` on a person
-# renders initials.
+# page. Single portraits (`photo`) are cut out of these group pictures by
+# scripts/make-portraits.mjs; `photo: null` renders initials.
 #
 # TODO(Cobra): confirm usage rights for the group photos before a public launch
 # (they were published on the center's old page, but confirm the center holds them).
@@ -21,7 +21,7 @@ groups:
       - name: Marcel Olbert
         role: Founding and Academic Director
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/marcel-olbert.jpg
         url: https://marcelolbert.com
         email: null
         bio: >-
@@ -40,7 +40,7 @@ groups:
       - name: Christian Fischer
         role: Center Manager
         affiliation: Mannheim Business School
-        photo: null
+        photo: /assets/people/christian-fischer.jpg
         url: null
         email: null
         bio: >-
@@ -58,7 +58,7 @@ groups:
       - name: Trias Kolokitha-Schmitz
         role: Launch Director
         affiliation: null
-        photo: null
+        photo: /assets/people/trias-kolokitha-schmitz.jpg
         url: null
         email: null
         bio: >-
@@ -74,7 +74,7 @@ groups:
       - name: Sophie Ockert
         role: Project Manager
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/sophie-ockert.jpg
         url: null
         email: null
         bio: >-
@@ -98,7 +98,7 @@ groups:
       - name: Oliver Spalt
         role: Academic Co-Director (Finance)
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/oliver-spalt.jpg
         url: https://www.bwl.uni-mannheim.de/en/spalt/team/prof-dr-oliver-spalt/
         email: null
         bio: >-
@@ -113,7 +113,7 @@ groups:
       - name: Eckhard Janeba
         role: Academic Co-Director (Economics)
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/eckhard-janeba.jpg
         url: https://www.eckhardjaneba.eu/
         email: null
         bio: >-
@@ -127,7 +127,7 @@ groups:
       - name: Barbara Stage
         role: Academic Co-Director (Taxation)
         affiliation: WHU – Otto Beisheim School of Management
-        photo: null
+        photo: /assets/people/barbara-stage.jpg
         url: https://sites.google.com/view/barbarastage
         email: null
         bio: >-
@@ -147,7 +147,7 @@ groups:
       - name: Matti Boie-Wegener
         role: Post-Doctoral Researcher
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/matti-boie-wegener.jpg
         url: https://www.uni-goettingen.de/de/649541.html
         email: null
         bio: >-
@@ -163,7 +163,7 @@ groups:
       - name: Johannes Gaul
         role: PhD Researcher
         affiliation: University of Mannheim and ZEW
-        photo: null
+        photo: /assets/people/johannes-gaul.jpg
         url: https://johannesgaul.com/
         email: null
         bio: >-
@@ -175,7 +175,7 @@ groups:
       - name: Jonathan Sattler
         role: PhD Researcher
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/jonathan-sattler.jpg
         url: null
         email: null
         bio: >-
@@ -190,7 +190,7 @@ groups:
       - name: Carolina Grande
         role: PhD Researcher
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/carolina-grande.jpg
         url: https://www.linkedin.com/in/carolina-grande/
         email: null
         bio: >-
@@ -211,7 +211,7 @@ groups:
       - name: Juan Camilo Obando
         role: Pre-Doctoral Researcher
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/juan-camilo-obando.jpg
         url: null
         email: null
         bio: >-
@@ -224,7 +224,7 @@ groups:
       - name: Chelvi Rodge
         role: Pre-Doctoral Researcher
         affiliation: null
-        photo: null
+        photo: /assets/people/chelvi-rodge.jpg
         url: null
         email: null
         bio: >-
@@ -236,7 +236,7 @@ groups:
       - name: Bao Ky Anna Doan
         role: Pre-Doctoral Researcher
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/bao-ky-anna-doan.jpg
         url: null
         email: null
         bio: >-
@@ -251,7 +251,7 @@ groups:
       - name: Jovana Mileusnic
         role: Affiliated Researcher
         affiliation: University of Belgrade
-        photo: null
+        photo: /assets/people/jovana-mileusnic.jpg
         url: null
         email: null
         bio: >-
@@ -263,7 +263,7 @@ groups:
       - name: Luca Caprari
         role: Affiliated Researcher
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/luca-caprari.jpg
         url: null
         email: null
         bio: >-
@@ -283,105 +283,105 @@ groups:
       - name: Matthias Breuer
         role: Transparency and Disclosure Regulation
         affiliation: Goethe University Frankfurt
-        photo: null
+        photo: /assets/people/matthias-breuer.jpg
         url: https://sites.google.com/view/breuer
         email: null
         bio: null
       - name: Hans Christensen
         role: Climate, Sustainability, Disclosure Regulation
         affiliation: University of Chicago Booth School of Business
-        photo: null
+        photo: /assets/people/hans-christensen.jpg
         url: https://www.chicagobooth.edu/faculty/directory/c/hans-b-christensen
         email: null
         bio: null
       - name: Lisa De Simone
         role: Tax & Transparency
         affiliation: University of Texas Austin
-        photo: null
+        photo: /assets/people/lisa-de-simone.jpg
         url: https://sites.google.com/view/lisa-desimone/home
         email: null
         bio: null
       - name: Jonas Heese
         role: Financial Regulation & Governance
         affiliation: Harvard Business School
-        photo: null
+        photo: /assets/people/jonas-heese.jpg
         url: https://www.hbs.edu/faculty/Pages/profile.aspx?facId=740159
         email: null
         bio: null
       - name: Jeff Hoopes
         role: Tax & Transparency
         affiliation: UNC Chapel Hill
-        photo: null
+        photo: /assets/people/jeff-hoopes.jpg
         url: https://www.jeffreyhoopes.com/
         email: null
         bio: null
       - name: Simon Jäger
         role: Public Policy & Labor Economics
         affiliation: Princeton
-        photo: null
+        photo: /assets/people/simon-jager.jpg
         url: https://jaeger.scholar.princeton.edu/
         email: null
         bio: null
       - name: Dominika Langenmayr
         role: Public Economics
         affiliation: KU Ingolstadt
-        photo: null
+        photo: /assets/people/dominika-langenmayr.jpg
         url: https://www.dominika-langenmayr.net/
         email: null
         bio: null
       - name: Kelvin Law
         role: Tax, Sustainability & AI
         affiliation: Nanyang Business School NTU Singapore
-        photo: null
+        photo: /assets/people/kelvin-law.jpg
         url: https://kelvinlaw.me/about.html
         email: null
         bio: null
       - name: Rebecca Lester
         role: Tax & Subsidy Regulation
         affiliation: Stanford University
-        photo: null
+        photo: /assets/people/rebecca-lester.jpg
         url: https://www.beckylesteracctg.com/
         email: null
         bio: null
       - name: Ludovic Phalippou
         role: Private Capital Markets
         affiliation: University of Oxford
-        photo: null
+        photo: /assets/people/ludovic-phalippou.jpg
         url: https://pelaidbare.com/
         email: null
         bio: null
       - name: Nora Pankratz
         role: Climate & Finance
         affiliation: University of Toronto
-        photo: null
+        photo: /assets/people/nora-pankratz.jpg
         url: https://sites.google.com/view/nora-pankratz/home
         email: null
         bio: null
       - name: Dina Pomeranz
         role: Public Economics & Development
         affiliation: University of Zurich
-        photo: null
+        photo: /assets/people/dina-pomeranz.jpg
         url: https://www.econ.uzh.ch/en/people/faculty/pomeranz.html
         email: null
         bio: null
       - name: Juan Carlos Suárez Serrato
         role: Public Economics
         affiliation: Stanford
-        photo: null
+        photo: /assets/people/juan-carlos-suarez-serrato.jpg
         url: https://www.jcsuarez.com/
         email: null
         bio: null
       - name: Ahmed Tahoun
         role: Political Economy & Transparency
         affiliation: London Business School
-        photo: null
+        photo: /assets/people/ahmed-tahoun.jpg
         url: "https://www.london.edu/faculty-and-research/faculty-profiles/t/tahoun-a#research"
         email: null
         bio: null
       - name: Christina Zhu
         role: Public Markets & Transparency Regulation
         affiliation: University of Pennsylvania, Wharton
-        photo: null
+        photo: /assets/people/christina-zhu.jpg
         url: https://accounting.wharton.upenn.edu/profile/chrzhu/
         email: null
         bio: null
@@ -395,7 +395,7 @@ groups:
       - name: Rebeca Lazo Noriega
         role: Intern
         affiliation: University of Mannheim
-        photo: null
+        photo: /assets/people/rebeca-lazo-noriega.jpg
         url: null
         email: null
         bio: >-
@@ -412,7 +412,7 @@ groups:
       - name: Dominic Wassermann
         role: Intern
         affiliation: null
-        photo: null
+        photo: /assets/people/dominic-wassermann.jpg
         url: null
         email: null
         bio: >-
