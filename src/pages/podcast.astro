@@ -1,0 +1,205 @@
+---
+/**
+ * "Prof of Concept" podcast page (proof of concept). Styled after the podcast's
+ * own look — warm light background, heavy serif wordmark with an italic "of" and
+ * a red full stop — rebuilt in CSS; no cover image or player is embedded.
+ * All episode/platform links go out (ExtLink), so no third-party requests.
+ * Content: src/data/podcast.yaml (verbatim quotes from the source page).
+ */
+import Base from '../layouts/Base.astro';
+import ExtLink from '../components/ExtLink.astro';
+import Placeholder from '../components/Placeholder.astro';
+import { formatDate, pageMeta, podcast } from '../lib/content';
+import { href } from '../lib/site';
+
+const meta = pageMeta('/podcast/');
+---
+
+<Base title={meta.title} description={meta.description}>
+  <section class="poc-hero">
+    <div class="container">
+      <p class="poc-kicker">Podcast · in {podcast.language}</p>
+      <h1 class="poc-wordmark" aria-label={podcast.name}>
+        <span aria-hidden="true">Prof <em>of</em><br />Concept<span class="poc-dot">.</span></span>
+      </h1>
+      <p class="poc-tagline" lang="de">{podcast.tagline}</p>
+      <blockquote class="poc-quote" lang="de" cite={podcast.source}>
+        <p>„{podcast.description}“</p>
+      </blockquote>
+      <p class="poc-source">
+        Source: <ExtLink href={podcast.source}>the podcast page</ExtLink> · Host:{' '}
+        <a href={href(podcast.host.page)}>{podcast.host.name}</a>
+      </p>
+
+      <h2 class="visually-hidden">Listen on</h2>
+      <ul class="poc-platforms">
+        {
+          podcast.platforms.map((p) => (
+            <li>
+              <ExtLink href={p.url} kind="external" class="poc-platform">
+                {p.label}
+              </ExtLink>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose">
+      <Placeholder note="Proof of concept. Content is quoted from the host's podcast page and must be confirmed with the host (see src/data/podcast.yaml). Players are deliberately not embedded: links only, no third-party requests." />
+
+      <h2 class="poc-episodes-title">Latest episodes</h2>
+      <p class="muted">As listed on {formatDate(podcast.episodesAsOf)}. Episodes are in German.</p>
+      <ol class="poc-episodes">
+        {
+          podcast.episodes.map((ep) => (
+            <li class="poc-episode highlight-box">
+              <p class="poc-date">
+                <time datetime={ep.date}>{formatDate(ep.date)}</time>
+              </p>
+              <h3 lang="de">{ep.title}</h3>
+              <p class="poc-listen">
+                <span>Listen:</span>
+                <ExtLink href={ep.spotify} kind="external">Spotify</ExtLink>
+                <ExtLink href={ep.apple} kind="external">Apple Podcasts</ExtLink>
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Podcast look: warm light grey, black heavy serif, red full stop. The red is
+     decoration only (the dot); all text is near-black (≥ 15:1). */
+  .poc-hero {
+    background: var(--color-poc-bg);
+    color: var(--color-poc-ink);
+    padding-block: var(--space-16) var(--space-12);
+  }
+
+  .poc-kicker {
+    font-size: var(--text-meta);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .poc-wordmark {
+    margin-top: var(--space-4);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3rem, 14vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  .poc-wordmark em {
+    font-weight: 500;
+    font-size: 0.55em;
+    vertical-align: 0.4em;
+  }
+
+  .poc-dot {
+    color: var(--color-poc-accent);
+  }
+
+  .poc-tagline {
+    margin-top: var(--space-6);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-style: italic;
+  }
+
+  .poc-quote {
+    margin: var(--space-6) 0 0;
+    padding-left: var(--space-4);
+    border-left: 4px solid var(--color-poc-accent);
+    max-width: var(--prose-width);
+    font-size: var(--text-lg);
+  }
+
+  .poc-source {
+    margin-top: var(--space-4);
+    font-size: var(--text-meta);
+  }
+
+  .poc-source :global(a),
+  .poc-hero a {
+    color: var(--color-poc-ink);
+  }
+
+  .poc-platforms {
+    margin-top: var(--space-8);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .poc-platforms :global(.poc-platform) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-poc-ink);
+    color: var(--color-poc-bg);
+    border: 2px solid var(--color-poc-ink);
+    border-radius: var(--radius);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .poc-platforms :global(.poc-platform:hover) {
+      background: transparent;
+      color: var(--color-poc-ink);
+    }
+  }
+
+  .poc-episodes-title {
+    margin-top: var(--space-8);
+  }
+
+  .poc-episodes {
+    margin-top: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .poc-episode {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+  }
+
+  .poc-date {
+    color: var(--color-text-muted);
+    font-size: var(--text-meta);
+  }
+
+  .poc-episode h3 {
+    margin-top: var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+  }
+
+  .poc-listen {
+    margin-top: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+
+  .poc-listen :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+</style>

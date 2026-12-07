@@ -41,6 +41,18 @@ export interface SiteConfig {
   goatcounter: string | null;
 }
 
+export interface Podcast {
+  name: string;
+  language: string;
+  tagline: string;
+  description: string;
+  source: string;
+  host: { name: string; page: string };
+  platforms: { label: string; url: string }[];
+  episodesAsOf: string;
+  episodes: { date: string; title: string; spotify: string; apple: string }[];
+}
+
 export interface Newsletter {
   intro: string | null;
   signupUrl: string | null;

@@ -127,6 +127,9 @@ nav:
 secondaryNav:
   - label: News
     path: /news/
+  - label: Podcast
+    path: /podcast/
+    blurb: "Prof of Concept: economic policy from A to Z, in German." # TODO(Cobra): confirm wording.
 
 # Legal pages, in their own "Legal" list in the footer. German page names, so
 # they are marked lang: de for screen readers.
@@ -190,7 +193,7 @@ pages:
     title: Media
     heading: null
     description: "Media coverage and expert perspectives from {shortName} researchers."
-    related: [/events/, /research/]
+    related: [/podcast/, /events/, /research/]
   /events/:
     title: Events
     heading: Events
@@ -209,6 +212,11 @@ pages:
     title: Search
     heading: Search
     description: "Search the {shortName} website."
+  /podcast/:
+    title: Prof of Concept — Podcast
+    heading: Prof of Concept
+    description: "Prof of Concept: a German-language podcast on economic policy by a {shortName} researcher." # TODO(Cobra): confirm wording.
+    related: [/media/, /policy/]
   /newsletter/:
     title: Newsletter
     heading: Newsletter
