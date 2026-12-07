@@ -137,6 +137,27 @@ items:
 `src/data/about.yaml`: `intro` (also used as the homepage headline paragraph), `mission`, and
 any number of extra `sections`. Partners and funders live in `partners.yaml`.
 
+## Add a table or chart
+
+Tables are data, not pictures: use `src/components/DataTable.astro` with a YAML block
+
+```yaml
+tables:
+  - caption: What the table shows   # required
+    columns: [Country, Firms, Share]
+    rows:
+      - [Germany, "1,234", "12 %"]
+    rowHeaders: true                # first column names the row
+    wide: false                     # true = scrolls sideways inside its own box
+    source: Where the numbers come from
+    cleared_by: null # TODO(Cobra): who approved publication
+```
+
+- Never publish numbers from licensed sources (Orbis, financialreports.eu, FT …) unless
+  `cleared_by` is filled in. Never put example values on a public page.
+- Charts: an SVG plus the key message as HTML text plus the same data as a DataTable.
+  No values that only appear on hover, no external chart scripts, series colours as tokens.
+
 ## Change a page title, heading or description
 
 Browser-tab titles, page headings (h1) and the short descriptions for search engines and

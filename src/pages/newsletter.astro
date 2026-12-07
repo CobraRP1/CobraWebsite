@@ -1,0 +1,34 @@
+---
+/**
+ * Newsletter sign-up. The route is reserved (QR codes will point here); the page
+ * is a frame until the newsletter tool and the data-protection texts are decided.
+ * Content comes from src/data/newsletter.yaml.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Placeholder from '../components/Placeholder.astro';
+import ExtLink from '../components/ExtLink.astro';
+import { newsletter, pageMeta } from '../lib/content';
+
+const meta = pageMeta('/newsletter/');
+---
+
+<Base title={meta.title} description={meta.description}>
+  <PageHeader title={meta.heading} lede={newsletter.intro ?? undefined} />
+
+  <section class="section">
+    <div class="container prose stack">
+      {!newsletter.intro && <Placeholder note="Intro text for the newsletter: add `intro` in src/data/newsletter.yaml." />}
+      {
+        newsletter.signupUrl ? (
+          <p class="signup">
+            <ExtLink href={newsletter.signupUrl}>{newsletter.signupLabel ?? 'Sign up for the newsletter'}</ExtLink>
+          </p>
+        ) : (
+          <Placeholder note="Sign-up is not available yet: the newsletter tool (E-5) and the data-protection texts are still open. Add `signupUrl` in src/data/newsletter.yaml once decided." />
+        )
+      }
+      {newsletter.privacyNote && <p class="muted">{newsletter.privacyNote}</p>}
+    </div>
+  </section>
+</Base>

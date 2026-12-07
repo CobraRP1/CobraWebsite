@@ -37,6 +37,29 @@ export interface SiteConfig {
   goatcounter: string | null;
 }
 
+export interface Newsletter {
+  intro: string | null;
+  signupUrl: string | null;
+  signupLabel: string | null;
+  privacyNote: string | null;
+}
+
+/** A data table in YAML, rendered by DataTable.astro. */
+export interface DataTableData {
+  caption: string;
+  columns: string[];
+  /** Cell values as text, one array per row. */
+  rows: string[][];
+  /** First cell of each row is a row header. */
+  rowHeaders?: boolean;
+  /** Allow sideways scrolling inside the table box (many columns). */
+  wide?: boolean;
+  /** Visible source line. */
+  source: string | null;
+  /** Who cleared the data for publication (required for licensed sources). */
+  cleared_by: string | null;
+}
+
 export interface PageMeta {
   title: string;
   heading: string | null;

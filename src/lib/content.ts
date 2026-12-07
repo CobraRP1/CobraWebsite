@@ -20,6 +20,7 @@ import type {
   ResearchContent,
   SiteConfig,
   Legal,
+  Newsletter,
 } from './types';
 
 const files = import.meta.glob('../data/*.yaml', {
@@ -55,6 +56,7 @@ export const media = load<MediaContent>('media');
 export const research = load<ResearchContent>('research');
 export const partners = load<Partners>('partners');
 export const legal = load<Legal>('legal');
+export const newsletter = load<Newsletter>('newsletter');
 
 /** Title / heading / description of a page from site.yaml `pages:` (by path). */
 export function pageMeta(path: string) {

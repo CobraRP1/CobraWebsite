@@ -1,0 +1,11 @@
+# Newsletter / mailing-list sign-up (/newsletter/).
+#
+# The URL /newsletter/ is fixed: printed QR codes will point to it. Never rename it.
+# Everything below is open until the team has chosen a newsletter tool (E-5) and the
+# data-protection texts exist (written by the DSB side, not by Claude).
+
+intro: null          # TODO(Cobra): short text on what subscribers get and how often.
+# Sign-up page of the newsletter tool (link variant), or null while undecided.
+signupUrl: null      # TODO(Cobra): only after the tool is chosen (E-5).
+signupLabel: null    # TODO(Cobra): link text, e.g. "Sign up on <tool>".
+privacyNote: null    # TODO(Cobra): data-protection note from the DSB side.

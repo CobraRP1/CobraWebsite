@@ -1,0 +1,90 @@
+---
+/**
+ * Accessible data table from YAML (see WORKFLOWS.md → "Add a table").
+ *
+ * - caption is required (it is the table's name for screen readers).
+ * - Column headers are <th scope="col">; with rowHeaders the first cell of each
+ *   row is <th scope="row">.
+ * - wide: the table may scroll sideways inside its own focusable box, so the
+ *   page itself never does (WCAG 1.4.10). Narrow tables just wrap.
+ * - source is shown under the table. Data from licensed sources (Orbis etc.)
+ *   only after the team has cleared it for publication (cleared_by in YAML).
+ */
+import type { DataTableData } from '../lib/types';
+
+interface Props {
+  table: DataTableData;
+}
+
+const { table } = Astro.props;
+const id = `table-${table.caption.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`;
+---
+
+<figure class="data-table">
+  <div
+    class:list={['table-wrap', { 'is-wide': table.wide }]}
+    tabindex={table.wide ? 0 : undefined}
+    role={table.wide ? 'region' : undefined}
+    aria-labelledby={table.wide ? `${id}-caption` : undefined}
+  >
+    <table>
+      <caption id={`${id}-caption`}>{table.caption}</caption>
+      <thead>
+        <tr>
+          {table.columns.map((col) => <th scope="col">{col}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          table.rows.map((row) => (
+            <tr>
+              {row.map((cell, i) =>
+                i === 0 && table.rowHeaders ? <th scope="row">{cell}</th> : <td>{cell}</td>,
+              )}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {table.source && <figcaption class="muted">Source: {table.source}</figcaption>}
+</figure>
+
+<style>
+  .data-table {
+    margin-block: var(--space-6);
+  }
+
+  .table-wrap.is-wide {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: var(--text-base);
+  }
+
+  caption {
+    text-align: left;
+    font-weight: 600;
+    padding-bottom: var(--space-2);
+  }
+
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border-strong);
+  }
+
+  thead th {
+    border-bottom: 2px solid var(--color-text);
+  }
+
+  figcaption {
+    margin-top: var(--space-2);
+    font-size: var(--text-meta);
+  }
+</style>
