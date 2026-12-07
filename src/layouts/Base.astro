@@ -97,7 +97,7 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
       <slot />
       <RelatedPages related={related} />
     </main>
-    <Footer lang={chromeLang} />
+    <Footer lang={chromeLang} showContact={pageKey !== '/contact/'} />
 
     {/* "Back to the top" control. #top is <body>. Mobile: 44 px arrow button with a
         screen-reader label; from 45em the label is visible. */}

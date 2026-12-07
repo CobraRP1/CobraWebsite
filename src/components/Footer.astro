@@ -4,9 +4,11 @@ import { href } from '../lib/site';
 
 interface Props {
   lang?: string;
+  /** Contact call-out above the footer (off on the contact page itself). */
+  showContact?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, showContact = true } = Astro.props;
 const year = new Date().getFullYear();
 
 const socialLabels: Record<string, string> = {
@@ -29,25 +31,27 @@ const singles = allItems.filter((item) => !groups.includes(item));
 const audiences = site.audiences ?? [];
 ---
 
-<footer class="site-footer" lang={lang}>
-  <div class="container">
-    {/* Contact call-out: a green block at the top of the footer. */}
-    <div class="contact-band">
-      <div>
-        <p class="contact-title">Get in touch</p>
-        {/* TODO(Cobra): confirm this line (suggested by Claude, built from the
-            topics of the contact form). */}
-        <p class="contact-text">Questions, press requests, research collaboration, data or events: we look forward to hearing from you.</p>
-      </div>
-      {
-        site.email ? (
+{
+  showContact && (
+    <section class="contact-band" lang={lang} aria-labelledby="contact-band-title">
+      <div class="container contact-inner">
+        <div>
+          <h2 class="contact-title" id="contact-band-title">Get in touch</h2>
+          {/* Wording confirmed by the team on 2026-12-07. */}
+          <p class="contact-text">Questions, press requests, research collaboration, data or events: we look forward to hearing from you.</p>
+        </div>
+        {site.email ? (
           <a class="contact-button" href={`mailto:${site.email}`}>{site.email}</a>
         ) : (
           <a class="contact-button" href={href('/contact/')}>Contact us</a>
-        )
-      }
-    </div>
+        )}
+      </div>
+    </section>
+  )
+}
 
+<footer class:list={['site-footer', { 'has-contact': showContact }]} lang={lang}>
+  <div class="container">
     <div class="footer-main">
       <div class="footer-brand">
         <p class="footer-name">{site.name}</p>
@@ -164,68 +168,112 @@ const audiences = site.audiences ?? [];
     color: var(--color-on-dark-muted);
   }
 
-  /* ---- Contact call-out: MBS green, dark-blue text (7.2:1) ---- */
+  /* ---- Contact call-out: its own full-width MBS-green block above the
+     footer, dark-blue text (7.2:1). The footer below starts with an arched
+     edge, so the green shows in its corners. ---- */
   .contact-band {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-deco);
+    color: var(--color-primary-dark);
+    padding-block: var(--space-16) calc(var(--space-16) + var(--arch-h));
+    border-top: 1px solid transparent;
+  }
+
+  /* Two large soft circles as decoration (behind the text). */
+  .contact-band::before,
+  .contact-band::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.22);
+    pointer-events: none;
+  }
+
+  .contact-band::before {
+    width: 26rem;
+    height: 26rem;
+    right: -8rem;
+    top: -10rem;
+  }
+
+  .contact-band::after {
+    width: 12rem;
+    height: 12rem;
+    right: 14rem;
+    bottom: -7rem;
+  }
+
+  .contact-inner {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-6);
-    padding: var(--space-8) var(--space-6);
-    background: var(--color-deco);
-    color: var(--color-primary-dark);
-    border-radius: var(--radius-lg);
-    /* Visible edge in Windows high-contrast mode. */
-    border: 1px solid transparent;
+    gap: var(--space-8);
   }
 
   @media (min-width: 45em) {
-    .contact-band {
+    .contact-inner {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      padding: var(--space-8) var(--space-12);
+      gap: var(--space-12);
     }
   }
 
   .contact-title {
     font-family: var(--font-display);
-    font-size: var(--text-2xl);
+    font-size: var(--text-4xl);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.1;
+    color: var(--color-primary-dark);
   }
 
   .contact-text {
-    margin-top: var(--space-2);
-    max-width: 36rem;
-    font-size: var(--text-lg);
+    margin-top: var(--space-4);
+    max-width: 34rem;
+    font-size: var(--text-xl);
+    line-height: 1.45;
   }
 
-  .site-footer .contact-button {
+  .contact-button {
     flex: none;
     display: inline-flex;
     align-items: center;
-    min-height: 3rem;
-    padding: var(--space-2) var(--space-6);
+    min-height: 3.5rem;
+    padding: var(--space-3) var(--space-8);
     border-radius: 999px;
     background: var(--color-primary-dark);
     color: #ffffff;
     font-weight: 700;
-    font-size: var(--text-lg);
+    font-size: var(--text-xl);
     text-decoration: none;
     border: 2px solid var(--color-primary-dark);
   }
 
   @media (hover: hover) {
-    .site-footer .contact-button:hover {
+    .contact-button:hover {
       background: transparent;
       color: var(--color-primary-dark);
-      text-decoration: none;
     }
   }
 
-  .site-footer .contact-button:focus-visible {
+  .contact-button:focus-visible {
     outline: 3px solid var(--color-primary-dark);
-    outline-offset: 3px;
+    outline-offset: 4px;
+  }
+
+  .site-footer.has-contact {
+    position: relative;
+    margin-top: calc(-1 * var(--arch-h));
+    border-top-left-radius: 50% var(--arch-h);
+    border-top-right-radius: 50% var(--arch-h);
+  }
+
+  @media (forced-colors: active) {
+    .contact-band {
+      border-top-color: CanvasText;
+    }
   }
 
   /* ---- Name and sitemap ---- */
@@ -331,7 +379,6 @@ const audiences = site.audiences ?? [];
 
   /* Windows high-contrast mode: keep the dividers visible. */
   @media (forced-colors: active) {
-    .contact-band,
     .footer-bottom {
       border-color: CanvasText;
     }
