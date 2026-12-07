@@ -5,3 +5,5 @@ policy.jpg	CC0	https://commons.wikimedia.org/wiki/File:Reichstag_(28764267615).j
 business.jpg	CC0	https://commons.wikimedia.org/wiki/File:Skyline_Frankfurt_am_Main_2019.jpg
 media.jpg	CC0	https://commons.wikimedia.org/wiki/File:Person_reading_a_newspaper_(Unsplash).jpg
 podcast.jpg	CC0	https://commons.wikimedia.org/wiki/File:Elegant_steel_microphone_(Unsplash).jpg
+news-ai-clinic.jpg	CC0	https://commons.wikimedia.org/wiki/File:Light_Work_(Unsplash).jpg
+news-projects.jpg	CC0	https://commons.wikimedia.org/wiki/File:Plan_a_lifetime_adventure_(Unsplash).jpg

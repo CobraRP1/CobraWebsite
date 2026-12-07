@@ -21,6 +21,9 @@ const PHOTOS = {
   business: 'File:Skyline Frankfurt am Main 2019.jpg',
   media: 'File:Person reading a newspaper (Unsplash).jpg',
   podcast: 'File:Elegant steel microphone (Unsplash).jpg',
+  // Teaser pictures of news items without own photos (homepage spotlight).
+  'news-ai-clinic': 'File:Light Work (Unsplash).jpg',
+  'news-projects': 'File:Plan a lifetime adventure (Unsplash).jpg',
 };
 
 // Drawn layer on top of each photo (photo + drawing = the site's own look):

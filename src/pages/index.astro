@@ -22,7 +22,7 @@ const nextEvents = upcoming.slice(0, 2);
 // Spotlight: the newest item as a picture card with a short teaser, the next
 // ones as compact title rows. Full texts stay on /news/ and /events/.
 const [leadNews, ...moreNews] = latestNews;
-const leadImage = leadNews?.images?.[0]?.src ?? null;
+const newsImage = (item: (typeof news)[number]) => item.teaserImage ?? item.images?.[0]?.src ?? null;
 
 // Simple line icons for the audience bar (drawn for this site; 24×24 grid).
 const icons: Record<string, string> = {
@@ -223,76 +223,74 @@ const faces = people.groups
     )
   }
 
-  <section class="section section--band edge-arch spotlight">
-    <div class="container two-col">
-      <div>
-        <h2 class="section-title">In the Spotlight</h2>
-        {
-          leadNews ? (
-            <div>
-              <article class="spot-card">
-                {leadImage && <img class="spot-img" src={href(leadImage)} width="640" height="360" alt="" loading="lazy" />}
+  {/* Spotlight on white: one large news card, smaller cards with round
+      pictures, and the next event as a dark-blue card (different sizes and
+      shapes instead of a uniform list). */}
+  <section class="chapter edge-arch spotlight" aria-labelledby="spot-title">
+    <div class="container">
+      <div class="spot-head">
+        <h2 class="section-title" id="spot-title">In the Spotlight</h2>
+        <a class="link-more" href={href('/news/')}>All news</a>
+      </div>
+      {
+        leadNews ? (
+          <div class="spot-grid">
+            <article class="spot-card spot-lead">
+              {newsImage(leadNews) && <img class="spot-img" src={href(newsImage(leadNews)!)} width="640" height="400" alt="" loading="lazy" />}
+              <div class="spot-body">
+                {leadNews.date && <p class="spot-meta"><time datetime={leadNews.date}>{formatDate(leadNews.date)}</time></p>}
+                <h3 class="spot-title">
+                  <a href={href(leadNews.link ?? '/news/')}>{leadNews.title}</a>
+                </h3>
+                {leadNews.body && <p class="spot-teaser">{leadNews.body}</p>}
+              </div>
+            </article>
+            {moreNews.map((item) => (
+              <article class="spot-card spot-small">
+                {newsImage(item) && <img class="spot-round" src={href(newsImage(item)!)} width="320" height="320" alt="" loading="lazy" />}
                 <div class="spot-body">
-                  {leadNews.date && <p class="spot-meta"><time datetime={leadNews.date}>{formatDate(leadNews.date)}</time></p>}
-                  <h3 class="spot-title">
-                    <a href={href(leadNews.link ?? '/news/')}>{leadNews.title}</a>
+                  {item.date && <p class="spot-meta"><time datetime={item.date}>{formatDate(item.date)}</time></p>}
+                  <h3 class="spot-title spot-title--small">
+                    <a href={href(item.link ?? '/news/')}>{item.title}</a>
                   </h3>
-                  {leadNews.body && <p class="spot-teaser">{leadNews.body}</p>}
+                  {item.body && <p class="spot-teaser spot-teaser--short">{item.body}</p>}
                 </div>
               </article>
-              {moreNews.length > 0 && (
-                <ul class="spot-list">
-                  {moreNews.map((item) => (
-                    <li>
-                      {item.date && <p class="spot-meta"><time datetime={item.date}>{formatDate(item.date)}</time></p>}
-                      <h3 class="spot-row-title">
-                        <a href={href(item.link ?? '/news/')}>{item.title}</a>
-                      </h3>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p class="more">
-                <a class="link-more" href={href('/news/')}>All news</a>
-              </p>
-            </div>
-          ) : (
-            <Placeholder note="No news items yet. Add them to src/data/news.yaml." />
-          )
-        }
-      </div>
+            ))}
+          </div>
+        ) : (
+          <Placeholder note="No news items yet. Add them to src/data/news.yaml." />
+        )
+      }
 
-      <div>
+      <div class="spot-head spot-head--events">
         <h2 class="section-title">Upcoming</h2>
-        {
-          nextEvents.length > 0 ? (
-            <div>
-              {nextEvents.map((event) => (
-                <article class="spot-card">
-                  {event.image && <img class="spot-img" src={href(event.image)} width="640" height="360" alt="" loading="lazy" />}
-                  <div class="spot-body">
-                    <p class="spot-meta">
-                      <span class="spot-date">{event.dateText ?? formatDate(event.date)}</span>
-                      {event.kind && <span> · {event.kind}</span>}
-                      {event.location && <span> · {event.location}</span>}
-                    </p>
-                    <h3 class="spot-title">
-                      <a href={href(event.link?.startsWith('/') ? event.link : '/events/')}>{event.title}</a>
-                    </h3>
-                    {event.note && <p class="spot-note">{event.note}</p>}
-                    {event.description && <p class="spot-teaser">{event.description}</p>}
-                  </div>
-                </article>
-              ))}
-              <p class="more">
-                <a class="link-more" href={href('/events/')}>All events</a>
-              </p>
-            </div>
-          ) : (
-            <Placeholder note="No upcoming events. Add them to src/data/events.yaml; past events move to the archive automatically." />
-          )
-        }
+        <a class="link-more" href={href('/events/')}>All events</a>
       </div>
+      {
+        nextEvents.length > 0 ? (
+          nextEvents.map((event) => (
+            <article class="event-card">
+              {event.image && <img class="event-img" src={href(event.image)} width="640" height="480" alt="" loading="lazy" />}
+              <div class="event-body">
+                <p class="event-date">{event.dateText ?? formatDate(event.date)}</p>
+                <p class="event-meta">
+                  {event.kind}
+                  {event.kind && event.location && ' · '}
+                  {event.location}
+                </p>
+                <h3 class="event-title">
+                  <a href={href(event.link?.startsWith('/') ? event.link : '/events/')}>{event.title}</a>
+                </h3>
+                {event.note && <p class="event-note">{event.note}</p>}
+                {event.description && <p class="spot-teaser">{event.description}</p>}
+              </div>
+            </article>
+          ))
+        ) : (
+          <Placeholder note="No upcoming events. Add them to src/data/events.yaml; past events move to the archive automatically." />
+        )
+      }
     </div>
   </section>
 </Base>
@@ -564,32 +562,67 @@ const faces = people.groups
     border: 4px solid var(--color-plane);
   }
 
-  /* Spotlight / Upcoming on the light-blue band. */
+  /* ---- Spotlight ---- */
   .spotlight {
     padding-bottom: var(--space-16);
   }
 
-  /* Spotlight cards: picture on top, date line, title, a teaser cut to three
-     lines (the full text is on /news/ and /events/). The title link covers the
-     whole card for mouse and touch (stretched link); one tab stop per card. */
-  .spot-card {
-    position: relative;
+  .spot-head {
     display: flex;
-    flex-direction: column;
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
   }
 
-  .spot-card + .spot-card {
-    margin-top: var(--space-6);
+  .spot-head--events {
+    margin-top: var(--space-16);
+  }
+
+  /* Mobile first: one column. From 56.25em: large card left (two rows),
+     small cards right. */
+  .spot-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 56.25em) {
+    .spot-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-auto-rows: auto;
+    }
+
+    .spot-lead {
+      grid-row: span 2;
+    }
+
+    /* Beside the large card the small cards stack picture over text. */
+    .spot-small {
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .spot-small .spot-teaser--short {
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+    }
+  }
+
+  /* Cards: mild-green planes on the white section; the title link covers
+     the whole card (one tab stop). */
+  .spot-card {
+    position: relative;
+    background: var(--color-plane);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
   }
 
   .spot-img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
   }
 
@@ -597,49 +630,76 @@ const faces = people.groups
     padding: var(--space-6);
   }
 
+  /* Small cards: round picture beside the text. */
+  .spot-small {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-6);
+  }
+
+  .spot-small .spot-body {
+    padding: 0;
+    min-width: 0;
+  }
+
+  .spot-round {
+    flex: none;
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 40em) {
+    .spot-round {
+      width: 8rem;
+      height: 8rem;
+    }
+  }
+
   .spot-meta {
     color: var(--color-text-muted);
   }
 
-  .spot-date {
-    font-weight: 700;
-    color: var(--color-primary-dark);
-  }
-
   .spot-title {
     margin-top: var(--space-2);
-    font-size: var(--text-xl);
+    font-size: var(--text-2xl);
     line-height: var(--leading-tight);
   }
 
-  .spot-title a {
-    color: var(--color-primary-dark);
+  .spot-title--small {
+    font-size: var(--text-lg);
+  }
+
+  .spot-title a,
+  .event-title a {
+    color: inherit;
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.25em;
   }
 
-  .spot-title a::after {
+  .spot-title a {
+    color: var(--color-primary-dark);
+  }
+
+  .spot-title a::after,
+  .event-title a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
 
-  .spot-card:focus-within {
+  .spot-card:focus-within,
+  .event-card:focus-within {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
   }
 
-  .spot-title a:focus-visible {
+  .spot-title a:focus-visible,
+  .event-title a:focus-visible {
     outline: none;
-  }
-
-  .spot-note {
-    display: inline-block;
-    margin-top: var(--space-2);
-    padding: 0 var(--space-2);
-    border: 1px solid var(--color-text-muted);
-    border-radius: var(--radius);
   }
 
   .spot-teaser {
@@ -651,45 +711,98 @@ const faces = people.groups
     overflow: hidden;
   }
 
+  .spot-teaser--short {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* Upcoming: dark-blue card, picture with an arched top, green date disc. */
+  .event-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    background: var(--color-dark);
+    color: var(--color-on-dark);
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
+  }
+
+  .event-card + .event-card {
+    margin-top: var(--space-6);
+  }
+
+  @media (min-width: 56.25em) {
+    .event-card {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      gap: var(--space-12);
+      padding: var(--space-8);
+    }
+  }
+
+  .event-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 50% 50% var(--radius-lg) var(--radius-lg) / 30% 30% var(--radius-lg) var(--radius-lg);
+  }
+
+  .event-date {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 5.5rem;
+    min-height: 5.5rem;
+    padding: var(--space-3);
+    border-radius: 50%;
+    background: var(--color-deco);
+    color: var(--color-primary-dark);
+    font-weight: 700;
+    font-size: var(--text-lg);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  @media (min-width: 56.25em) {
+    .event-date {
+      min-width: 7rem;
+      min-height: 7rem;
+    }
+  }
+
+  .event-meta {
+    margin-top: var(--space-4);
+    color: var(--color-on-dark-muted);
+  }
+
+  .event-title {
+    margin-top: var(--space-2);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+    color: var(--color-on-dark);
+  }
+
+  .event-note {
+    display: inline-block;
+    margin-top: var(--space-3);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-on-dark-muted);
+    border-radius: var(--radius);
+  }
+
   @media (hover: hover) {
-    .spot-card:hover .spot-title a {
+    .spot-card:hover .spot-title a,
+    .event-card:hover .event-title a {
       text-decoration-color: var(--color-deco);
     }
   }
 
-  /* Further news: compact rows with a dividing line. */
-  .spot-list {
-    margin-top: var(--space-6);
-  }
-
-  .spot-list li {
-    padding-block: var(--space-4);
-    border-top: 2px solid var(--color-primary-dark);
-  }
-
-  .spot-row-title {
-    margin-top: var(--space-1);
-    font-size: var(--text-lg);
-    line-height: var(--leading-tight);
-  }
-
-  .spot-row-title a {
-    display: inline-block;
-    padding-block: var(--space-2);
-    color: var(--color-primary-dark);
-  }
-
-  .two-col {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-12);
-  }
-
   @media (min-width: 45em) {
-    .two-col {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .hero {
       padding-block: var(--space-24) calc(var(--story-overlap) + var(--space-12));
     }

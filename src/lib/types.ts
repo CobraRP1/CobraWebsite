@@ -229,6 +229,8 @@ export interface NewsItem {
   /** Photo gallery (paths under public/). alt null renders alt="" and is
       reported at build time as missing. */
   images?: ImageRef[];
+  /** Decorative picture for the homepage card only (never shown as a gallery photo). */
+  teaserImage?: string | null;
   /** Photographer credit, shown under the gallery. */
   credit?: string | null;
 }

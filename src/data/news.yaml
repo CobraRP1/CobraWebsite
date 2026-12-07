@@ -34,6 +34,8 @@ items:
 
   - date: 2026-05 # sessions took place May 20 and May 26, 2026
     title: AI & Code Clinic for Research and Teaching
+    # Decorative homepage picture (CC0 stock, scripts/make-photos.mjs), not an event photo.
+    teaserImage: /assets/photos/news-ai-clinic.jpg
     body: >-
       In May, COBRA hosted the first edition of its AI and Code Clinic for Research and
       Teaching, two workshops designed for faculty and researchers interested in the use
@@ -49,6 +51,8 @@ items:
 
   - date: null # TODO(Cobra): the old site gives no date; the call was in March 2026
     title: COBRA Backs Nine New Projects
+    # Decorative homepage picture (CC0 stock, scripts/make-photos.mjs), not a project photo.
+    teaserImage: /assets/photos/news-projects.jpg
     body: >-
       Following the launch of its first Call for Proposals in March, COBRA is now
       supporting nine new research projects exploring how economic policy and regulation
