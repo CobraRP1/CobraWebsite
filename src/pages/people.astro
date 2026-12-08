@@ -47,12 +47,7 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
                  heading of the first group sits on its dark lower edge. */
               <div class="group-photo pull-up-card">
                 <img src={href('/assets/photos/people-hero.jpg')} width="1280" height="800" alt="" />
-                <h2 class="photo-title" id={`${slug(group.title)}-title`}>
-                  {group.title}
-                  <svg class="swash" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M4 10 C 50 3, 90 14, 130 8 S 200 3, 236 9" />
-                  </svg>
-                </h2>
+                <h2 class="photo-title" id={`${slug(group.title)}-title`}>{group.title}</h2>
               </div>
             ) : (
               <h2 class="section-title" id={`${slug(group.title)}-title`}>{group.title}</h2>
@@ -86,8 +81,9 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
 </Base>
 
 <style>
-  /* Group picture: wide band reaching up into the hero. A dark-blue fade at
-     the bottom carries the green heading (green on dark blue ≈ 7:1). */
+  /* Group picture: wide band reaching up into the hero. The heading sits in
+     the middle in large green letters on a dark-blue glow (green on the dark
+     blue ≈ 7:1); towards the edges the picture shows through. */
   .group-photo {
     position: relative;
     margin-bottom: var(--space-12);
@@ -98,8 +94,8 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
   .group-photo::after {
     content: '';
     position: absolute;
-    inset: 40% 0 0 0;
-    background: linear-gradient(to bottom, transparent, var(--color-dark) 85%);
+    inset: 0;
+    background: radial-gradient(ellipse 60% 55% at 50% 50%, rgb(0 48 86 / 0.95) 30%, rgb(0 48 86 / 0.75) 60%, rgb(0 48 86 / 0.2));
   }
 
   .group-photo img {
@@ -121,44 +117,25 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
   .photo-title {
     position: absolute;
     z-index: 1;
-    left: 50%;
-    bottom: var(--space-4);
-    transform: translateX(-50%);
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
     width: max-content;
     max-width: 90%;
     text-align: center;
     font-family: var(--font-display);
-    font-size: var(--text-3xl);
+    font-size: clamp(var(--text-4xl), 7vw, 5.5rem);
     font-weight: 700;
     line-height: var(--leading-tight);
     color: var(--color-deco);
   }
 
-  .swash {
-    display: block;
-    width: 110%;
-    height: 0.6em;
-    margin: 0.1em -5% 0;
-    overflow: visible;
-  }
-
-  .swash path {
-    fill: none;
-    stroke: var(--color-deco);
-    stroke-width: 3;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-  }
-
-  @media (min-width: 56.25em) {
-    .photo-title {
-      bottom: var(--space-8);
-      font-size: var(--text-4xl);
-    }
-  }
-
   .people-first {
     padding-top: 0;
+  }
+
+  /* The first group sits centred under its centred heading. */
+  .people-first .people-grid {
+    justify-content: center;
   }
 
   @media (forced-colors: active) {
@@ -168,12 +145,11 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
 
     .photo-title {
       position: static;
-      transform: none;
+      translate: none;
       color: CanvasText;
     }
 
-    .group-photo img,
-    .swash {
+    .group-photo img {
       display: none;
     }
   }
