@@ -274,6 +274,10 @@ export interface EventItem {
 }
 
 export interface DataToolItem {
+  /** Anchor on the page and in the sub-navigation. */
+  id?: string;
+  /** Short label (sub-navigation, comparison). */
+  short?: string;
   title: string;
   tagline: string | null;
   /** Paragraphs separated by blank lines. */
@@ -282,6 +286,10 @@ export interface DataToolItem {
   link: string | null;
   /** Visible link text; default "Open <title>". */
   linkLabel?: string | null;
+  status?: string | null;
+  /** Key figures shown large (from the description). */
+  stats?: { value: string; label: string }[];
+  compare?: { public: string | null; researchers: string | null } | null;
 }
 
 export interface DataTools {

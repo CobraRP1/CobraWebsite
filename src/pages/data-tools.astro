@@ -1,97 +1,618 @@
 ---
-import ExtLink from '../components/ExtLink.astro';
+/**
+ * Data & Tools, step 1 of the redesign (calm, product-page style):
+ *   light hero like a product page: centred title, intro, two actions, then a
+ *     schematic dashboard (DashboardMock) large below, cut off by the edge
+ *   -> sub-navigation that stays under the header while scrolling and marks
+ *      the tool in view (plain anchor links without JavaScript)
+ *   -> the "coming soon" note
+ *   -> one stage per tool: status badge, large title, tagline, description,
+ *      key figures, access line. (Interactive schematics follow in step 2.)
+ *   -> access compared: a table from 56.25em, one card per tool below
+ *   -> request access (contact form, topic "data").
+ * Content: src/data/data-tools.yaml.
+ */
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
+import ContactLine from '../components/ContactLine.astro';
+import DashboardMock from '../components/DashboardMock.astro';
+import ExtLink from '../components/ExtLink.astro';
 import Placeholder from '../components/Placeholder.astro';
-import { dataTools } from '../lib/content';
-
-const items = dataTools.items ?? [];
-import { pageMeta } from '../lib/content';
+import { dataTools, pageMeta } from '../lib/content';
 
 const meta = pageMeta('/data-tools/');
+const items = (dataTools.items ?? []).map((item, i) => ({ ...item, id: item.id ?? `tool-${i + 1}`, short: item.short ?? item.title }));
+const rows = [
+  { key: 'public', label: 'For the public' },
+  { key: 'researchers', label: 'For researchers' },
+] as const;
 ---
 
 <Base title={meta.title} description={meta.description}>
-  <PageHeader title={meta.heading} lede={dataTools.intro} />
+  <section class="dt-hero">
+    <div class="container dt-hero-text">
+      <p class="dt-eyebrow">Data & Tools</p>
+      <h1>{meta.heading ?? meta.title}</h1>
+      {dataTools.intro && <p class="dt-lede">{dataTools.intro}</p>}
+      <p class="dt-actions">
+        {items[0] && <a class="dt-btn" href={`#${items[0].id}`}>Explore the tools</a>}
+        <a class="link-more" href="#request">Request access</a>
+      </p>
+    </div>
+    {/* The "product": a schematic dashboard, rising into view. */}
+    <figure class="container dt-hero-figure">
+      <div class="dt-device">
+        <DashboardMock />
+      </div>
+      <figcaption>Schematic – not real data</figcaption>
+    </figure>
+  </section>
 
-  <section class="section">
-    <div class="container">
-      {dataTools.note && <p class="coming-soon">{dataTools.note}</p>}
+  {
+    items.length > 0 && (
+      <nav class="dt-subnav" aria-label="Tools on this page">
+        <div class="container">
+          <ul>
+            {items.map((item) => (
+              <li>
+                <a href={`#${item.id}`}>{item.short}</a>
+              </li>
+            ))}
+            <li>
+              <a href="#compare">Access</a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    )
+  }
 
-      {
-        items.length > 0 ? (
-          items.map((item) => (
-            <article class="resource">
-              <h2>{item.title}</h2>
-              {item.tagline && <p class="tagline">{item.tagline}</p>}
-              {item.description.split(/\n\s*\n/).map((paragraph) => (
-                <p class="description">{paragraph}</p>
+  {
+    dataTools.note && (
+      <div class="container">
+        <p class="dt-note">{dataTools.note}</p>
+      </div>
+    )
+  }
+
+  {items.length === 0 && (
+    <section class="section">
+      <div class="container">
+        <Placeholder note="No datasets or tools listed yet. Add them to src/data/data-tools.yaml." />
+      </div>
+    </section>
+  )}
+
+  {
+    items.map((item, i) => (
+      <section class:list={['dt-stage', { 'dt-stage--alt': i % 2 === 1 }]} id={item.id} aria-labelledby={`${item.id}-title`}>
+        <div class="container dt-stage-inner">
+          {item.status && <p class="dt-status">{item.status}</p>}
+          <h2 class="dt-title" id={`${item.id}-title`}>{item.title}</h2>
+          {item.tagline && <p class="dt-tagline">{item.tagline}</p>}
+          <div class="dt-text">
+            {item.description.split(/\n\s*\n/).map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+          {item.stats && item.stats.length > 0 && (
+            <ul class="dt-stats" style={`--n: ${item.stats.length}`}>
+              {item.stats.map((s) => (
+                <li>
+                  <span class="dt-stat-value">{s.value}</span>
+                  <span class="dt-stat-label">{s.label}</span>
+                </li>
               ))}
-              {item.access && (
-                <p class="access">
-                  <span class="access-label">Access:</span> {item.access}
-                </p>
-              )}
-              {item.link && (
-                <p class="link">
-                  {/* Link text names the target (WCAG 2.4.4); linkLabel can override it. */}
-                  <ExtLink href={item.link}>{item.linkLabel ?? `Open ${item.title}`}</ExtLink>
-                </p>
-              )}
-            </article>
-          ))
-        ) : (
-          <Placeholder note="No datasets or tools listed yet. Add them to src/data/data-tools.yaml." />
-        )
-      }
+            </ul>
+          )}
+          {item.access && (
+            <p class="dt-access">
+              <span class="dt-access-label">Access</span>
+              {item.access}
+            </p>
+          )}
+          {item.link && (
+            <p class="dt-link">
+              <ExtLink href={item.link}>{item.linkLabel ?? `Open ${item.title}`}</ExtLink>
+            </p>
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    items.some((item) => item.compare) && (
+      <section class="dt-compare" id="compare" aria-labelledby="compare-title">
+        <div class="container">
+          <h2 class="dt-title" id="compare-title">Access at a glance</h2>
+
+          {/* Phones and tablets: one card per tool. */}
+          <ul class="compare-cards">
+            {items.map((item) => (
+              <li class="compare-card">
+                <h3>{item.title}</h3>
+                {item.status && <p class="dt-status">{item.status}</p>}
+                <dl>
+                  {rows.map((r) => (
+                    <div>
+                      <dt>{r.label}</dt>
+                      <dd>{item.compare?.[r.key] ?? '—'}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          {/* From 56.25em: a table, one column per tool. */}
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <caption class="visually-hidden">Access to COBRA's data and tools</caption>
+              <thead>
+                <tr>
+                  <td></td>
+                  {items.map((item) => (
+                    <th scope="col">{item.title}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.label}</th>
+                    {items.map((item) => (
+                      <td>{item.compare?.[r.key] ?? '—'}</td>
+                    ))}
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row">Status</th>
+                  {items.map((item) => (
+                    <td>{item.status ?? '—'}</td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="dt-cta" id="request" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="dt-cta-card">
+        <h2 class="dt-title" id="cta-title">Request data access</h2>
+        <ContactLine topic="data" lead="Or e-mail us at" />
+      </div>
     </div>
   </section>
 </Base>
 
+<script>
+  // Marks the tool in view in the sub-navigation (aria-current). Without
+  // JavaScript the links simply jump.
+  const nav = document.querySelector<HTMLElement>('.dt-subnav');
+  if (nav && 'IntersectionObserver' in window) {
+    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a'));
+    const byId = new Map(links.map((a) => [a.hash.slice(1), a]));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          const link = byId.get(e.target.id);
+          if (link) {
+            link.setAttribute('aria-current', 'true');
+            link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    byId.forEach((_, id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+  }
+</script>
+
 <style>
-  .coming-soon {
-    max-width: var(--prose-width);
-    padding: var(--space-4) var(--space-6);
-    border-left: 3px solid var(--color-accent);
-    background: var(--color-surface);
-    font-size: var(--text-meta);
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-8);
+  /* ---- Hero, like a product page: light, centred title, two actions,
+     then the "product" (schematic dashboard) large below, cut off by the
+     hero's lower edge. ------------------------------------------------ */
+  .dt-hero {
+    padding-top: var(--space-16);
+    background: var(--color-band);
+    overflow: hidden;
+    text-align: center;
   }
 
-  .resource {
-    padding-block: var(--space-8);
-    border-bottom: 1px solid var(--color-border);
-    max-width: var(--prose-width);
+  .dt-hero-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
-  .resource h2 {
-    font-size: var(--text-xl);
+  .dt-eyebrow {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-primary-dark);
   }
 
-  .tagline {
+  .dt-hero h1 {
     margin-top: var(--space-2);
-    font-size: var(--text-base);
+    max-width: 15ch;
+    font-size: clamp(2.75rem, 8vw, 6rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--color-primary-dark);
+  }
+
+  .dt-lede {
+    margin-top: var(--space-6);
+    max-width: 40rem;
+    font-size: var(--text-xl);
+    line-height: 1.5;
+  }
+
+  .dt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-4) var(--space-8);
+    margin-top: var(--space-8);
+  }
+
+  .dt-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-3) var(--space-6);
+    border-radius: 999px;
+    background: var(--color-primary-dark);
+    color: var(--color-on-dark);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .dt-btn:hover {
+      background: var(--color-primary-darker);
+    }
+  }
+
+  /* The device rises a little on load; its lower part is cut off by the
+     hero (overflow hidden) — the caption sits above the cut. */
+  .dt-hero-figure {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-12);
+  }
+
+  .dt-hero-figure figcaption {
     color: var(--color-text-muted);
-    font-style: italic;
   }
 
-  .description {
-    margin-top: var(--space-4);
-    font-size: var(--text-meta);
+  .dt-device {
+    width: 100%;
+    max-width: 68rem;
+    margin-bottom: -5%;
+    border-radius: 1.25rem;
+    box-shadow: 0 40px 80px rgb(0 48 86 / 0.28);
+    animation: dt-rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
-  .access {
-    margin-top: var(--space-4);
-    font-size: var(--text-meta);
+  @keyframes dt-rise {
+    from {
+      opacity: 0;
+      translate: 0 3rem;
+    }
   }
 
-  .access-label {
+  @media (prefers-reduced-motion: reduce) {
+    .dt-device {
+      animation: none;
+    }
+  }
+
+  /* ---- Sub-navigation: stays under the sticky header ------------------ */
+  .dt-subnav {
+    z-index: 50;
+    background: rgb(255 255 255 / 0.96);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  @media (min-height: 30em) {
+    .dt-subnav {
+      position: sticky;
+      top: var(--header-h);
+    }
+  }
+
+  .dt-subnav ul {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding-block: var(--space-2);
+    scrollbar-width: none;
+  }
+
+  .dt-subnav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--space-4);
+    border-radius: 999px;
+    color: var(--color-primary-dark);
     font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
   }
 
-  .link {
-    margin-top: var(--space-3);
-    font-size: var(--text-meta);
+  .dt-subnav a[aria-current] {
+    background: var(--color-primary-dark);
+    color: var(--color-on-dark);
+  }
+
+  @media (hover: hover) {
+    .dt-subnav a:not([aria-current]):hover {
+      background: var(--color-band);
+    }
+  }
+
+  /* Jump targets clear the header and the sub-navigation. */
+  .dt-stage,
+  .dt-compare,
+  .dt-cta {
+    scroll-margin-top: calc(var(--header-h) + 4rem);
+  }
+
+  .dt-note {
+    margin: var(--space-8) auto 0;
+    max-width: 46rem;
+    padding: var(--space-4) var(--space-6);
+    border-radius: 1.25rem;
+    background: var(--color-plane);
+    text-align: center;
+  }
+
+  /* ---- Tool stages ---------------------------------------------------- */
+  .dt-stage {
+    padding-block: var(--space-16);
+  }
+
+  .dt-stage--alt {
+    background: var(--color-band);
+  }
+
+  @media (min-width: 45em) {
+    .dt-stage {
+      padding-block: var(--space-24, 6rem);
+    }
+  }
+
+  .dt-stage-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .dt-status {
+    display: inline-flex;
+    margin-bottom: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    border: 2px solid var(--color-primary-dark);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .dt-title {
+    max-width: 20ch;
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-3xl), 5.5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--color-primary-dark);
+  }
+
+  .dt-tagline {
+    margin-top: var(--space-4);
+    max-width: 36rem;
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--color-primary-dark);
+  }
+
+  .dt-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    max-width: var(--prose-width);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    text-align: left;
+  }
+
+  /* Key figures: large numbers, 1 per row on phones, side by side from 40em. */
+  .dt-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    width: 100%;
+    max-width: 56rem;
+    margin-top: var(--space-12);
+  }
+
+  @media (min-width: 40em) {
+    .dt-stats {
+      grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+    }
+  }
+
+  .dt-stats li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .dt-stat-value {
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    white-space: nowrap;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--color-primary-dark);
+  }
+
+  .dt-stat-label {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+
+  .dt-access {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-top: var(--space-12);
+    max-width: 40rem;
+  }
+
+  .dt-access-label {
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .dt-link {
+    margin-top: var(--space-6);
+  }
+
+  /* ---- Access compared ------------------------------------------------ */
+  .dt-compare {
+    padding-block: var(--space-16);
+    background: var(--color-plane);
+  }
+
+  .dt-compare .dt-title {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .compare-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-10, 2.5rem);
+  }
+
+  @media (min-width: 40em) {
+    .compare-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .compare-card {
+    padding: var(--space-6);
+    border-radius: 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid transparent;
+  }
+
+  .compare-card h3 {
+    font-size: var(--text-xl);
+    line-height: var(--leading-tight);
+    color: var(--color-primary-dark);
+  }
+
+  .compare-card .dt-status {
+    margin: var(--space-3) 0 0;
+  }
+
+  .compare-card dl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  .compare-card dt {
+    font-weight: 700;
+  }
+
+  .compare-card dd {
+    margin: 0;
+  }
+
+  .compare-table-wrap {
+    display: none;
+  }
+
+  @media (min-width: 56.25em) {
+    .compare-cards {
+      display: none;
+    }
+
+    .compare-table-wrap {
+      display: block;
+      margin-top: var(--space-10, 2.5rem);
+      padding: var(--space-6) var(--space-8);
+      border-radius: 1.25rem;
+      background: var(--color-surface);
+      border: 1px solid transparent;
+    }
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: var(--space-4) var(--space-3);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  .compare-table thead th {
+    font-size: var(--text-lg);
+    line-height: var(--leading-tight);
+    color: var(--color-primary-dark);
+  }
+
+  .compare-table tbody tr {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .compare-table tbody th {
+    width: 11rem;
+    color: var(--color-primary-dark);
+  }
+
+  /* ---- Request access ------------------------------------------------- */
+  .dt-cta {
+    padding-block: var(--space-16);
+  }
+
+  .dt-cta-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-12) var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-band);
+    text-align: center;
+  }
+
+  .dt-cta-card :global(.contact-line) {
+    justify-content: center;
   }
 </style>

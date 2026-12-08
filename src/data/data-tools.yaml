@@ -1,6 +1,15 @@
 # Data & Tools page. Content migrated verbatim from the old site's "COBRA Data &
 # Tools" page. Each item: title, optional tagline (the old page's sub-heading),
 # description (paragraphs separated by a blank line), and the access/status line.
+#
+# Added for the page layout (2026-12-08), all taken from the access line:
+#   id       anchor on the page (#ept …) and in the sub-navigation
+#   short    label in the sub-navigation and the comparison
+#   status   status badge ("In development"), or null
+#   compare  the access line split for the comparison table:
+#            public (what the public gets) and researchers (data access);
+#            null = the access line says nothing about it
+#   stats    key figures shown large (taken from the description)
 
 intro: >-
   COBRA develops and maintains research data infrastructure that links economic policy,
@@ -13,7 +22,9 @@ note: >-
   working with policy, firm-level, disclosure, and tax transparency data.
 
 items:
-  - title: Economic Policy Tracker (EPT)
+  - id: ept
+    short: EPT
+    title: Economic Policy Tracker (EPT)
     tagline: >-
       The Economic Policy Tracker (EPT) is COBRA's Flagship Database for Policy Insights
       and Impactful Research
@@ -31,8 +42,14 @@ items:
       Public dashboard, free to use. Raw data free to researchers on request. In
       development.
     link: null
+    status: "In development"
+    compare:
+      public: "Public dashboard, free to use"
+      researchers: "Raw data free to researchers on request"
 
-  - title: Orbis Research Infrastructure
+  - id: orbis
+    short: Orbis
+    title: Orbis Research Infrastructure
     tagline: null
     description: |-
       The University of Mannheim holds the most comprehensive version of Orbis, the
@@ -44,8 +61,16 @@ items:
       Licensed via the University of Mannheim — available to Mannheim-affiliated
       researchers and their co-authors.
     link: null
+    status: null
+    stats:
+      - { value: 400M+, label: entities worldwide }
+    compare:
+      public: null
+      researchers: "Mannheim-affiliated researchers and their co-authors (licensed)"
 
-  - title: Textual Firm-level Reporting Data
+  - id: text
+    short: Text data
+    title: Textual Firm-level Reporting Data
     tagline: null
     description: |-
       In partnership with financialreports.eu, COBRA hosts a large-scale collection of
@@ -59,8 +84,18 @@ items:
       Available to Mannheim-affiliated researchers and their co-authors. Aggregated
       insights shared publicly through COBRA's outreach.
     link: null
+    status: null
+    stats:
+      - { value: "40,000+", label: listed issuers }
+      - { value: 20M+, label: indexed filings }
+      - { value: "56", label: languages }
+    compare:
+      public: "Aggregated insights shared publicly"
+      researchers: "Mannheim-affiliated researchers and their co-authors"
 
-  - title: Public Country-by-Country Reporting Repository
+  - id: cbcr
+    short: CbCR
+    title: Public Country-by-Country Reporting Repository
     tagline: null
     description: |-
       In cooperation with ZEW, COBRA is building a public repository of multinational
@@ -70,3 +105,7 @@ items:
       Public dashboard planned, with large-scale data available to researchers on
       request. In development.
     link: null
+    status: "In development"
+    compare:
+      public: "Public dashboard planned"
+      researchers: "Large-scale data to researchers on request"

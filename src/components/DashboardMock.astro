@@ -1,0 +1,157 @@
+---
+/**
+ * Schematic dashboard in a browser window, drawn as SVG: sidebar with
+ * policy-area chips, three key-figure cards, a large line chart with a
+ * highlighted point. No text and no values: bars stand for labels and
+ * numbers, the curves are drawn from fixed sine sums (not data). The page
+ * says so in a caption ("Schematic – not real data").
+ * Decorative (aria-hidden): the caption next to it carries the meaning.
+ * The curves draw themselves once on load (not with reduced motion).
+ */
+
+// Smooth curve through points computed from fixed sine sums.
+const curve = (seed: number, base: number, amp: number) => {
+  const x0 = 300;
+  const x1 = 1148;
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 24; i++) {
+    const x = x0 + ((x1 - x0) * i) / 24;
+    const t = i / 24;
+    const y = base - amp * (0.55 * Math.sin(t * 6.2 + seed) + 0.3 * Math.sin(t * 13 + seed * 2) + 0.35 * t);
+    pts.push([x, +y.toFixed(1)]);
+  }
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [px, py] = pts[i - 1];
+    const [x, y] = pts[i];
+    const cx = (px + x) / 2;
+    d += ` C${cx} ${py} ${cx} ${y} ${x} ${y}`;
+  }
+  return { d, pts };
+};
+
+const c1 = curve(0.4, 560, 110);
+const c2 = curve(2.1, 600, 70);
+const c3 = curve(4.0, 630, 45);
+const area = `${c1.d} L1148 672 L300 672 Z`;
+const hi = c1.pts[16];
+
+const chips = [true, false, false, false, false, false];
+const chipColors = ['#afca0b', '#8fb3e0', '#ffffff', '#8fb3e0', '#ffffff', '#afca0b'];
+const spark = (seed: number) =>
+  Array.from({ length: 9 }, (_, i) => `${i === 0 ? 'M' : 'L'}${i * 14} ${(14 - 10 * Math.sin(i * 0.9 + seed) - i).toFixed(1)}`).join(' ');
+---
+
+<svg class="dash" viewBox="0 0 1200 720" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="dash-area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#afca0b" stop-opacity="0.35" />
+      <stop offset="1" stop-color="#afca0b" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Window -->
+  <rect x="0" y="0" width="1200" height="720" rx="26" fill="#0b2239" />
+  <rect x="0.5" y="0.5" width="1199" height="719" rx="26" fill="none" stroke="#ffffff" stroke-opacity="0.12" />
+  <circle cx="30" cy="28" r="7" fill="#ffffff" fill-opacity="0.25" />
+  <circle cx="54" cy="28" r="7" fill="#ffffff" fill-opacity="0.25" />
+  <circle cx="78" cy="28" r="7" fill="#ffffff" fill-opacity="0.25" />
+  <rect x="440" y="16" width="320" height="24" rx="12" fill="#ffffff" fill-opacity="0.08" />
+  <line x1="0" y1="56" x2="1200" y2="56" stroke="#ffffff" stroke-opacity="0.08" />
+
+  <!-- Sidebar: title bar, policy-area chips (one active) -->
+  <rect x="28" y="84" width="150" height="16" rx="8" fill="#ffffff" fill-opacity="0.85" />
+  <rect x="28" y="110" width="100" height="10" rx="5" fill="#ffffff" fill-opacity="0.3" />
+  {
+    chips.map((active, i) => (
+      <g transform={`translate(28 ${150 + i * 52})`}>
+        <rect width="232" height="38" rx="19" fill={active ? '#afca0b' : '#ffffff'} fill-opacity={active ? 1 : 0.07} />
+        <circle cx="22" cy="19" r="6" fill={active ? '#003056' : chipColors[i]} />
+        <rect x="40" y="14" width={90 + ((i * 37) % 70)} height="10" rx="5" fill={active ? '#003056' : '#ffffff'} fill-opacity={active ? 0.8 : 0.45} />
+      </g>
+    ))
+  }
+
+  <!-- Key-figure cards -->
+  {
+    [0, 1, 2].map((i) => (
+      <g transform={`translate(${300 + i * 290} 84)`}>
+        <rect width="268" height="120" rx="18" fill="#ffffff" fill-opacity="0.06" />
+        <rect x="20" y="22" width="90" height="10" rx="5" fill="#ffffff" fill-opacity="0.4" />
+        <rect x="20" y="50" width={120 - i * 18} height="30" rx="8" fill="#ffffff" fill-opacity="0.9" />
+        <path d={spark(i * 1.7)} transform="translate(150 60)" fill="none" stroke={i === 0 ? '#afca0b' : '#8fb3e0'} stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    ))
+  }
+
+  <!-- Chart card -->
+  <rect x="300" y="228" width="848" height="464" rx="18" fill="#ffffff" fill-opacity="0.04" />
+  <rect x="324" y="252" width="180" height="12" rx="6" fill="#ffffff" fill-opacity="0.6" />
+  {
+    [0, 1, 2, 3].map((i) => (
+      <line x1="324" y1={340 + i * 90} x2="1124" y2={340 + i * 90} stroke="#ffffff" stroke-opacity="0.07" />
+    ))
+  }
+  <path class="dash-area" d={area} fill="url(#dash-area)" />
+  <path class="dash-line" d={c3.d} pathLength="1" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" />
+  <path class="dash-line" d={c2.d} pathLength="1" fill="none" stroke="#8fb3e0" stroke-width="4" />
+  <path class="dash-line dash-line--main" d={c1.d} pathLength="1" fill="none" stroke="#afca0b" stroke-width="5" stroke-linecap="round" />
+
+  <!-- Highlighted point with a tooltip -->
+  <g class="dash-tip">
+    <line x1={hi[0]} y1="300" x2={hi[0]} y2="672" stroke="#ffffff" stroke-opacity="0.3" stroke-dasharray="4 6" />
+    <circle cx={hi[0]} cy={hi[1]} r="11" fill="#0b2239" stroke="#afca0b" stroke-width="5" />
+    <g transform={`translate(${hi[0] + 22} ${hi[1] - 74})`}>
+      <rect width="170" height="62" rx="12" fill="#ffffff" />
+      <rect x="16" y="14" width="80" height="10" rx="5" fill="#003056" fill-opacity="0.45" />
+      <rect x="16" y="34" width="120" height="14" rx="7" fill="#003056" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .dash {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* The curves draw once on load; area and tooltip fade in after them. */
+  .dash-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: dash-draw 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards;
+  }
+
+  .dash-line--main {
+    animation-delay: 0.1s;
+  }
+
+  .dash-area,
+  .dash-tip {
+    opacity: 0;
+    animation: dash-fade 0.8s ease 1.6s forwards;
+  }
+
+  @keyframes dash-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes dash-fade {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dash-line,
+    .dash-area,
+    .dash-tip {
+      animation: none;
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+</style>
