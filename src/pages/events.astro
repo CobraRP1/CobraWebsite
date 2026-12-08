@@ -1,45 +1,73 @@
 ---
+/**
+ * Events. Order of the page:
+ *   dark hero with text only
+ *   -> Upcoming: a mild-green card reaching up into the hero, each event
+ *      with its picture beside the text
+ *   -> Past (light-blue plane, arched top): white cards, date column left.
+ * Events come from src/data/events.yaml.
+ */
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
+import PageHero from '../components/PageHero.astro';
 import EventEntry from '../components/EventEntry.astro';
 import Placeholder from '../components/Placeholder.astro';
-import { events, splitEvents } from '../lib/content';
+import { events, splitEvents, pageMeta } from '../lib/content';
 
 // Split against the BUILD date. A site that isn't rebuilt for months will keep
 // showing a past event as upcoming — the deploy runs on every push, and a
 // scheduled rebuild can be added later if that ever bites.
 const { upcoming, past } = splitEvents(events);
-import { pageMeta } from '../lib/content';
 
 const meta = pageMeta('/events/');
 ---
 
 <Base title={meta.title} description={meta.description}>
-  <PageHeader title={meta.heading} />
+  <PageHero title={meta.heading ?? meta.title} lede={meta.description} overlap />
 
-  <section class="section">
+  <section class="section pull-up events-first" aria-labelledby="upcoming-title">
     <div class="container">
-      <h2 class="section-title">Upcoming</h2>
-      {
-        upcoming.length > 0 ? (
-          upcoming.map((event) => <EventEntry event={event} />)
-        ) : (
-          <Placeholder note="No upcoming events. Add them to src/data/events.yaml — entries move from Upcoming to Past automatically once their date passes." />
-        )
-      }
+      <div class="pull-up-card card-plane upcoming">
+        <h2 class="section-title" id="upcoming-title">Upcoming</h2>
+        {
+          upcoming.length > 0 ? (
+            upcoming.map((event) => <EventEntry event={event} variant="feature" />)
+          ) : (
+            <Placeholder note="No upcoming events. Add them to src/data/events.yaml — entries move from Upcoming to Past automatically once their date passes." />
+          )
+        }
+      </div>
     </div>
   </section>
 
   {
     past.length > 0 && (
-      <section class="section">
+      <section class="chapter chapter--band edge-arch" aria-labelledby="past-title">
         <div class="container">
-          <h2 class="section-title">Past</h2>
-          {past.map((event) => (
-            <EventEntry event={event} />
-          ))}
+          <h2 class="section-title" id="past-title">Past</h2>
+          <div class="past-list">
+            {past.map((event) => (
+              <EventEntry event={event} />
+            ))}
+          </div>
         </div>
       </section>
     )
   }
 </Base>
+
+<style>
+  .events-first {
+    padding-top: 0;
+  }
+
+  @media (min-width: 56.25em) {
+    .upcoming {
+      padding: var(--space-12);
+    }
+  }
+
+  .past-list {
+    display: grid;
+    gap: var(--space-6);
+  }
+</style>

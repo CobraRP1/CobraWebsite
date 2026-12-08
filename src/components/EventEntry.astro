@@ -1,4 +1,10 @@
 ---
+/**
+ * One event. variant:
+ * - 'feature': upcoming events; big title, picture on top (phones) or on
+ *   the left (from 56.25em). In the source the picture follows the text.
+ * - 'card' (default): white card, date column beside the text from 45em.
+ */
 import ExtLink from './ExtLink.astro';
 import type { EventItem } from '../lib/types';
 import { formatDate } from '../lib/content';
@@ -7,9 +13,11 @@ import { href } from '../lib/site';
 
 interface Props {
   event: EventItem;
+  variant?: 'feature' | 'card';
 }
 
-const { event } = Astro.props;
+const { event, variant = 'card' } = Astro.props;
+const feature = variant === 'feature';
 
 const start = formatDate(event.date);
 const end = formatDate(event.endDate);
@@ -18,7 +26,7 @@ const materials = event.materials ?? [];
 const recordings = event.recordings ?? [];
 ---
 
-<article class="event">
+<article class:list={['event', `event--${variant}`, { 'has-media': feature && Boolean(event.image) }]}>
   <div class="when">
     {when ? <p class="date">{when}</p> : <p class="date muted">Date to be announced</p>}
     {event.kind && <p class="kind muted">{event.kind}</p>}
@@ -30,7 +38,7 @@ const recordings = event.recordings ?? [];
       {event.note && <span class="note">{event.note}</span>}
     </h3>
     {event.location && <p class="location muted">{event.location}</p>}
-    {event.image && <img class="event-image" src={href(event.image)} {...imageSize(event.image)} alt={event.imageAlt ?? ''} loading="lazy" />}
+    {!feature && event.image && <img class="event-image" src={href(event.image)} {...imageSize(event.image)} alt={event.imageAlt ?? ''} loading="lazy" />}
     {
       event.description &&
       event.description
@@ -69,16 +77,87 @@ const recordings = event.recordings ?? [];
       )
     }
   </div>
+
+  {
+    feature && event.image && (
+      <div class="event-media">
+        <img src={href(event.image)} {...imageSize(event.image)} alt={event.imageAlt ?? ''} />
+      </div>
+    )
+  }
 </article>
 
 <style>
-  /* Mobile first: date above the details; side by side from 45em. */
+  /* Mobile first: date above the details. */
   .event {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
-    padding-block: var(--space-6);
-    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* Card: white box on the green plane; date column from 45em. */
+  .event--card {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
+  }
+
+  /* Feature: picture first on phones (by grid order), on the left from
+     56.25em; date line in bold, big title. */
+  .event--feature + .event--feature {
+    margin-top: var(--space-8);
+    padding-top: var(--space-8);
+    border-top: 2px solid var(--color-primary-dark);
+  }
+
+  .event-media {
+    order: -1;
+    margin-bottom: var(--space-4);
+  }
+
+  .event-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+
+  .event--feature .date {
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .event--feature h3 {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+  }
+
+  .event--feature .description {
+    font-size: var(--text-base);
+  }
+
+  @media (min-width: 56.25em) {
+    .event--feature.has-media {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: auto 1fr;
+      column-gap: var(--space-12);
+    }
+
+    .event--feature.has-media .when,
+    .event--feature.has-media .what {
+      grid-column: 2;
+    }
+
+    .event--feature.has-media .event-media {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      margin-bottom: 0;
+    }
   }
 
   .date {
@@ -158,9 +237,10 @@ const recordings = event.recordings ?? [];
   }
 
   @media (min-width: 45em) {
-    .event {
+    .event--card {
       grid-template-columns: 12rem minmax(0, 1fr);
       gap: var(--space-6);
+      padding: var(--space-8);
     }
   }
 </style>

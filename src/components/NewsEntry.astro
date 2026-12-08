@@ -47,18 +47,22 @@ const linkHref = item.link ? href(item.link) : null;
   .news-item {
     display: flex;
     flex-direction: column;
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--color-border);
   }
 
   .date {
     order: -1;
     font-size: var(--text-meta);
+    font-weight: 700;
+    color: var(--color-primary-dark);
   }
 
   .news-title {
-    font-size: var(--text-base);
     margin-top: var(--space-1);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    color: var(--color-primary-dark);
   }
 
   /* Linked titles stay underlined (WCAG 1.4.1: linked and unlinked titles
@@ -76,9 +80,7 @@ const linkHref = item.link ? href(item.link) : null;
   }
 
   .body {
-    margin-top: var(--space-2);
-    font-size: var(--text-meta);
-    color: var(--color-text-muted);
+    margin-top: var(--space-3);
     max-width: var(--prose-width);
   }
 
@@ -86,14 +88,22 @@ const linkHref = item.link ? href(item.link) : null;
     margin-top: var(--space-4);
   }
 
+  /* Two photos per row on phones, as many as fit (≥ 12rem) from 40em. */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
+  }
+
+  @media (min-width: 40em) {
+    .grid {
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    }
   }
 
   .grid img {
     width: 100%;
+    height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
     border-radius: var(--radius);
