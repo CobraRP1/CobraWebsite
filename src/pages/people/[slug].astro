@@ -1,171 +1,738 @@
 ---
 /**
  * Profile page of one person (everyone with a bio outside the advisory
- * board): dark header with name, role and affiliation; the portrait reaches
- * down into the white part beside the bio; then links (website, podcast,
- * further links from people.yaml) and the person's papers from the paper
- * files. Nothing here is written for the page: all texts come from the YAML.
+ * board). Calm, light layout:
+ *   1. header on the light blue: group, name, role, institution, links as
+ *      buttons; the portrait beside it (on phones above it);
+ *   2. the bio (first sentence set larger) with a short fact card;
+ *   3. optional CV from people.yaml (`cv`), entries word for word from the
+ *      person's own published CV, with a link to it;
+ *   4. the person's papers as cards;
+ *   5. the other people of the same group, previous / next person, and
+ *      "All people" back to this person's card.
+ * Nothing here is written for the page: all texts come from the YAML.
  */
 import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
-import PaperList from '../../components/PaperList.astro';
 import { profiles, publications, workingPapers, podcast, personSlug } from '../../lib/content';
 import { href } from '../../lib/site';
+import type { Paper } from '../../lib/types';
 
 export function getStaticPaths() {
   return profiles.map((p) => ({ params: { slug: p.slug }, props: p }));
 }
 
-const { person, group } = Astro.props as (typeof profiles)[number];
+const { person, group, slug } = Astro.props as (typeof profiles)[number];
 
 const papers = [...publications, ...workingPapers].filter((p) => p.authors?.includes(person.name));
+const paperLink = (p: Paper) => p.link ?? (p.doi ? `https://doi.org/${p.doi}` : null);
+
 const hostsPodcast = podcast.host?.name === person.name;
 const links = [
   ...(person.url ? [{ label: 'Personal website', url: person.url, external: true }] : []),
   ...(hostsPodcast ? [{ label: `Podcast: ${podcast.name}`, url: href('/media/podcast/'), external: false }] : []),
   ...(person.links ?? []).map((l) => ({ ...l, external: true })),
 ];
-const subtitle = [person.role, person.affiliation].filter(Boolean).join(' · ');
+
 const initials = person.name
   .split(/\s+/)
   .map((part) => part[0])
   .slice(0, 2)
   .join('')
   .toUpperCase();
+
+// First sentence of the bio set larger; a full stop after a common
+// abbreviation (Dr., Prof., e.g. …) does not end the sentence.
+const splitBio = (text: string) => {
+  const re = /[.!?]["”']?\s+(?=[A-Z])/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    const before = text.slice(0, m.index);
+    if (/\b(Dr|Prof|Mr|Ms|Mrs|St|e\.g|i\.e|vs|No|Jr|Sr)$/.test(before)) continue;
+    const end = m.index + m[0].trimEnd().length;
+    return { lead: text.slice(0, end), rest: text.slice(end).trim() };
+  }
+  return { lead: text, rest: '' };
+};
+const bio = person.bio ? splitBio(person.bio) : null;
+
+const facts = [
+  { term: 'Role', value: person.role },
+  { term: 'Institution', value: person.affiliation },
+  { term: 'Group', value: group },
+].filter((f) => f.value);
+
+// CV: date of the source in words, host name for the link text.
+const cv = person.cv ?? null;
+const cvDate = cv
+  ? new Date(`${cv.asOf}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : null;
+const cvHost = cv ? new URL(cv.source).hostname.replace(/^www\./, '') : null;
+
+// The others in the same group (with a profile page), previous / next person.
+const groupProfiles = profiles.filter((p) => p.group === group);
+const index = groupProfiles.findIndex((p) => p.slug === slug);
+const others = groupProfiles.filter((p) => p.slug !== slug);
+const prev = groupProfiles.length > 1 ? groupProfiles[(index - 1 + groupProfiles.length) % groupProfiles.length] : null;
+const next = groupProfiles.length > 1 ? groupProfiles[(index + 1) % groupProfiles.length] : null;
+const groupId = `more-${personSlug(group)}`;
 ---
 
-<Base title={person.name} description={subtitle || undefined} crumb={person.name}>
-  <PageHero title={person.name} label={group} lede={subtitle || null} overlap />
-
-  <section class="section pull-up profile" aria-label={`About ${person.name}`}>
-    <div class="container profile-grid">
-      <div class="profile-portrait pull-up-card">
+<Base title={person.name} description={[person.role, person.affiliation].filter(Boolean).join(' · ') || undefined} crumb={person.name}>
+  <section class="pf-hero">
+    <div class="container pf-hero-grid">
+      <div class="pf-photo">
         {
           person.photo ? (
             /* alt="": the name is the page heading. */
             <img src={href(person.photo)} width="360" height="360" alt="" />
           ) : (
-            <span class="initials" aria-hidden="true">
+            <span class="pf-initials" aria-hidden="true">
               {initials}
             </span>
           )
         }
       </div>
 
-      <div class="profile-text">
-        {person.bio && <p class="bio">{person.bio}</p>}
-
+      <div class="pf-intro">
+        <p class="pf-group">{group}</p>
+        <h1>{person.name}</h1>
+        {person.role && <p class="pf-role">{person.role}</p>}
+        {person.affiliation && <p class="pf-aff">{person.affiliation}</p>}
         {
-          (links.length > 0 || person.email) && (
-            <div class="profile-links">
-              <h2 class="chapter-label">Links</h2>
-              <ul>
-                {links.map((l) => (
-                  <li>
-                    <a class="link-more" href={l.url} rel={l.external ? 'noopener' : undefined}>
-                      {l.label}
-                      {l.external && <span class="visually-hidden"> (external site)</span>}
-                    </a>
-                  </li>
-                ))}
-                {person.email && (
-                  <li>
-                    <a href={`mailto:${person.email}`}>{person.email}</a>
-                  </li>
-                )}
-              </ul>
-            </div>
+          links.length > 0 && (
+            <ul class="pf-actions">
+              {links.map((l, i) => (
+                <li>
+                  <a class:list={['pf-btn', { 'pf-btn--ghost': i > 0 }]} href={l.url} rel={l.external ? 'noopener' : undefined}>
+                    {l.label}
+                    {l.external && <span class="visually-hidden"> (external site)</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
           )
         }
-
-        <p class="back">
-          {/* Back to this person's card on the People page, not to its top. */}
-          <a class="link-more" href={`${href('/people/')}#${personSlug(person.name)}`}>All people</a>
-        </p>
       </div>
     </div>
   </section>
 
+  <section class="pf-about" aria-label={`About ${person.name}`}>
+    <div class="container pf-about-grid">
+      {
+        bio && (
+          <div class="pf-bio">
+            <p class="pf-lead">{bio.lead}</p>
+            {bio.rest && <p>{bio.rest}</p>}
+          </div>
+        )
+      }
+
+      <aside class="pf-facts" aria-label="At a glance">
+        <dl>
+          {
+            facts.map((f) => (
+              <div>
+                <dt>{f.term}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+          {
+            person.email && (
+              <div>
+                <dt>E-mail</dt>
+                <dd>
+                  <a href={`mailto:${person.email}`}>{person.email}</a>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+    </div>
+  </section>
+
   {
-    papers.length > 0 && (
-      <section class="chapter chapter--plane edge-arch" aria-labelledby="papers-title">
+    cv && (
+      <section class="pf-cv" aria-labelledby="cv-title">
         <div class="container">
-          <h2 class="section-title" id="papers-title">Research</h2>
-          <PaperList papers={papers} />
+          <h2 class="pf-h2" id="cv-title">
+            Curriculum vitae
+          </h2>
+          <div class="pf-cv-grid">
+            {cv.sections.map((s) => (
+              <section class="pf-cv-block" aria-label={s.title}>
+                <h3>{s.title}</h3>
+                <ol class="pf-timeline">
+                  {s.entries.map((e) => (
+                    <li>
+                      <p class="pf-entry-title">{e.title}</p>
+                      {(e.org || e.period) && (
+                        <p class="pf-entry-meta">{[e.org, e.period].filter(Boolean).join(' · ')}</p>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+          </div>
+          <p class="pf-cv-source">
+            A selection from the CV on {cvHost} (as of {cvDate}).{' '}
+            <a class="link-more" href={cv.source} rel="noopener">
+              Full CV (PDF)<span class="visually-hidden"> (external site)</span>
+            </a>
+          </p>
         </div>
       </section>
     )
   }
+
+  {
+    papers.length > 0 && (
+      <section class="pf-papers" aria-labelledby="papers-title">
+        <div class="container">
+          <h2 class="pf-h2" id="papers-title">
+            Research
+          </h2>
+          <ul class="pf-paper-grid">
+            {papers.map((paper) => (
+              <li class="pf-paper">
+                {paper.image && <img src={href(paper.image)} width="640" height="400" alt="" loading="lazy" />}
+                <div class="pf-paper-text">
+                  <p class="pf-paper-meta">{[paper.outlet, paper.year].filter(Boolean).join(', ')}</p>
+                  <h3>
+                    {paperLink(paper) ? (
+                      <a class="stretch" href={paperLink(paper)!} rel="noopener">
+                        {paper.title}
+                      </a>
+                    ) : (
+                      paper.title
+                    )}
+                  </h3>
+                  {paper.authors?.length > 0 && <p class="pf-paper-authors">{paper.authors.join(', ')}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="pf-more" aria-labelledby={others.length > 0 ? groupId : undefined} aria-label={others.length > 0 ? undefined : 'More people'}>
+    <div class="container">
+      {
+        others.length > 0 && (
+          <>
+            <h2 class="pf-h2" id={groupId}>
+              More from the {group}
+            </h2>
+            {/* Swipe on phones; the list scrolls with the keyboard too (tabindex). */}
+            <ul class="pf-people" tabindex="0" aria-label={`People in the ${group}`}>
+              {others.map((o) => (
+                <li class="pf-person">
+                  <div class="pf-person-photo">
+                    {o.person.photo ? (
+                      <img src={href(o.person.photo)} width="360" height="360" alt="" loading="lazy" />
+                    ) : (
+                      <span aria-hidden="true">
+                        {o.person.name
+                          .split(/\s+/)
+                          .map((p) => p[0])
+                          .slice(0, 2)
+                          .join('')}
+                      </span>
+                    )}
+                  </div>
+                  <a class="stretch pf-person-name" href={href(`/people/${o.slug}/`)}>
+                    {o.person.name}
+                  </a>
+                  {o.person.role && <p class="pf-person-role">{o.person.role}</p>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+
+      <nav class="pf-pager" aria-label="Other profiles">
+        {
+          prev && (
+            <a class="pf-pager-link pf-pager-link--prev" href={href(`/people/${prev.slug}/`)}>
+              <span class="pf-pager-label">Previous</span>
+              {prev.person.name}
+            </a>
+          )
+        }
+        {/* Back to this person's card on the People page, not to its top. */}
+        <a class="link-more pf-all" href={`${href('/people/')}#${personSlug(person.name)}`}>All people</a>
+        {
+          next && (
+            <a class="pf-pager-link pf-pager-link--next" href={href(`/people/${next.slug}/`)}>
+              <span class="pf-pager-label">Next</span>
+              {next.person.name}
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .profile {
-    padding-top: 0;
+  /* ---- 1. Header ------------------------------------------------------ */
+  .pf-hero {
+    padding-block: var(--space-12) var(--space-16);
+    background: var(--color-band);
   }
 
-  /* Mobile first: portrait (reaching into the header), then the text; from
-     56.25em the portrait on the left, the text beside it. */
-  .profile-grid {
+  /* Mobile first: portrait above the name; from 48em side by side,
+     text left, portrait right. */
+  .pf-hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
+    align-items: center;
   }
 
-  .profile-portrait {
-    width: 11rem;
+  /* Round: the portraits are cut as circles from the group pictures. */
+  .pf-photo {
+    width: min(14rem, 70%);
     aspect-ratio: 1;
     border-radius: 50%;
     overflow: hidden;
-    border: 6px solid var(--color-surface);
     background: var(--color-plane-2);
+    box-shadow: 0 24px 48px rgb(0 48 86 / 0.18);
     display: grid;
     place-items: center;
   }
 
-  .profile-portrait img {
+  .pf-photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  .initials {
-    font-size: var(--text-3xl);
+  .pf-initials {
+    font-size: var(--text-4xl);
     font-weight: 700;
     color: var(--color-primary-dark);
   }
 
-  .bio {
-    max-width: var(--prose-width);
+  .pf-group {
     font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-primary-dark);
   }
 
-  .profile-links {
+  .pf-intro h1 {
+    margin-top: var(--space-2);
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    color: var(--color-primary-dark);
+    overflow-wrap: anywhere;
+  }
+
+  .pf-role {
+    margin-top: var(--space-4);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .pf-aff {
+    font-size: var(--text-xl);
+    color: var(--color-text-muted);
+  }
+
+  .pf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
     margin-top: var(--space-8);
   }
 
-  .profile-links ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-8);
-    margin-top: var(--space-4);
+  .pf-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-3) var(--space-6);
+    border: 2px solid var(--color-primary-dark);
+    border-radius: 999px;
+    background: var(--color-primary-dark);
+    color: var(--color-on-dark);
+    font-weight: 700;
+    text-decoration: none;
   }
 
-  @media (min-width: 56.25em) {
-    .profile-grid {
-      grid-template-columns: 16rem minmax(0, 1fr);
+  .pf-btn--ghost {
+    background: transparent;
+    color: var(--color-primary-dark);
+  }
+
+  @media (hover: hover) {
+    .pf-btn:hover {
+      background: var(--color-primary-darker);
+      border-color: var(--color-primary-darker);
+      color: var(--color-on-dark);
+    }
+  }
+
+  @media (min-width: 48em) {
+    .pf-hero {
+      padding-block: var(--space-16) var(--space-24);
+    }
+
+    .pf-hero-grid {
+      grid-template-columns: minmax(0, 1fr) 20rem;
       gap: var(--space-16);
     }
 
-    .profile-portrait {
-      width: 16rem;
-    }
-
-    .profile-text {
-      padding-top: var(--space-12);
+    .pf-photo {
+      order: 2;
+      width: 100%;
     }
   }
 
-  .back {
+  /* ---- 2. Bio and fact card ------------------------------------------- */
+  .pf-about {
+    padding-block: var(--space-16);
+  }
+
+  .pf-about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+
+  .pf-bio {
+    max-width: var(--prose-width);
+  }
+
+  .pf-bio p + p {
+    margin-top: var(--space-6);
+  }
+
+  .pf-bio p {
+    font-size: var(--text-lg);
+  }
+
+  .pf-bio .pf-lead {
+    font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+  }
+
+  .pf-facts {
+    align-self: start;
+    padding: var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-plane);
+  }
+
+  .pf-facts dl {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .pf-facts dt {
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .pf-facts dd {
+    margin: 0;
+  }
+
+  @media (min-width: 56.25em) {
+    .pf-about-grid {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: var(--space-16);
+    }
+  }
+
+  .pf-h2 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.02em;
+    color: var(--color-primary-dark);
+  }
+
+  /* ---- 3. CV ---------------------------------------------------------- */
+  .pf-cv {
+    padding-block: var(--space-16);
+    background: var(--color-band);
+  }
+
+  /* Columns (not a grid): blocks of different length leave no gaps. */
+  .pf-cv-grid {
     margin-top: var(--space-8);
+    column-gap: var(--space-6);
+  }
+
+  @media (min-width: 56.25em) {
+    .pf-cv-grid {
+      columns: 2;
+    }
+  }
+
+  .pf-cv-block {
+    break-inside: avoid;
+    margin-bottom: var(--space-6);
+    padding: var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-surface);
+  }
+
+  .pf-cv-block h3 {
+    font-size: var(--text-xl);
+    color: var(--color-primary-dark);
+  }
+
+  /* A thin line with a green dot per entry, like a timeline. */
+  .pf-timeline {
+    margin-top: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .pf-timeline li {
+    position: relative;
+    padding: 0 0 var(--space-4) var(--space-6);
+    border-left: 2px solid var(--color-border);
+  }
+
+  .pf-timeline li:last-child {
+    padding-bottom: 0;
+    border-left-color: transparent;
+  }
+
+  .pf-timeline li::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 0.45em;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-deco);
+    box-shadow: 0 0 0 3px var(--color-surface);
+  }
+
+  .pf-entry-title {
+    font-weight: 600;
+  }
+
+  .pf-entry-meta {
+    color: var(--color-text-muted);
+  }
+
+  .pf-cv-source {
+    margin-top: var(--space-8);
+  }
+
+  /* The whole card is the link (paper and person cards). */
+  .stretch::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* ---- 4. Papers as cards --------------------------------------------- */
+  .pf-papers {
+    padding-block: var(--space-16);
+  }
+
+  .pf-paper-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40em) {
+    .pf-paper-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .pf-paper-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .pf-paper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .pf-paper img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .pf-paper-text {
+    padding: var(--space-6);
+  }
+
+  .pf-paper-meta,
+  .pf-paper-authors {
+    color: var(--color-text-muted);
+  }
+
+  .pf-paper h3 {
+    margin-block: var(--space-2);
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+
+  .pf-paper h3 a {
+    color: var(--color-primary-dark);
+  }
+
+  .pf-paper:focus-within {
+    outline: 3px solid var(--color-focus, var(--color-primary-dark));
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    .pf-paper:hover {
+      transform: scale(1.015);
+      box-shadow: 0 16px 40px rgb(0 48 86 / 0.14);
+    }
+  }
+
+  /* ---- 5. More people and pager --------------------------------------- */
+  .pf-more {
+    padding-block: var(--space-16);
+    background: var(--color-plane);
+  }
+
+  .pf-people {
+    display: flex;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding: var(--space-2) var(--space-2) var(--space-4);
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .pf-people:focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 2px;
+  }
+
+  .pf-person {
+    position: relative;
+    flex: 0 0 11rem;
+    scroll-snap-align: start;
+    padding: var(--space-4);
+    border-radius: 1.5rem;
+    background: var(--color-surface);
+  }
+
+  .pf-person-photo {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-plane-2);
+    display: grid;
+    place-items: center;
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .pf-person-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pf-person-name {
+    display: block;
+    margin-top: var(--space-3);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .pf-person-role {
+    color: var(--color-text-muted);
+  }
+
+  .pf-person:focus-within {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .pf-person:hover .pf-person-name {
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  .pf-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-8);
+    margin-top: var(--space-12);
+  }
+
+  .pf-pager-link {
+    display: flex;
+    flex-direction: column;
+    min-height: 2.75rem;
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .pf-pager-label {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .pf-pager-link--prev .pf-pager-label::before {
+    content: '← ' / '';
+  }
+
+  .pf-pager-link--next {
+    text-align: right;
+  }
+
+  .pf-pager-link--next .pf-pager-label::after {
+    content: ' →' / '';
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pf-paper {
+      transition: none;
+    }
+
+    .pf-paper:hover {
+      transform: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .pf-timeline li::before {
+      background: CanvasText;
+    }
   }
 </style>

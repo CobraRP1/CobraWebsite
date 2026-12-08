@@ -173,6 +173,16 @@ export interface Person {
   bio: string | null;
   /** Further links on the profile page (LinkedIn, Google Scholar …). */
   links?: { label: string; url: string }[];
+  /** Selected CV entries, word for word from the person's published CV. */
+  cv?: PersonCv | null;
+}
+
+export interface PersonCv {
+  /** URL of the published CV the entries come from. */
+  source: string;
+  /** Date of that CV (YYYY-MM-DD). */
+  asOf: string;
+  sections: { title: string; entries: { title: string; org: string | null; period: string | null }[] }[];
 }
 
 export interface PeopleGroup {
