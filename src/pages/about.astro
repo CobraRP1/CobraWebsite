@@ -1,42 +1,72 @@
 ---
+/**
+ * About. Order of the page:
+ *   dark hero (title, lede, picture, "On this page")
+ *   -> "What we do" as a mild-green card reaching up into the hero, the core
+ *      activities as rows below it
+ *   -> "Who we serve" on a mild-green plane: zig-zag cards with round pictures,
+ *      joined by a dashed curve
+ *   -> "Our impact" on white: a 2 × 2 grid of mild-green cards.
+ * All texts come from src/data/about.yaml; section ids match the About
+ * dropdown in site.yaml.
+ */
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import OnThisPage from '../components/OnThisPage.astro';
 import { about, pageMeta } from '../lib/content';
+import { href } from '../lib/site';
 
 const meta = pageMeta('/about/');
+const [first, ...rest] = about.sections;
 ---
 
 <Base title={meta.title} description={meta.description ?? about.hero.intro}>
-  {/* Dark-blue header with the contents list. */}
-  <section class="about-hero section--dark">
-    <div class="container">
-      <h1>{meta.heading ?? about.hero.title}</h1>
-      <p class="lede">{about.hero.intro}</p>
-      <OnThisPage path="/about/" tone="dark" />
-    </div>
-  </section>
+  <PageHero title={meta.heading ?? about.hero.title} lede={about.hero.intro} image={about.hero.image} overlap>
+    <OnThisPage path="/about/" tone="dark" />
+  </PageHero>
 
   {
-    about.sections.map((section) => (
-      <section class="section" id={section.id}>
+    first && (
+      <section class="section pull-up about-first" id={first.id} aria-labelledby={`${first.id}-title`}>
         <div class="container">
-          <h2 class="subsection-title">{section.title}</h2>
+          <div class="pull-up-card card-plane intro-card">
+            <h2 class="section-title" id={`${first.id}-title`}>{first.title}</h2>
+            <div class="prose">
+              {first.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          </div>
 
+          {first.bullets && first.bullets.length > 0 && (
+            <div class="activities">
+              {first.listLabel && <p class="chapter-label">{first.listLabel}</p>}
+              <ul class="activity-list">
+                {first.bullets.map((bullet) => (
+                  <li class="row-item">{bullet}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    rest.map((section, index) => (
+      <section
+        class:list={['chapter', 'edge-arch', { 'chapter--plane': index % 2 === 0 }]}
+        id={section.id}
+        aria-labelledby={`${section.id}-title`}
+      >
+        <div class="container">
+          <h2 class="section-title" id={`${section.id}-title`}>{section.title}</h2>
           {section.paragraphs.map((paragraph) => (
-            <p class="para">{paragraph}</p>
+            <p class="prose section-intro">{paragraph}</p>
           ))}
 
-          {section.listLabel && <p class="list-label">{section.listLabel}</p>}
-
-          {section.bullets && section.bullets.length > 0 && (
-            <ul class="bullets">
-              {section.bullets.map((bullet) => (
-                <li>{bullet}</li>
-              ))}
-            </ul>
-          )}
-
-          {section.cards && section.cards.length > 0 && section.id === 'who-we-serve' && (
+          {section.cards && section.cards.length > 0 && section.layout === 'flow' && (
             /* Cards zig-zag left/right, joined by a dashed curve from box to box
                (decorative SVG between the cards, aria-hidden). */
             <ul class="card-flow">
@@ -53,23 +83,26 @@ const meta = pageMeta('/about/');
                     </li>
                   )}
                   <li class:list={['flow-card', i % 2 === 1 ? 'is-right' : 'is-left']}>
-                    <h3>{card.term}</h3>
-                    <p>{card.description}</p>
+                    {card.image && <img class="round-img" src={href(card.image)} width="320" height="320" alt="" loading="lazy" />}
+                    <div>
+                      <h3>{card.term}</h3>
+                      <p>{card.description}</p>
+                    </div>
                   </li>
                 </>
               ))}
             </ul>
           )}
 
-          {section.cards && section.cards.length > 0 && section.id !== 'who-we-serve' && (
-            <div class="card-grid">
+          {section.cards && section.cards.length > 0 && section.layout !== 'flow' && (
+            <ul class="card-grid">
               {section.cards.map((card) => (
-                <div class="info-card">
+                <li class="card-plane">
                   <h3>{card.term}</h3>
                   <p>{card.description}</p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </section>
@@ -78,70 +111,65 @@ const meta = pageMeta('/about/');
 </Base>
 
 <style>
-  .about-hero {
-    padding-block: var(--space-12) var(--space-16);
+  /* "What we do": the card reaches up into the hero; heading left, text
+     right from 56.25em (like the homepage "What We Do" card). */
+  .about-first {
+    padding-top: 0;
   }
 
-  .about-hero h1 {
-    color: var(--color-on-dark);
-    max-width: 18ch;
+  .intro-card .section-title {
+    margin-bottom: var(--space-4);
   }
 
-  .about-hero .lede {
-    margin-top: var(--space-4);
-    max-width: 40rem;
-  }
-
-  /* Prominent subsection headings — same as the Research page. */
-  .subsection-title {
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    line-height: var(--leading-tight);
-    color: var(--color-text);
-    margin-bottom: var(--space-6);
-  }
-
-  .para {
+  .intro-card .prose > p + p {
     margin-top: var(--space-4);
   }
 
-  .list-label {
-    margin-top: var(--space-6);
-    font-size: var(--text-meta);
-    font-weight: 600;
-    color: var(--color-text-muted);
+  @media (min-width: 56.25em) {
+    .intro-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: var(--space-8);
+      padding: var(--space-12);
+    }
+
+    .intro-card .section-title {
+      margin-bottom: 0;
+    }
   }
 
-  .bullets {
-    margin-top: var(--space-3);
-    padding-left: 1.2em;
-    list-style: disc;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    font-size: var(--text-meta);
+  /* Core activities: rows with a rule on top, two columns from 45em. */
+  .activities {
+    margin-top: var(--space-12);
   }
 
-  /* Term + description items as centred white cards (like Research Support). */
-  .card-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+  .activity-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
-    margin-top: var(--space-8);
+    margin-top: var(--space-4);
   }
 
-  .info-card {
-    flex: 0 1 20rem;
-    padding: var(--space-6);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+  @media (min-width: 45em) {
+    .activity-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6) var(--space-12);
+    }
   }
 
-  /* Who we serve: cards zig-zag, joined by a dashed curve. Mobile first: the
-     cards are 85 % wide and alternate left/right; from 45em they are 60 %. */
+  .activity-list .row-item {
+    font-size: var(--text-lg);
+    line-height: 1.45;
+  }
+
+  .section-intro {
+    margin-top: calc(-1 * var(--space-4));
+    font-size: var(--text-lg);
+  }
+
+  /* Who we serve: white cards zig-zag on the green plane, joined by a dashed
+     curve. Mobile first: 90 % wide, picture above the text; from 45em 62 %
+     wide, picture beside the text. */
   .card-flow {
     margin-top: var(--space-8);
     display: flex;
@@ -149,11 +177,14 @@ const meta = pageMeta('/about/');
   }
 
   .flow-card {
-    width: 85%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 90%;
     padding: var(--space-6);
     background: var(--color-surface);
-    border: 2px solid var(--color-primary-dark);
-    border-radius: var(--radius-lg, 1rem);
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
   }
 
   .flow-card.is-right {
@@ -162,13 +193,13 @@ const meta = pageMeta('/about/');
 
   .flow-card h3 {
     font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 600;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-primary-dark);
   }
 
   .flow-card p {
     margin-top: var(--space-2);
-    color: var(--color-text-muted);
   }
 
   .flow-link svg {
@@ -188,7 +219,10 @@ const meta = pageMeta('/about/');
 
   @media (min-width: 45em) {
     .flow-card {
-      width: 60%;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-6);
+      width: 62%;
     }
 
     .flow-link svg {
@@ -202,15 +236,28 @@ const meta = pageMeta('/about/');
     }
   }
 
-  .info-card h3 {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 600;
+  /* Our impact: 2 × 2 mild-green cards from 45em (no lone card in a row). */
+  .card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-8);
   }
 
-  .info-card p {
-    margin-top: var(--space-2);
-    font-size: var(--text-meta);
-    color: var(--color-text-muted);
+  @media (min-width: 45em) {
+    .card-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .card-grid h3 {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .card-grid p {
+    margin-top: var(--space-3);
   }
 </style>

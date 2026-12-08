@@ -13,6 +13,8 @@ hero:
   intro: >-
     We study the real-world effects of regulation and public policy on businesses,
     markets, and society.
+  # Decorative picture beside the title (alt=""): own photo of the soft launch.
+  image: /assets/softlaunch-05.jpg
 
 sections:
   - id: what-we-do
@@ -35,6 +37,9 @@ sections:
 
   - id: who-we-serve
     title: Who we serve
+    # Zig-zag cards joined by a dashed curve; each card has a round picture
+    # (decorative; photos from scripts/make-photos.mjs).
+    layout: flow
     paragraphs:
       - >-
         COBRA works with researchers, students, policymakers, businesses, and media
@@ -42,14 +47,19 @@ sections:
         regulatory questions.
     cards:
       - term: Academics
+        image: /assets/photos/research.jpg
         description: An international platform for collaborative research and interdisciplinary exchange.
       - term: Students & Early-Career Researchers
+        image: /assets/photos/students.jpg
         description: Research teaching, mentoring, and hands-on experience that support doctoral placements and academic careers.
       - term: Policymakers
+        image: /assets/photos/policy.jpg
         description: Independent empirical evidence that informs regulatory debates and policy design.
       - term: Businesses
+        image: /assets/photos/business.jpg
         description: Access to academic expertise, research insights, and emerging analytical talent.
       - term: Journalists
+        image: /assets/photos/media.jpg
         description: Evidence-based analysis that supports informed reporting and public discussion.
 
   - id: our-impact

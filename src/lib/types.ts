@@ -123,7 +123,7 @@ export interface NavItem {
   /** Tile image on the homepage "Explore" grid. */
   image?: string | null;
   /** Header dropdown; items typically link to anchors on the target page. */
-  /** Homepage photo (public/assets/photos/, made by scripts/make-photos.mjs). */
+  /** Picture on homepage and "Related pages" cards (decorative). */
   photo?: string;
   submenu?: NavItem[];
   /** Language of the label if it is not English (e.g. 'de' for legal pages). */
@@ -133,6 +133,8 @@ export interface NavItem {
 export interface AboutCard {
   term: string;
   description: string;
+  /** Decorative round picture beside the card (alt=""). */
+  image?: string | null;
 }
 
 export interface AboutSection {
@@ -145,12 +147,15 @@ export interface AboutSection {
   bullets?: string[];
   /** Term + description items rendered as cards. */
   cards?: AboutCard[];
+  /** How the cards are laid out: 'flow' = zig-zag joined by a dashed curve,
+      'grid' (default) = a grid of cards. */
+  layout?: 'flow' | 'grid';
 }
 
 export interface About {
   /** Homepage "What We Do" teaser. */
   intro: string | null;
-  hero: { title: string; intro: string };
+  hero: { title: string; intro: string; image?: string | null };
   sections: AboutSection[];
 }
 

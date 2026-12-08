@@ -6,9 +6,13 @@
 // The request goes from the machine that runs this script, never from a
 // visitor's browser: the results are committed to public/assets/photos/.
 //
+// Own photos can go through the same filter: give 'local:<path>' as source.
+//
 // Run by hand when the list changes: node scripts/make-photos.mjs
+// Only some pictures: node scripts/make-photos.mjs students data
+// (SOURCES.txt keeps the lines of the others).
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const OUT = 'public/assets/photos';
 const UA = { 'User-Agent': 'site-build-script/1.0' };
@@ -24,6 +28,9 @@ const PHOTOS = {
   // Teaser pictures of news items without own photos (homepage spotlight).
   'news-ai-clinic': 'File:Light Work (Unsplash).jpg',
   'news-projects': 'File:Plan a lifetime adventure (Unsplash).jpg',
+  // About, "Who we serve" – Students & Early-Career Researchers: own photo of
+  // the COBRA Summer School (same picture as on /events/).
+  students: 'local:public/assets/event-summer-school.jpg',
 };
 
 // Drawn layer on top of each photo (photo + drawing = the site's own look):
@@ -103,6 +110,13 @@ const LENSES = {
   research: [820, 360, 160, 1.8],
 };
 
+// Final crop of the 1280 × 800 picture, where only a part is wanted
+// [left, top, width, height]. students: square without the roll-up banners
+// (they carry the MBS logo, which does not appear on this site).
+const CROPS = {
+  students: [560, 200, 600, 600],
+};
+
 // Duotone ends: shadows -> dark blue, highlights -> light green-white.
 const DARK = [0x00, 0x30, 0x56];
 const LIGHT = [0xf2, 0xf5, 0xe1];
@@ -119,12 +133,20 @@ async function info(title) {
 }
 
 await mkdir(OUT, { recursive: true });
+const only = process.argv.slice(2);
 const credits = [];
 for (const [name, title] of Object.entries(PHOTOS)) {
-  await new Promise((r) => setTimeout(r, 2000)); // be polite to the API
-  const meta = await info(title);
-  if (meta.license !== 'CC0') throw new Error(`${title}: licence is ${meta.license}, expected CC0`);
-  const src = Buffer.from(await (await fetch(meta.url, { headers: UA })).arrayBuffer());
+  if (only.length > 0 && !only.includes(name)) continue;
+  let meta, src;
+  if (title.startsWith('local:')) {
+    src = await readFile(title.slice(6));
+    meta = { license: 'own photo (COBRA)', page: title.slice(6) };
+  } else {
+    await new Promise((r) => setTimeout(r, 2000)); // be polite to the API
+    meta = await info(title);
+    if (meta.license !== 'CC0') throw new Error(`${title}: licence is ${meta.license}, expected CC0`);
+    src = Buffer.from(await (await fetch(meta.url, { headers: UA })).arrayBuffer());
+  }
   // Grey, slight contrast lift, then map grey 0..255 onto DARK..LIGHT.
   const { data, info: i } = await sharp(src)
     .resize(1280, 800, { fit: 'cover', position: 'attention' })
@@ -154,11 +176,23 @@ for (const [name, title] of Object.entries(PHOTOS)) {
     layers.push({ input: zoomed, left: cx - r, top: cy - r });
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${i.width}" height="${i.height}" viewBox="0 0 1280 800">${OVERLAYS[name] ?? ''}</svg>`;
-  await sharp(rgb, { raw: { width: i.width, height: i.height, channels: 3 } })
+  let out = await sharp(rgb, { raw: { width: i.width, height: i.height, channels: 3 } })
     .composite([...layers, { input: Buffer.from(svg) }])
-    .jpeg({ quality: 78, mozjpeg: true })
-    .toFile(`${OUT}/${name}.jpg`);
+    .png()
+    .toBuffer();
+  if (CROPS[name]) {
+    const [left, top, width, height] = CROPS[name];
+    out = await sharp(out).extract({ left, top, width, height }).toBuffer();
+  }
+  await sharp(out).jpeg({ quality: 78, mozjpeg: true }).toFile(`${OUT}/${name}.jpg`);
   credits.push(`${name}.jpg\t${meta.license}\t${meta.page}`);
   console.log(`[photos] ${name}.jpg <- ${title}`);
+}
+// Keep the lines of pictures that were not made in this run, in list order.
+if (only.length > 0) {
+  const old = (await readFile(`${OUT}/SOURCES.txt`, 'utf8').catch(() => '')).split('\n');
+  credits.unshift(...old.filter((l) => l && !l.startsWith('#') && !only.includes(l.split('.jpg')[0])));
+  const order = Object.keys(PHOTOS);
+  credits.sort((a, b) => order.indexOf(a.split('.jpg')[0]) - order.indexOf(b.split('.jpg')[0]));
 }
 await writeFile(`${OUT}/SOURCES.txt`, `# Source and licence of each photo (made by scripts/make-photos.mjs)\n${credits.join('\n')}\n`);
