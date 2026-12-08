@@ -75,21 +75,18 @@ const meta = pageMeta('/media/');
     max-width: var(--prose-width);
   }
 
+  /* Linked titles stay underlined (WCAG 1.4.1: linked and unlinked titles
+     must differ by more than colour); green underline on hover. */
   .news-list a {
-    color: var(--color-text);
-    text-decoration: none;
+    color: var(--color-primary-dark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
 
   @media (hover: hover) {
     .news-list a:hover {
-      color: var(--color-accent);
-      text-decoration: underline;
+      text-decoration-color: var(--color-deco);
     }
-  }
-
-  .news-list a:focus-visible {
-    color: var(--color-accent);
-    text-decoration: underline;
   }
 
   .date {

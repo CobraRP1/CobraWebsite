@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Placeholder from '../components/Placeholder.astro';
-import { legal, site } from '../lib/content';
+import { legal } from '../lib/content';
 
 // Missing details render as a visible bracketed marker, never as invented text.
 const todo = (value: string | null, what: string) => value ?? `[${what} — TODO(Cobra)]`;

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import OnThisPage from '../components/OnThisPage.astro';
 import InsightsCarousel from '../components/InsightsCarousel.astro';
 import Placeholder from '../components/Placeholder.astro';
-import { publications, workingPapers, research, site } from '../lib/content';
+import { publications, workingPapers, research } from '../lib/content';
 
 const insightPapers = [...publications, ...workingPapers].filter((p) => p.insight);
 const { support, predoc, seminars, publicationsBlurb } = research;

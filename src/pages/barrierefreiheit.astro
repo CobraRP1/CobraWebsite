@@ -11,7 +11,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Placeholder from '../components/Placeholder.astro';
-import { formatDate, legal, site } from '../lib/content';
+import { formatDate, legal } from '../lib/content';
 
 const a = legal.accessibility;
 const todo = (value: string | null, what: string) => value ?? `[${what} — TODO(Cobra)]`;

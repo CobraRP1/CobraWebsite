@@ -26,7 +26,7 @@ const recordings = event.recordings ?? [];
 
   <div class="what">
     <h3>
-      {event.link ? <a href={event.link} rel="noopener">{event.title}</a> : event.title}
+      {event.link ? <a href={event.link.startsWith('/') ? href(event.link) : event.link} rel="noopener">{event.title}</a> : event.title}
       {event.note && <span class="note">{event.note}</span>}
     </h3>
     {event.location && <p class="location muted">{event.location}</p>}
@@ -94,21 +94,18 @@ const recordings = event.recordings ?? [];
     font-size: var(--text-lg);
   }
 
+  /* Linked titles stay underlined (WCAG 1.4.1: linked and unlinked titles
+     must differ by more than colour); green underline on hover. */
   h3 a {
-    color: var(--color-text);
-    text-decoration: none;
+    color: var(--color-primary-dark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
 
   @media (hover: hover) {
     h3 a:hover {
-      color: var(--color-accent);
-      text-decoration: underline;
+      text-decoration-color: var(--color-deco);
     }
-  }
-
-  h3 a:focus-visible {
-    color: var(--color-accent);
-    text-decoration: underline;
   }
 
   .note {

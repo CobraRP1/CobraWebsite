@@ -61,21 +61,18 @@ const linkHref = item.link ? href(item.link) : null;
     margin-top: var(--space-1);
   }
 
+  /* Linked titles stay underlined (WCAG 1.4.1: linked and unlinked titles
+     must differ by more than colour); green underline on hover. */
   .news-title a {
-    color: var(--color-text);
-    text-decoration: none;
+    color: var(--color-primary-dark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
 
   @media (hover: hover) {
     .news-title a:hover {
-      color: var(--color-accent);
-      text-decoration: underline;
+      text-decoration-color: var(--color-deco);
     }
-  }
-
-  .news-title a:focus-visible {
-    color: var(--color-accent);
-    text-decoration: underline;
   }
 
   .body {
