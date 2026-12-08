@@ -31,6 +31,8 @@ const PHOTOS = {
   // About, "Who we serve" – Students & Early-Career Researchers: own photo of
   // the COBRA Summer School (same picture as on /events/).
   students: 'local:public/assets/event-summer-school.jpg',
+  // About, core activities: own photo of the COBRA soft launch.
+  'about-activities': 'local:public/assets/softlaunch-05.jpg',
   // About hero: Mannheim Palace (home of the University and of Mannheim
   // Business School), behind the page title.
   'about-hero': 'File:Landappbw 744183 1818 Schloss Mannheim Mannheim.jpg',

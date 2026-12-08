@@ -149,6 +149,8 @@ export interface AboutSection {
   bullets?: string[];
   /** Term + description items rendered as cards. */
   cards?: AboutCard[];
+  /** Decorative picture beside the list (alt=""). */
+  image?: string | null;
   /** How the cards are laid out: 'flow' = zig-zag joined by a dashed curve,
       'grid' (default) = a grid of cards. */
   layout?: 'flow' | 'grid';

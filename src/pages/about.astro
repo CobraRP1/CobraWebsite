@@ -36,13 +36,20 @@ const [first, ...rest] = about.sections;
           </div>
 
           {first.bullets && first.bullets.length > 0 && (
-            <div class="activities">
-              {first.listLabel && <p class="chapter-label">{first.listLabel}</p>}
-              <ul class="activity-list">
-                {first.bullets.map((bullet) => (
-                  <li>{bullet}</li>
-                ))}
-              </ul>
+            <div class="activities chapter-grid">
+              {first.image && (
+                <div class="chapter-media">
+                  <img src={href(first.image)} width="640" height="400" alt="" loading="lazy" />
+                </div>
+              )}
+              <div>
+                {first.listLabel && <p class="chapter-label">{first.listLabel}</p>}
+                <ul class="activity-list">
+                  {first.bullets.map((bullet) => (
+                    <li>{bullet}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           )}
         </div>
@@ -135,8 +142,8 @@ const [first, ...rest] = about.sections;
     }
   }
 
-  /* Core activities: a light list with small green dots (decoration), two
-     columns from 45em. */
+  /* Core activities: picture beside a light list with small green dots
+     (decoration). */
   .activities {
     margin-top: var(--space-12);
   }
@@ -144,16 +151,10 @@ const [first, ...rest] = about.sections;
   .activity-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
-    margin-top: var(--space-4);
+    gap: var(--space-4);
+    margin-top: var(--space-6);
   }
 
-  @media (min-width: 45em) {
-    .activity-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-6) var(--space-12);
-    }
-  }
 
   .activity-list li {
     position: relative;

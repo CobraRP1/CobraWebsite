@@ -29,6 +29,9 @@ sections:
         The Center provides the infrastructure and programs that support collaborative,
         data-driven research and academic development.
     listLabel: "Its core activities include:"
+    # Decorative picture beside the list: own soft-launch photo, duotone
+    # (scripts/make-photos.mjs).
+    image: /assets/photos/about-activities.jpg
     bullets:
       - Pre-doctoral research assistant program preparing outstanding candidates for leading PhD placements
       - Research funding for faculty and students
