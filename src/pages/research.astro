@@ -261,20 +261,19 @@ const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://do
     margin-top: var(--space-6);
   }
 
-  /* Placements inside the pre-doc card. Phones: one below the other, small
-     round picture left, name and field right. From 32.5em: side by side,
-     centred, at most three per row (five placements read 3 + 2). */
+  /* Placements inside the pre-doc card, each in its own white tile.
+     Phones: one below the other, small round picture left, name and field
+     right. From 32.5em: a grid of equally tall tiles, three per row (five
+     read 3 + 2, the last two centred); the field sits at the bottom of each
+     tile, so the fields line up whatever the length of the name. */
   .placements-intro {
     margin-top: var(--space-8);
   }
 
   .placements {
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3);
     margin-top: var(--space-6);
-    padding: var(--space-6);
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
   }
 
   .placements li {
@@ -283,6 +282,10 @@ const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://do
     grid-template-rows: auto auto;
     column-gap: var(--space-4);
     align-content: center;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
   }
 
   .placements li img {
@@ -299,37 +302,11 @@ const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://do
     align-self: start;
   }
 
-  @media (min-width: 32.5em) {
-    .placements {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: var(--space-6) var(--space-4);
-      padding-inline: max(var(--space-6), calc((100% - 3 * 7.5rem - 2 * var(--space-4)) / 2));
-    }
-
-    /* Items of one row are equally tall; the name takes the free space, so
-       the fields line up even when a name runs over two or three lines. */
-    .placements li {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 7.5rem;
-      text-align: center;
-    }
-
-    .placement-name {
-      flex: 1;
-      margin-top: var(--space-2);
-    }
-  }
-
   .placements img {
-    width: 4.5rem;
-    height: 4.5rem;
+    width: 4rem;
+    height: 4rem;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid var(--color-plane);
   }
 
   .placement-name {
@@ -341,6 +318,39 @@ const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://do
   .placement-field {
     margin-top: var(--space-1);
     color: var(--color-text-muted);
+  }
+
+  @media (min-width: 32.5em) {
+    .placements {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+    }
+
+    .placements li {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--space-4) var(--space-2);
+      text-align: center;
+    }
+
+    /* Two tiles in the last row: start at the second column, so they sit in
+       the middle. */
+    .placements li:nth-child(3n + 1):nth-last-child(2) {
+      grid-column: 2 / span 2;
+    }
+
+    /* Reset the phone alignment (start/end) so name and field are centred. */
+    .placements li > span,
+    .placements li > .placement-field {
+      align-self: center;
+    }
+
+    .placement-name {
+      flex: 1;
+      margin-top: var(--space-2);
+    }
   }
 
   .chapter-text .section-title {

@@ -159,11 +159,18 @@ const CROPS = {
 // Duotone ends: shadows -> dark blue, highlights -> light green-white.
 const DARK = [0x00, 0x30, 0x56];
 const LIGHT = [0xf2, 0xf5, 0xe1];
+const SOFT_BLUE = [[0x1c, 0x26, 0x33], [0xf1, 0xf4, 0xf9]];
 // Darker ends for pictures with white text on top: the lightest tone
 // (#7e96ac) still has 3:1 contrast to white (large text, WCAG 1.4.3).
 const TONES = {
   'about-hero': [DARK, [0x7e, 0x96, 0xac]],
   'research-hero': [DARK, [0x7e, 0x96, 0xac]],
+  // Research page, seminars and paper pictures: a soft, nearly neutral tone
+  // with only a light blue cast (instead of the green-white duotone).
+  'research-seminars': SOFT_BLUE,
+  'paper-communism': SOFT_BLUE,
+  'paper-tax-shields': SOFT_BLUE,
+  'paper-anti-avoidance': SOFT_BLUE,
 };
 
 async function info(title) {
