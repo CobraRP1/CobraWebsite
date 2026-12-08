@@ -2,12 +2,14 @@
 /**
  * People. Order of the page:
  *   dark hero (title, intro)
- *   -> the first group starts with a wide group picture reaching up into the
- *      hero; its heading sits on the picture in green, the cards follow
- *   -> one section per group, alternating white, mild green and light blue,
- *      each with an arched top. "Read more" leads to the profile page; the
- *      advisory board is a compact grid with links to the members' websites.
- * Texts and people come from src/data/people.yaml.
+ *   -> Core Team: a wide group picture reaching up into the hero, the heading
+ *      as a green label on its lower edge, the four cards below
+ *   -> the other groups on a mild-green plane, each in a white box; from
+ *      64em the boxes sit side by side, their widths following the number of
+ *      people (e.g. 3 + 1, 3 + 3, 2 + 2); on phones one below the other
+ *   -> compact groups (advisory board) on light blue, full width, with links
+ *      to the members' own websites.
+ * "Read more" leads to the profile page. People come from src/data/people.yaml.
  */
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
@@ -22,55 +24,20 @@ const meta = pageMeta('/people/');
 // imply the center has none of that role, which we don't know.
 const populated = people.groups.filter((g) => g.members.length > 0);
 const isCompact = (title: string) => compactGroups.includes(title);
+const [lead, ...others] = populated;
+const boxed = others.filter((g) => !isCompact(g.title));
+const compact = others.filter((g) => isCompact(g.title));
 
-// Background per group: white, mild green, light blue, in turn.
-const tones = ['', 'chapter--plane', 'chapter--band'];
 const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-// Columns by group size, so no one stands alone in a row: 2 -> 2, 3 -> 3,
-// 4 -> 2 then 4, more -> as many as fit.
-const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--many');
+const profileOf = (group: string, person: (typeof populated)[number]['members'][number]) =>
+  !isCompact(group) && person.bio ? `/people/${personSlug(person.name)}/` : null;
 ---
 
 <Base title={meta.title} description={meta.description}>
   <PageHero title={meta.heading ?? meta.title} lede={people.intro} overlap />
 
   {
-    populated.length > 0 ? (
-      populated.map((group, i) => (
-        <section
-          class:list={['chapter', { 'edge-arch': i > 0, 'pull-up people-first': i === 0 }, tones[i % tones.length]]}
-          aria-labelledby={`${slug(group.title)}-title`}
-        >
-          <div class="container">
-            {i === 0 ? (
-              /* Group picture (decorative: people at the soft launch); the
-                 heading of the first group sits on its dark lower edge. */
-              <div class="group-photo pull-up-card">
-                <img src={href('/assets/photos/people-hero.jpg')} width="1280" height="800" alt="" />
-                <h2 class="photo-title" id={`${slug(group.title)}-title`}>{group.title}</h2>
-              </div>
-            ) : (
-              <h2 class="section-title" id={`${slug(group.title)}-title`}>{group.title}</h2>
-            )}
-            {group.intro && <p class="group-intro prose">{group.intro}</p>}
-            <div
-              class:list={[
-                'people-grid',
-                isCompact(group.title) ? 'is-compact' : sizeClass(group.members.length),
-              ]}
-            >
-              {group.members.map((person) => (
-                <PersonCard
-                  person={person}
-                  compact={isCompact(group.title)}
-                  profile={!isCompact(group.title) && person.bio ? `/people/${personSlug(person.name)}/` : null}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-      ))
-    ) : (
+    !lead && (
       <section class="section">
         <div class="container">
           <Placeholder note="No members listed yet. Add them to src/data/people.yaml; groups with no members are hidden." />
@@ -78,16 +45,79 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
       </section>
     )
   }
+
+  {
+    lead && (
+      <section class="chapter pull-up people-first" aria-labelledby={`${slug(lead.title)}-title`}>
+        <div class="container">
+          {/* Group picture (decorative: people at the soft launch); the heading
+              of the first group sits on its lower edge. */}
+          <div class="group-photo pull-up-card">
+            <img src={href('/assets/photos/people-hero.jpg')} width="1280" height="800" alt="" />
+            <h2 class="photo-title" id={`${slug(lead.title)}-title`}>{lead.title}</h2>
+          </div>
+          {lead.intro && <p class="group-intro prose">{lead.intro}</p>}
+          <div class="people-grid lead-grid" style={`--n: ${Math.min(lead.members.length, 4)}`}>
+            {lead.members.map((person) => (
+              <PersonCard person={person} profile={profileOf(lead.title, person)} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    boxed.length > 0 && (
+      <div class="chapter chapter--plane edge-arch">
+        <div class="container group-boxes">
+          {boxed.map((group) => (
+            <section
+              class="group-box"
+              style={`--n: ${Math.min(group.members.length, 3)}`}
+              aria-labelledby={`${slug(group.title)}-title`}
+            >
+              <h2 class="box-title" id={`${slug(group.title)}-title`}>{group.title}</h2>
+              {group.intro && <p class="box-intro">{group.intro}</p>}
+              <div class="people-grid">
+                {group.members.map((person) => (
+                  <PersonCard person={person} profile={profileOf(group.title, person)} />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  {
+    compact.map((group) => (
+      <section class="chapter chapter--band edge-arch" aria-labelledby={`${slug(group.title)}-title`}>
+        <div class="container">
+          <h2 class="section-title" id={`${slug(group.title)}-title`}>{group.title}</h2>
+          {group.intro && <p class="group-intro prose">{group.intro}</p>}
+          <div class="people-grid is-compact">
+            {group.members.map((person) => (
+              <PersonCard person={person} compact />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
 </Base>
 
 <style>
-  /* Group picture: wide band reaching up into the hero. The heading sits on
-     its lower edge, half on the picture and half on the white: large green
-     letters with a dark-blue outline, so they stay readable on both (green
-     against the dark-blue outline ≈ 7:1). */
+  /* Core Team: group picture reaching up into the hero; the heading is a
+     dark-blue label with green letters (≈ 7:1) on the picture's lower edge. */
+  .people-first {
+    padding-top: 0;
+  }
+
   .group-photo {
     position: relative;
-    margin-bottom: calc(var(--space-12) + 2.5rem);
+    margin-bottom: calc(var(--space-12) + 2rem);
   }
 
   .group-photo img {
@@ -108,43 +138,20 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
 
   .photo-title {
     position: absolute;
-    z-index: 1;
     left: 50%;
     bottom: 0;
     translate: -50% 50%;
     width: max-content;
     max-width: 90%;
+    padding: 0.15em 0.6em;
+    border-radius: var(--radius-lg);
+    background: var(--color-dark);
     text-align: center;
     font-family: var(--font-display);
-    font-size: clamp(var(--text-4xl), 7vw, 5.5rem);
+    font-size: clamp(var(--text-3xl), 5vw, 3.75rem);
     font-weight: 700;
-    line-height: 1;
+    line-height: var(--leading-tight);
     color: var(--color-deco);
-    -webkit-text-stroke: 0.07em var(--color-dark);
-    letter-spacing: 0.02em;
-    paint-order: stroke fill;
-  }
-
-  .people-first {
-    padding-top: 0;
-  }
-
-  /* The first group sits centred under its centred heading. */
-  .people-first .people-grid {
-    justify-content: center;
-  }
-
-  @media (forced-colors: active) {
-    .photo-title {
-      position: static;
-      translate: none;
-      color: CanvasText;
-      -webkit-text-stroke: 0;
-    }
-
-    .group-photo img {
-      display: none;
-    }
   }
 
   .group-intro {
@@ -153,8 +160,8 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
     font-size: var(--text-lg);
   }
 
-  /* Mobile first: one person per row (compact rows). From 40em columns by
-     group size; the advisory board has smaller cards, two per row on phones. */
+  /* People grids. Mobile first: one person per row (compact rows in
+     PersonCard). From 40em one column per person (--n, at most 3 or 4). */
   .people-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -163,44 +170,77 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
 
   @media (min-width: 40em) {
     .people-grid {
-      gap: var(--space-12) var(--space-8);
+      grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+      gap: var(--space-8) var(--space-6);
     }
 
-    .people-grid--2,
-    .people-grid--4 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .people-grid--3 {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .people-grid--many {
-      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    .lead-grid {
+      grid-template-columns: repeat(min(var(--n, 4), 2), minmax(0, 1fr));
     }
   }
 
   @media (min-width: 56.25em) {
-    /* Cards keep the same width in every group (at most 18rem). */
-    .people-grid--4 {
-      grid-template-columns: repeat(4, minmax(0, 18rem));
-    }
-
-    .people-grid--1 {
-      grid-template-columns: minmax(0, 18rem);
-    }
-
-    .people-grid--2 {
-      grid-template-columns: repeat(2, minmax(0, 18rem));
-    }
-
-    .people-grid--3 {
-      grid-template-columns: repeat(3, minmax(0, 18rem));
+    .lead-grid {
+      grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
     }
   }
 
+  /* Other groups: white boxes on the green plane. From 64em side by side;
+     a box grows with its number of people (--n), so rows read 3 + 1, 3 + 3,
+     2 + 2 instead of one group per full-width band. */
+  .group-boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+  }
+
+  .group-box {
+    flex: 1 1 100%;
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
+  }
+
+  @media (min-width: 64em) {
+    .group-box {
+      flex: var(--n) 1 calc(var(--n) * 12rem);
+      padding: var(--space-8);
+    }
+  }
+
+  .box-title {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    color: var(--color-primary-dark);
+  }
+
+  .box-intro {
+    margin-top: var(--space-3);
+    max-width: var(--prose-width);
+  }
+
+  .group-box .people-grid {
+    margin-top: var(--space-6);
+  }
+
+  /* Advisory board: smaller cards, two per row already on phones. */
   .people-grid.is-compact {
     grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
     gap: var(--space-8) var(--space-6);
+  }
+
+  @media (forced-colors: active) {
+    .photo-title {
+      position: static;
+      translate: none;
+      border: 2px solid CanvasText;
+    }
+
+    .group-photo img {
+      display: none;
+    }
   }
 </style>
