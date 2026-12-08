@@ -522,6 +522,12 @@ a[href^='mailto:'] {
   background: var(--color-plane);
 }
 
+/* Light MBS blue instead of the mild green, for variety (text and links
+   keep ≥ 4.5:1 on it, see --color-band). */
+.chapter--band {
+  background: var(--color-band);
+}
+
 .chapter-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
