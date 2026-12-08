@@ -5,6 +5,8 @@
 #
 # Optional `cv` (profile page, "Curriculum vitae"): entries copied word for word
 # from the person's own published CV, with its URL (`source`) and date (`asOf`).
+#   undated: true = the source shows no date; asOf is the day it was read
+#   sourceName: shown in the source line (e.g. the website the CV is linked from)
 #   sections: [{ title, entries: [{ title, org, period }] }]   (org/period may be null)
 # The selection is ours; the wording is the CV's. No cv = no CV block.
 #
@@ -159,6 +161,40 @@ groups:
           Economics, and the Review of Financial Studies. He is a Research Member of the
           European Corporate Governance Institute (ECGI) and a recipient of the
           prestigious NWO VIDI grant.
+        # From his CV PDF (linked from his chair page), wording as there; date from the file name.
+        # TODO(Cobra): Oliver Spalt to confirm the selection before launch.
+        cv:
+          source: "https://www.uni-mannheim.de/media/Lehrstuehle/bwl/Spalt/CV_Spalt_20260128.pdf"
+          sourceName: uni-mannheim.de
+          asOf: "2026-01-28"
+          sections:
+            - title: Positions
+              entries:
+                - { title: "Research Associate", org: "Zentrum für Europäische Wirtschaftsforschung (ZEW)", period: "Nov 2025-present" }
+                - { title: "Professor of Finance", org: "University of Mannheim", period: "Aug 2019-present" }
+                - { title: "Research Member", org: "European Corporate Governance Institute (ECGI)", period: "April 2019-present" }
+                - { title: "Professor of Behavioral Finance", org: "Tilburg University", period: "July 2014-July 2019" }
+                - { title: "Associate Professor of Finance (with tenure)", org: "Tilburg University", period: "Dec 2012-June 2014" }
+                - { title: "Assistant Professor of Finance", org: "Tilburg University", period: "Sep 2009-Nov 2012" }
+                - { title: "Visiting Assistant Professor of Finance", org: "University of Texas at Austin", period: "Sep 2008-May 2009" }
+            - title: Education
+              entries:
+                - { title: "Dr. rer. pol. (summa cum laude)", org: "University of Mannheim", period: "Aug 2008" }
+                - { title: "Ph.D. Candidate in Finance", org: "Humboldt-University Berlin, Berlin Doctoral Program", period: "Sep 2004-Aug 2006" }
+                - { title: "Visiting Student", org: "University of Warwick", period: "Sep 2002-Aug 2003" }
+                - { title: "Diplom-Kaufmann", org: "University of Mannheim", period: "Sep 1999-Aug 2004" }
+            - title: Editorial roles
+              entries:
+                - { title: "Associate Editor", org: "Journal of Banking and Finance", period: "2017-2019" }
+                - { title: "Associate Editor", org: "Journal of Behavioral and Experimental Finance", period: "2015-2019" }
+                - { title: "Associate Editor", org: "The International Review of Finance", period: "2014-2018" }
+            - title: Selected awards
+              entries:
+                - { title: "Fachschaftslehrpreis BWL (Best Teacher Award (Faculty-Wide))", org: "University of Mannheim", period: "2022" }
+                - { title: "Excellence in Teaching Award", org: "Tilburg University", period: "2019" }
+                - { title: "VIDI Grant", org: "The Netherlands Organisation for Scientific Research (NWO)", period: "2015-2020" }
+                - { title: "Winner of the Larry Lang Best Corporate Finance Paper Award", org: "European Financial Management Association Conference", period: "2012" }
+                - { title: "Outstanding Dissertation Award", org: "University of Mannheim", period: "2008" }
 
       - name: Eckhard Janeba
         role: Academic Co-Director (Economics)
@@ -173,6 +209,37 @@ groups:
           globalization on fiscal policy, and he serves as Chair of the Academic
           Advisory Board to Germany's Federal Ministry for Economic Affairs and Climate
           Action.
+        # From his CV PDF (January 2026, linked from eckhardjaneba.eu), wording as there.
+        # TODO(Cobra): Eckhard Janeba to confirm the selection before launch.
+        cv:
+          source: "https://drive.google.com/file/d/1Unp6VgWuXPNwE-L7NPFPGsltdr7hDoUt/view"
+          sourceName: eckhardjaneba.eu
+          asOf: "2026-01"
+          sections:
+            - title: Academic appointments
+              entries:
+                - { title: "Professor of Economics", org: "University of Mannheim, Germany", period: "since 2004" }
+                - { title: "Associate Professor with “tenure” (2003–2004) and Assistant Professor (1999-2003) of Economics and International Affairs", org: "University of Colorado at Boulder, USA", period: null }
+                - { title: "Assistant Professor of Economics", org: "Indiana University at Bloomington, USA", period: "1994 - 1999" }
+                - { title: "Researcher", org: "University of Bonn, Germany", period: "1990 - 1994" }
+            - title: Other positions
+              entries:
+                - { title: "Member", org: "European Fiscal Board", period: "since 2025" }
+                - { title: "Member (since 2007) and Chairman (2023-5)", org: "Scientific Advisory Board to German Ministry for Economic Affairs and Energy", period: null }
+                - { title: "Member", org: "Advisory Board of Independent Authority for Fiscal Responsibility (AIReF)", period: "2021-2025" }
+                - { title: "Chairman", org: "Independent Advisory Board to German Stability Council", period: "2013-2018" }
+                - { title: "Research Associate", org: "Zentrum für Europäische Wirtschaftsforschung (ZEW)", period: "since 2008" }
+                - { title: "International Research Fellow", org: "Oxford University Centre for Business Taxation", period: "since 2007" }
+                - { title: "Research Fellow", org: "CESifo Research Network", period: "since 1999" }
+            - title: Education
+              entries:
+                - { title: "Ph.D. in Economics", org: "University of Bonn, Germany", period: "1994" }
+                - { title: "Diploma in Economics („Diplom-Volkswirt“)", org: "University of Bonn", period: "1990" }
+            - title: Editorial roles
+              entries:
+                - { title: "Co-Editor (2010-2013), Editorial Advisory Board (since 2013)", org: "International Tax and Public Finance", period: null }
+                - { title: "Associate Editor", org: "European Economic Review", period: "since 2011" }
+                - { title: "Editorial Board", org: "Public Finance Review", period: "2010-2013" }
 
       - name: Barbara Stage
         role: Academic Co-Director (Taxation)
@@ -205,6 +272,28 @@ groups:
           and Taxation at the University of Mannheim. He earned his doctorate in
           Economics from the University of Göttingen and his research focuses on
           corporate taxation and empirical tax policy.
+        # From his CV PDF (linked from mattiboiewegener.com, undated), wording as there.
+        # TODO(Cobra): Matti Boie-Wegener to confirm the selection before launch.
+        cv:
+          source: "https://www.mattiboiewegener.com"
+          sourceName: mattiboiewegener.com
+          asOf: "2026-12-08"
+          undated: true
+          sections:
+            - title: Academic positions
+              entries:
+                - { title: "Postdoctoral Researcher", org: "University of Mannheim, Germany, Chair of Taxation, Accounting, and Finance", period: "02/2026" }
+                - { title: "Researcher", org: "Center for Corporate Behavior and Regulation Analysis", period: "02/2026" }
+                - { title: "Research Assistant", org: "University of Mannheim, Germany, Chair of Business Administration and Taxation II", period: "11/2025 - 02/2026" }
+                - { title: "Research Assistant / PhD Student", org: "University of Goettingen, Germany, Chair of Domestic and International Taxation", period: "09/2021 - 09/2025" }
+            - title: Academic appointments
+              entries:
+                - { title: "Visiting Scholar", org: "University of North Carolina, USA", period: "01/2026 - 02/2026" }
+            - title: Education
+              entries:
+                - { title: "Dr. rer. pol. (Ph.D. equivalent), Business Administration", org: "University of Goettingen, Germany", period: "2025" }
+                - { title: "M.Sc. in Finance, Accounting & Taxation", org: "University of Goettingen, Germany", period: "2021" }
+                - { title: "B.Sc. in Business Administration", org: "University of Goettingen, Germany", period: "2019" }
 
   - title: PhD Researchers
     image: null
@@ -221,6 +310,40 @@ groups:
           working at the intersection of accounting, taxation, and public economics. His
           research uses new data sources and empirical methods to study responses to
           policy interventions, tax compliance, and economics fraud.
+        # From his CV PDF (as of 30 November 2026), wording as there.
+        # TODO(Cobra): Johannes Gaul to confirm the selection before launch.
+        cv:
+          source: "https://www.johannesgaul.com/files/CV_Gaul_Johannes_public_eng.pdf"
+          sourceName: johannesgaul.com
+          asOf: "2026-11-30"
+          sections:
+            - title: Education
+              entries:
+                - { title: "GESS PhD Program, Advisors: Christoph Spengel & Marcel Olbert", org: "University of Mannheim & ZEW Mannheim", period: "Sep 2021–present" }
+                - { title: "Visiting Researcher, invited by Stefano Cascino", org: "London School of Economics and Political Sciences", period: "Oct 2026" }
+                - { title: "Visiting Researcher, invited by Alan Auerbach", org: "UC Berkeley", period: "Sep–Dec 2025" }
+                - { title: "M.Sc. Business Administration – Erasmus+ at HEC Paris", org: "University of Mannheim", period: "Sep 2018–Oct 2020" }
+                - { title: "B.A. International Business – Exchange at Copenhagen Business School", org: "DHBW Stuttgart & Robert Bosch GmbH", period: "Oct 2015–Oct 2018" }
+            - title: Employment
+              entries:
+                - { title: "Researcher", org: "University of Mannheim, Chair of Business Administration and Taxation II – Prof. Spengel", period: "Sep 2022–present" }
+                - { title: "Researcher", org: "ZEW Mannheim, Corporate Taxation and Public Finance – Prof. Heinemann", period: "Sep 2022–present" }
+                - { title: "Research Assistant", org: "University of Mannheim, DFG-funded project “TRR 266 Accounting for Transparency”", period: "Apr 2021–Aug 2022" }
+                - { title: "Internship", org: "Deloitte Management Consulting, Munich", period: "Nov 2020–Mar 2021" }
+                - { title: "Corporate Student Program", org: "Robert Bosch GmbH, Stuttgart", period: "Oct 2015–Oct 2018" }
+            - title: Scholarships, awards & grants
+              entries:
+                - { title: "Best Paper Award", org: "University Mannheim GESS CDSB, with P. Schrader", period: "2025" }
+                - { title: "Best Interdisciplinary Paper Award", org: "University Mannheim GESS CDSB, with T. Simon", period: "2024" }
+                - { title: "Kulturkreisstipendium", org: "Kulturkreis im Bundesverband der Deutschen Industrie e.V.", period: "2023–2024" }
+                - { title: "Master Thesis Award", org: "Ernst & Young Foundation – University of Mannheim", period: "2021" }
+                - { title: "Academic Scholarship", org: "German Academic Scholarship Foundation", period: "2019–2020" }
+            - title: Languages
+              entries:
+                - { title: "German (Native)", org: null, period: null }
+                - { title: "English (C2)", org: null, period: null }
+                - { title: "Spanish (DELE B2)", org: null, period: null }
+                - { title: "French (conversational)", org: null, period: null }
 
       - name: Jonathan Sattler
         role: PhD Researcher
@@ -236,6 +359,19 @@ groups:
           Mannheim. In his research, he also collaborates with Marcel Olbert to study
           how regulatory frameworks and reporting practices shape corporate behavior in
           the context of sustainability and energy transformation.
+        # From his GESS/CDSB student profile, phrases as there.
+        # TODO(Cobra): Jonathan Sattler to confirm before launch.
+        cv:
+          source: "https://www.uni-mannheim.de/gess/programs/cdsb/our-students/2026/jonathan-sattler/"
+          sourceName: the GESS student profile
+          asOf: "2026-12-08"
+          undated: true
+          sections:
+            - title: Education
+              entries:
+                - { title: "Taxation track of the CDSB", org: "Graduate School of Economic and Social Sciences", period: "September 2026" }
+                - { title: "Master’s degree in Management", org: "University of Mannheim", period: null }
+                - { title: "Bachelor’s degree in Industrial Engineering", org: "TH Mittelhessen", period: null }
 
       - name: Carolina Grande
         role: PhD Researcher
@@ -321,6 +457,19 @@ groups:
           researcher at the German Business Panel. He was previously a trainee at the
           European Central Bank. His research interests lie at the intersection of
           taxation, AI, and surveys.
+        # From his GESS/CDSB student profile, phrases as there.
+        # TODO(Cobra): Luca Caprari to confirm before launch.
+        cv:
+          source: "https://www.uni-mannheim.de/gess/programs/cdsb/our-students/2025/luca-caprari/"
+          sourceName: the GESS student profile
+          asOf: "2026-12-08"
+          undated: true
+          sections:
+            - title: Education
+              entries:
+                - { title: "Taxation Track", org: "Center for Doctoral Studies in Business", period: "September 2025" }
+                - { title: "Master’s degree in Economics", org: "University of Mannheim", period: "2025" }
+                - { title: "Bachelor's degree in Economics and Finance", org: "University of Modena and Reggio Emilia", period: "2022" }
 
   - title: Academic Advisory Board
     image: /assets/people-advisory-board.jpg

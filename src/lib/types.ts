@@ -182,6 +182,10 @@ export interface PersonCv {
   source: string;
   /** Date of that CV (YYYY-MM-DD). */
   asOf: string;
+  /** Shown in the source line, e.g. the website the CV is linked from. */
+  sourceName?: string | null;
+  /** The source shows no date: asOf is the day it was read. */
+  undated?: boolean;
   sections: { title: string; entries: { title: string; org: string | null; period: string | null }[] }[];
 }
 
@@ -407,4 +411,11 @@ export interface AccessibilityStatement {
   enforcement: string | null;
   /** Known non-accessible content, one entry per issue. */
   known_issues: string[];
+}
+
+/** Logo tile for CV entries (institutions.yaml). */
+export interface Institution {
+  match: string;
+  name: string;
+  logo: string;
 }

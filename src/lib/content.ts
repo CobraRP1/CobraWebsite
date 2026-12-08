@@ -8,6 +8,7 @@
 import yaml from 'js-yaml';
 import podcastFeedJson from '../data/podcast-feed.json';
 import type {
+  Institution,
   About,
   BusinessContent,
   DataTools,
@@ -61,6 +62,7 @@ export const partners = load<Partners>('partners');
 export const legal = load<Legal>('legal');
 export const newsletter = load<Newsletter>('newsletter');
 export const podcast = load<Podcast>('podcast');
+export const institutions = load<Institution[]>('institutions');
 /** Latest episodes, written from the RSS feed by scripts/fetch-podcast.mjs. */
 export const podcastFeed = podcastFeedJson as PodcastFeed;
 

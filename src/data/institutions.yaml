@@ -1,0 +1,11 @@
+# Logo tiles for the CV on the profile pages. An entry gets the first logo whose
+# `match` text appears in the entry's org (or title, for COBRA). Tiles are made by
+# scripts/make-institution-logos.mjs (sources in public/assets/institutions/SOURCES.txt).
+# Institutions without a logo here show their initials instead.
+# TODO(Cobra): trademark use of institution logos (team question 48).
+- { match: COBRA, name: COBRA, logo: /assets/institutions/cobra.png }
+- { match: University of Mannheim, name: University of Mannheim, logo: /assets/institutions/uni-mannheim.png }
+- { match: London Business School, name: London Business School, logo: /assets/institutions/lbs.png }
+- { match: Stanford, name: Stanford Graduate School of Business, logo: /assets/institutions/stanford-gsb.png }
+- { match: ZEW, name: ZEW, logo: /assets/institutions/zew.png }
+- { match: UNC at Chapel Hill, name: University of North Carolina at Chapel Hill, logo: /assets/institutions/unc.png }

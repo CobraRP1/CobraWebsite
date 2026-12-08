@@ -1,0 +1,7 @@
+# Source and licence of each logo (made by scripts/make-institution-logos.mjs)
+uni-mannheim.png	Public domain (Wikimedia Commons)	https://commons.wikimedia.org/wiki/File:University_of_Mannheim.svg
+cobra.png	COBRA (own logo)	own logo (public/assets/cobra-logo.png)
+lbs.png	Public domain (Wikimedia Commons)	https://commons.wikimedia.org/wiki/File:London_Business_School_logo.svg
+stanford-gsb.png	Public domain (Wikimedia Commons)	https://commons.wikimedia.org/wiki/File:Stanford_GSB_Logo.png
+zew.png	Public domain (Wikimedia Commons)	https://commons.wikimedia.org/wiki/File:Logo_ZEW.jpg
+unc.png	Public domain (Wikimedia Commons)	https://commons.wikimedia.org/wiki/File:University_of_North_Carolina_at_Chapel_Hill_logo,_2025.svg

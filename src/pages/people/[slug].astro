@@ -8,12 +8,13 @@
  *   3. optional CV from people.yaml (`cv`), entries word for word from the
  *      person's own published CV, with a link to it;
  *   4. the person's papers as cards;
- *   5. the other people of the same group, previous / next person, and
+ *   5. the other people of the same group (a row with arrow buttons when it
+ *      does not fit), and
  *      "All people" back to this person's card.
  * Nothing here is written for the page: all texts come from the YAML.
  */
 import Base from '../../layouts/Base.astro';
-import { profiles, publications, workingPapers, podcast, personSlug } from '../../lib/content';
+import { profiles, publications, workingPapers, podcast, personSlug, institutions } from '../../lib/content';
 import { href } from '../../lib/site';
 import type { Paper } from '../../lib/types';
 
@@ -63,17 +64,42 @@ const facts = [
 
 // CV: date of the source in words, host name for the link text.
 const cv = person.cv ?? null;
+// asOf is YYYY-MM-DD or YYYY-MM (when the CV gives only the month).
 const cvDate = cv
-  ? new Date(`${cv.asOf}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  ? new Date(`${cv.asOf.length === 7 ? `${cv.asOf}-01` : cv.asOf}T00:00:00Z`).toLocaleDateString('en-GB', {
+      ...(cv.asOf.length === 7 ? {} : { day: 'numeric' }),
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
   : null;
-const cvHost = cv ? new URL(cv.source).hostname.replace(/^www\./, '') : null;
+const cvHost = cv ? (cv.sourceName ?? new URL(cv.source).hostname.replace(/^www\./, '')) : null;
+// "the CV on example.com", or a named source such as "the GESS student profile".
+const cvFrom = cv ? (cvHost!.startsWith('the ') ? cvHost : `the CV on ${cvHost}`) : null;
+const cvWhen = cv ? (cv.undated ? `retrieved ${cvDate}` : `as of ${cvDate}`) : null;
 
-// The others in the same group (with a profile page), previous / next person.
-const groupProfiles = profiles.filter((p) => p.group === group);
-const index = groupProfiles.findIndex((p) => p.slug === slug);
-const others = groupProfiles.filter((p) => p.slug !== slug);
-const prev = groupProfiles.length > 1 ? groupProfiles[(index - 1 + groupProfiles.length) % groupProfiles.length] : null;
-const next = groupProfiles.length > 1 ? groupProfiles[(index + 1) % groupProfiles.length] : null;
+// Logo tile per CV entry: in sections where every entry names an institution.
+// Known institutions show their logo (institutions.yaml), others their initials.
+const SMALL = new Set(['of', 'the', 'and', 'for', 'at', '&', '-', '–', 'The']);
+const initialsOf = (org: string) => {
+  const first = org.split(/\s+/)[0];
+  if (/^[A-Z0-9]{2,}$/.test(first)) return first;
+  return org
+    .split(/\s+/)
+    .filter((w) => !SMALL.has(w) && /^[A-Z]/.test(w))
+    .map((w) => w[0])
+    .slice(0, 3)
+    .join('');
+};
+const tileFor = (e: { title: string; org: string | null }) => {
+  const text = `${e.title} ${e.org ?? ''}`;
+  const inst = institutions.find((i) => text.includes(i.match));
+  return inst ? { logo: inst.logo, initials: null } : { logo: null, initials: initialsOf(e.org ?? '') };
+};
+const withTiles = (entries: { org: string | null }[]) => entries.every((e) => e.org);
+
+// The others in the same group (with a profile page).
+const others = profiles.filter((p) => p.group === group && p.slug !== slug);
 const groupId = `more-${personSlug(group)}`;
 ---
 
@@ -163,23 +189,33 @@ const groupId = `more-${personSlug(group)}`;
             {cv.sections.map((s) => (
               <section class="pf-cv-block" aria-label={s.title}>
                 <h3>{s.title}</h3>
-                <ol class="pf-timeline">
-                  {s.entries.map((e) => (
-                    <li>
-                      <p class="pf-entry-title">{e.title}</p>
-                      {(e.org || e.period) && (
-                        <p class="pf-entry-meta">{[e.org, e.period].filter(Boolean).join(' · ')}</p>
-                      )}
-                    </li>
-                  ))}
+                <ol class:list={['pf-timeline', { 'pf-timeline--logos': withTiles(s.entries) }]}>
+                  {s.entries.map((e) => {
+                    const tile = withTiles(s.entries) ? tileFor(e) : null;
+                    return (
+                      <li>
+                        {tile && (
+                          <span class="pf-tile" aria-hidden="true">
+                            {tile.logo ? <img src={href(tile.logo)} width="192" height="192" alt="" loading="lazy" /> : tile.initials}
+                          </span>
+                        )}
+                        <div>
+                          <p class="pf-entry-title">{e.title}</p>
+                          {(e.org || e.period) && (
+                            <p class="pf-entry-meta">{[e.org, e.period].filter(Boolean).join(' · ')}</p>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ol>
               </section>
             ))}
           </div>
           <p class="pf-cv-source">
-            A selection from the CV on {cvHost} (as of {cvDate}).{' '}
+            A selection from {cvFrom} ({cvWhen}).{' '}
             <a class="link-more" href={cv.source} rel="noopener">
-              Full CV (PDF)<span class="visually-hidden"> (external site)</span>
+              View the source<span class="visually-hidden"> (external site)</span>
             </a>
           </p>
         </div>
@@ -224,11 +260,22 @@ const groupId = `more-${personSlug(group)}`;
       {
         others.length > 0 && (
           <>
-            <h2 class="pf-h2" id={groupId}>
-              More from the {group}
-            </h2>
+            <div class="pf-more-head">
+              <h2 class="pf-h2" id={groupId}>
+                More from the {group}
+              </h2>
+              {/* Arrows appear (script below) only when not all cards fit. */}
+              <div class="pf-scroll-btns" hidden>
+                <button type="button" class="pf-scroll" data-dir="-1" aria-label="Scroll back" aria-controls="pf-people">
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+                <button type="button" class="pf-scroll" data-dir="1" aria-label="Scroll forward" aria-controls="pf-people">
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+            </div>
             {/* Swipe on phones; the list scrolls with the keyboard too (tabindex). */}
-            <ul class="pf-people" tabindex="0" aria-label={`People in the ${group}`}>
+            <ul class="pf-people" id="pf-people" tabindex="0" aria-label={`People in the ${group}`}>
               {others.map((o) => (
                 <li class="pf-person">
                   <div class="pf-person-photo">
@@ -255,29 +302,41 @@ const groupId = `more-${personSlug(group)}`;
         )
       }
 
-      <nav class="pf-pager" aria-label="Other profiles">
-        {
-          prev && (
-            <a class="pf-pager-link pf-pager-link--prev" href={href(`/people/${prev.slug}/`)}>
-              <span class="pf-pager-label">Previous</span>
-              {prev.person.name}
-            </a>
-          )
-        }
+      <p class="pf-all">
         {/* Back to this person's card on the People page, not to its top. */}
-        <a class="link-more pf-all" href={`${href('/people/')}#${personSlug(person.name)}`}>All people</a>
-        {
-          next && (
-            <a class="pf-pager-link pf-pager-link--next" href={href(`/people/${next.slug}/`)}>
-              <span class="pf-pager-label">Next</span>
-              {next.person.name}
-            </a>
-          )
-        }
-      </nav>
+        <a class="link-more" href={`${href('/people/')}#${personSlug(person.name)}`}>All people</a>
+      </p>
     </div>
   </section>
 </Base>
+
+<script>
+  // Arrow buttons for the people row: shown only when it overflows; each
+  // press scrolls by about one card; a button is disabled at its end.
+  const list = document.getElementById('pf-people');
+  const btns = document.querySelector<HTMLElement>('.pf-scroll-btns');
+  if (list && btns) {
+    const [back, fwd] = btns.querySelectorAll<HTMLButtonElement>('button');
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const update = () => {
+      const overflow = list.scrollWidth > list.clientWidth + 2;
+      btns.hidden = !overflow;
+      back.disabled = list.scrollLeft <= 12;
+      fwd.disabled = list.scrollLeft + list.clientWidth >= list.scrollWidth - 12;
+      list.classList.toggle('is-scrollable', overflow && !fwd.disabled);
+    };
+    btns.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!btn) return;
+      const card = list.querySelector('li');
+      const step = card ? card.getBoundingClientRect().width + 16 : list.clientWidth * 0.8;
+      list.scrollBy({ left: Number(btn.dataset.dir) * step, behavior: smooth ? 'smooth' : 'auto' });
+    });
+    list.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+</script>
 
 <style>
   /* ---- 1. Header ------------------------------------------------------ */
@@ -520,6 +579,40 @@ const groupId = `more-${personSlug(group)}`;
     box-shadow: 0 0 0 3px var(--color-surface);
   }
 
+  /* With logos: a square tile instead of the dot and the line. */
+  .pf-timeline--logos li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .pf-timeline--logos li::before {
+    content: none;
+  }
+
+  .pf-tile {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+    letter-spacing: -0.02em;
+  }
+
+  .pf-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
   .pf-entry-title {
     font-weight: 600;
   }
@@ -616,7 +709,55 @@ const groupId = `more-${personSlug(group)}`;
     }
   }
 
-  /* ---- 5. More people and pager --------------------------------------- */
+  /* ---- 5. More people ------------------------------------------------- */
+  .pf-more-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .pf-scroll-btns {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .pf-scroll-btns[hidden] {
+    display: none;
+  }
+
+  .pf-scroll {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 2px solid var(--color-primary-dark);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-primary-dark);
+    cursor: pointer;
+  }
+
+  .pf-scroll:disabled {
+    border-color: var(--color-border-strong);
+    color: var(--color-ink-muted);
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .pf-scroll:not(:disabled):hover {
+      background: var(--color-primary-dark);
+      color: var(--color-on-dark);
+    }
+  }
+
+  /* When the row scrolls, the last visible card fades out at the right edge:
+     a second hint that there is more. */
+  .pf-people.is-scrollable {
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+
   .pf-more {
     padding-block: var(--space-16);
     background: var(--color-plane);
@@ -630,6 +771,7 @@ const groupId = `more-${personSlug(group)}`;
     list-style: none;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-2);
   }
 
   .pf-people:focus-visible {
@@ -686,38 +828,8 @@ const groupId = `more-${personSlug(group)}`;
     }
   }
 
-  .pf-pager {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4) var(--space-8);
-    margin-top: var(--space-12);
-  }
-
-  .pf-pager-link {
-    display: flex;
-    flex-direction: column;
-    min-height: 2.75rem;
-    font-weight: 700;
-    color: var(--color-primary-dark);
-  }
-
-  .pf-pager-label {
-    font-weight: 400;
-    color: var(--color-text-muted);
-  }
-
-  .pf-pager-link--prev .pf-pager-label::before {
-    content: '← ' / '';
-  }
-
-  .pf-pager-link--next {
-    text-align: right;
-  }
-
-  .pf-pager-link--next .pf-pager-label::after {
-    content: ' →' / '';
+  .pf-all {
+    margin-top: var(--space-8);
   }
 
   @media (prefers-reduced-motion: reduce) {
