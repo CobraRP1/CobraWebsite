@@ -109,8 +109,11 @@ const profileOf = (group: string, person: (typeof populated)[number]['members'][
 </Base>
 
 <style>
-  /* Core Team: group picture reaching up into the hero; the heading is a
-     dark-blue label with green letters (≈ 7:1) on the picture's lower edge. */
+  /* Core Team: group picture reaching up into the hero; the heading sits on
+     the picture's lower edge in large green letters with a soft dark shadow.
+     Decided by the team on 2026-12-08: no label or outline. Known contrast
+     exception (green on the white part is below 3:1); the heading is also
+     a normal h2 for screen readers and in high-contrast mode. */
   .people-first {
     padding-top: 0;
   }
@@ -143,15 +146,13 @@ const profileOf = (group: string, person: (typeof populated)[number]['members'][
     translate: -50% 50%;
     width: max-content;
     max-width: 90%;
-    padding: 0.15em 0.6em;
-    border-radius: var(--radius-lg);
-    background: var(--color-dark);
     text-align: center;
     font-family: var(--font-display);
-    font-size: clamp(var(--text-3xl), 5vw, 3.75rem);
+    font-size: clamp(var(--text-4xl), 8vw, 6rem);
     font-weight: 700;
-    line-height: var(--leading-tight);
+    line-height: 1;
     color: var(--color-deco);
+    text-shadow: 0 0.05em 0.25em rgb(0 31 56 / 0.55), 0 0 0.06em rgb(0 31 56 / 0.5);
   }
 
   .group-intro {
@@ -236,7 +237,7 @@ const profileOf = (group: string, person: (typeof populated)[number]['members'][
     .photo-title {
       position: static;
       translate: none;
-      border: 2px solid CanvasText;
+      text-shadow: none;
     }
 
     .group-photo img {
