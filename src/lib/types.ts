@@ -171,6 +171,8 @@ export interface Person {
   url: string | null;
   email: string | null;
   bio: string | null;
+  /** Further links on the profile page (LinkedIn, Google Scholar …). */
+  links?: { label: string; url: string }[];
 }
 
 export interface PeopleGroup {

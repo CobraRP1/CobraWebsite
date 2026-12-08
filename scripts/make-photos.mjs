@@ -37,6 +37,8 @@ const PHOTOS = {
   'about-activities': 'local:public/assets/softlaunch-05.jpg',
   // Research, seminars and conferences: own photo of the soft launch.
   'research-seminars': 'local:public/assets/softlaunch-06.jpg',
+  // People page: group picture below the header (soft launch, no logos).
+  'people-hero': 'local:public/assets/softlaunch-04.jpg',
   // Research, pre-doc placements: one picture per university (round, decorative).
   'place-chicago': 'File:Swift Hall at the University of Chicago.jpg',
   'place-cambridge': 'File:The Backs - Cambridge (7195564782).jpg',

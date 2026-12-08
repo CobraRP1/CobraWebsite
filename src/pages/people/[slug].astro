@@ -1,0 +1,170 @@
+---
+/**
+ * Profile page of one person (everyone with a bio outside the advisory
+ * board): dark header with name, role and affiliation; the portrait reaches
+ * down into the white part beside the bio; then links (website, podcast,
+ * further links from people.yaml) and the person's papers from the paper
+ * files. Nothing here is written for the page: all texts come from the YAML.
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import PaperList from '../../components/PaperList.astro';
+import { profiles, publications, workingPapers, podcast } from '../../lib/content';
+import { href } from '../../lib/site';
+
+export function getStaticPaths() {
+  return profiles.map((p) => ({ params: { slug: p.slug }, props: p }));
+}
+
+const { person, group } = Astro.props as (typeof profiles)[number];
+
+const papers = [...publications, ...workingPapers].filter((p) => p.authors?.includes(person.name));
+const hostsPodcast = podcast.host?.name === person.name;
+const links = [
+  ...(person.url ? [{ label: 'Personal website', url: person.url, external: true }] : []),
+  ...(hostsPodcast ? [{ label: `Podcast: ${podcast.name}`, url: href('/media/podcast/'), external: false }] : []),
+  ...(person.links ?? []).map((l) => ({ ...l, external: true })),
+];
+const subtitle = [person.role, person.affiliation].filter(Boolean).join(' · ');
+const initials = person.name
+  .split(/\s+/)
+  .map((part) => part[0])
+  .slice(0, 2)
+  .join('')
+  .toUpperCase();
+---
+
+<Base title={person.name} description={subtitle || undefined} crumb={person.name}>
+  <PageHero title={person.name} label={group} lede={subtitle || null} overlap />
+
+  <section class="section pull-up profile" aria-label={`About ${person.name}`}>
+    <div class="container profile-grid">
+      <div class="profile-portrait pull-up-card">
+        {
+          person.photo ? (
+            /* alt="": the name is the page heading. */
+            <img src={href(person.photo)} width="360" height="360" alt="" />
+          ) : (
+            <span class="initials" aria-hidden="true">
+              {initials}
+            </span>
+          )
+        }
+      </div>
+
+      <div class="profile-text">
+        {person.bio && <p class="bio">{person.bio}</p>}
+
+        {
+          (links.length > 0 || person.email) && (
+            <div class="profile-links">
+              <h2 class="chapter-label">Links</h2>
+              <ul>
+                {links.map((l) => (
+                  <li>
+                    <a class="link-more" href={l.url} rel={l.external ? 'noopener' : undefined}>
+                      {l.label}
+                      {l.external && <span class="visually-hidden"> (external site)</span>}
+                    </a>
+                  </li>
+                ))}
+                {person.email && (
+                  <li>
+                    <a href={`mailto:${person.email}`}>{person.email}</a>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )
+        }
+
+        <p class="back">
+          <a class="link-more" href={href('/people/')}>All people</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {
+    papers.length > 0 && (
+      <section class="chapter chapter--plane edge-arch" aria-labelledby="papers-title">
+        <div class="container">
+          <h2 class="section-title" id="papers-title">Research</h2>
+          <PaperList papers={papers} />
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .profile {
+    padding-top: 0;
+  }
+
+  /* Mobile first: portrait (reaching into the header), then the text; from
+     56.25em the portrait on the left, the text beside it. */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .profile-portrait {
+    width: 11rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 6px solid var(--color-surface);
+    background: var(--color-plane-2);
+    display: grid;
+    place-items: center;
+  }
+
+  .profile-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .initials {
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .bio {
+    max-width: var(--prose-width);
+    font-size: var(--text-lg);
+  }
+
+  .profile-links {
+    margin-top: var(--space-8);
+  }
+
+  .profile-links ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-8);
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 56.25em) {
+    .profile-grid {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+
+    .profile-portrait {
+      width: 16rem;
+    }
+
+    .profile-text {
+      padding-top: var(--space-12);
+    }
+  }
+
+  .back {
+    margin-top: var(--space-8);
+  }
+</style>

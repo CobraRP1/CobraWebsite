@@ -1,56 +1,75 @@
 ---
 /**
  * People. Order of the page:
- *   dark hero with a cluster of round portraits (decorative; the names follow)
+ *   dark hero (title, intro)
+ *   -> the first group starts with a wide group picture reaching up into the
+ *      hero; its heading sits on the picture in green, the cards follow
  *   -> one section per group, alternating white, mild green and light blue,
- *      each with an arched top. The advisory board is a compact grid.
+ *      each with an arched top. "Read more" leads to the profile page; the
+ *      advisory board is a compact grid with links to the members' websites.
  * Texts and people come from src/data/people.yaml.
  */
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import PersonCard from '../components/PersonCard.astro';
 import Placeholder from '../components/Placeholder.astro';
-import { people, pageMeta } from '../lib/content';
+import { people, pageMeta, compactGroups, personSlug } from '../lib/content';
+import { href } from '../lib/site';
 
 const meta = pageMeta('/people/');
 
 // Only render groups that actually have members — an empty group heading would
 // imply the center has none of that role, which we don't know.
 const populated = people.groups.filter((g) => g.members.length > 0);
-
-// The advisory board is a compact list (name – affiliation – field), not bio cards.
-const isCompact = (title: string) => title === 'Academic Advisory Board';
-
-// Hero portraits: the first ten people with a photo, in page order.
-const faces = populated
-  .flatMap((g) => g.members)
-  .map((p) => p.photo)
-  .filter((p): p is string => Boolean(p))
-  .slice(0, 10);
+const isCompact = (title: string) => compactGroups.includes(title);
 
 // Background per group: white, mild green, light blue, in turn.
 const tones = ['', 'chapter--plane', 'chapter--band'];
 const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Columns by group size, so no one stands alone in a row: 2 -> 2, 3 -> 3,
+// 4 -> 2 then 4, more -> as many as fit.
+const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--many');
 ---
 
 <Base title={meta.title} description={meta.description}>
-  <PageHero title={meta.heading ?? meta.title} lede={people.intro} faces={faces} />
+  <PageHero title={meta.heading ?? meta.title} lede={people.intro} overlap />
 
   {
     populated.length > 0 ? (
       populated.map((group, i) => (
         <section
-          class:list={['chapter', { 'edge-arch': i > 0 }, tones[i % tones.length], { 'people-first': i === 0 }]}
+          class:list={['chapter', { 'edge-arch': i > 0, 'pull-up people-first': i === 0 }, tones[i % tones.length]]}
           aria-labelledby={`${slug(group.title)}-title`}
         >
           <div class="container">
-            <h2 class="section-title" id={`${slug(group.title)}-title`}>{group.title}</h2>
-            {/* The old group pictures (with names burned in) are no longer shown:
-                single portraits are cut from them (scripts/make-portraits.mjs). */}
+            {i === 0 ? (
+              /* Group picture (decorative: people at the soft launch); the
+                 heading of the first group sits on its dark lower edge. */
+              <div class="group-photo pull-up-card">
+                <img src={href('/assets/photos/people-hero.jpg')} width="1280" height="800" alt="" />
+                <h2 class="photo-title" id={`${slug(group.title)}-title`}>
+                  {group.title}
+                  <svg class="swash" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M4 10 C 50 3, 90 14, 130 8 S 200 3, 236 9" />
+                  </svg>
+                </h2>
+              </div>
+            ) : (
+              <h2 class="section-title" id={`${slug(group.title)}-title`}>{group.title}</h2>
+            )}
             {group.intro && <p class="group-intro prose">{group.intro}</p>}
-            <div class:list={['people-grid', { 'is-compact': isCompact(group.title) }]}>
+            <div
+              class:list={[
+                'people-grid',
+                isCompact(group.title) ? 'is-compact' : sizeClass(group.members.length),
+              ]}
+            >
               {group.members.map((person) => (
-                <PersonCard person={person} compact={isCompact(group.title)} />
+                <PersonCard
+                  person={person}
+                  compact={isCompact(group.title)}
+                  profile={!isCompact(group.title) && person.bio ? `/people/${personSlug(person.name)}/` : null}
+                />
               ))}
             </div>
           </div>
@@ -67,23 +86,147 @@ const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').
 </Base>
 
 <style>
+  /* Group picture: wide band reaching up into the hero. A dark-blue fade at
+     the bottom carries the green heading (green on dark blue ≈ 7:1). */
+  .group-photo {
+    position: relative;
+    margin-bottom: var(--space-12);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .group-photo::after {
+    content: '';
+    position: absolute;
+    inset: 40% 0 0 0;
+    background: linear-gradient(to bottom, transparent, var(--color-dark) 85%);
+  }
+
+  .group-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: 50% 75%;
+    border-radius: var(--radius-lg);
+  }
+
+  @media (min-width: 56.25em) {
+    .group-photo img {
+      aspect-ratio: 21 / 8;
+    }
+  }
+
+  .photo-title {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: var(--space-4);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 90%;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    color: var(--color-deco);
+  }
+
+  .swash {
+    display: block;
+    width: 110%;
+    height: 0.6em;
+    margin: 0.1em -5% 0;
+    overflow: visible;
+  }
+
+  .swash path {
+    fill: none;
+    stroke: var(--color-deco);
+    stroke-width: 3;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (min-width: 56.25em) {
+    .photo-title {
+      bottom: var(--space-8);
+      font-size: var(--text-4xl);
+    }
+  }
+
+  .people-first {
+    padding-top: 0;
+  }
+
+  @media (forced-colors: active) {
+    .group-photo::after {
+      display: none;
+    }
+
+    .photo-title {
+      position: static;
+      transform: none;
+      color: CanvasText;
+    }
+
+    .group-photo img,
+    .swash {
+      display: none;
+    }
+  }
+
   .group-intro {
     margin-top: calc(-1 * var(--space-4));
     margin-bottom: var(--space-8);
     font-size: var(--text-lg);
   }
 
-  /* Mobile first: one person per row; as many columns as fit (≥ 15rem each).
-     Advisory board: smaller cards, two per row already on phones. */
+  /* Mobile first: one person per row (compact rows). From 40em columns by
+     group size; the advisory board has smaller cards, two per row on phones. */
   .people-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
   }
 
   @media (min-width: 40em) {
     .people-grid {
       gap: var(--space-12) var(--space-8);
+    }
+
+    .people-grid--2,
+    .people-grid--4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .people-grid--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .people-grid--many {
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    }
+  }
+
+  @media (min-width: 56.25em) {
+    /* Cards keep the same width in every group (at most 18rem). */
+    .people-grid--4 {
+      grid-template-columns: repeat(4, minmax(0, 18rem));
+    }
+
+    .people-grid--1 {
+      grid-template-columns: minmax(0, 18rem);
+    }
+
+    .people-grid--2 {
+      grid-template-columns: repeat(2, minmax(0, 18rem));
+    }
+
+    .people-grid--3 {
+      grid-template-columns: repeat(3, minmax(0, 18rem));
     }
   }
 

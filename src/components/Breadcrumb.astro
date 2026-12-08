@@ -12,9 +12,11 @@ interface Props {
   /** Path of the page, e.g. '/media/podcast/'. */
   path: string;
   lang?: string;
+  /** Label of the current page when site.yaml does not know it (profile pages). */
+  current?: string;
 }
 
-const { path, lang } = Astro.props;
+const { path, lang, current } = Astro.props;
 
 const known = [
   ...site.nav,
@@ -23,7 +25,9 @@ const known = [
   ...site.legalNav,
 ];
 const labelFor = (p: string) =>
-  known.find((item) => item.path === p) ?? (site.pages?.[p] ? { label: site.pages[p].title, lang: undefined } : undefined);
+  known.find((item) => item.path === p) ??
+  (site.pages?.[p] ? { label: site.pages[p].title, lang: undefined } : undefined) ??
+  (p === path && current ? { label: current, lang: undefined } : undefined);
 
 // '/media/podcast/' -> ['/media/', '/media/podcast/']
 const parts = path.split('/').filter(Boolean);

@@ -65,6 +65,24 @@ export const podcast = load<Podcast>('podcast');
 export const podcastFeed = podcastFeedJson as PodcastFeed;
 
 /** Title / heading / description of a page from site.yaml `pages:` (by path). */
+/** URL part of a person's profile page: "Juan Carlos Suárez Serrato" -> "juan-carlos-suarez-serrato". */
+export function personSlug(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** Groups whose members get no profile page (compact list, own websites linked). */
+export const compactGroups = ['Academic Advisory Board'];
+
+/** People with a profile page: everyone with a bio outside the compact groups. */
+export const profiles = people.groups
+  .filter((g) => !compactGroups.includes(g.title))
+  .flatMap((g) => g.members.filter((p) => p.bio).map((person) => ({ person, group: g.title, slug: personSlug(person.name) })));
+
 export function pageMeta(path: string) {
   const meta = site.pages?.[path];
   if (!meta) throw new Error(`site.yaml: no pages entry for ${path}`);

@@ -15,9 +15,11 @@ interface Props {
   lang?: 'en' | 'de';
   /** false = page is left out of the site search index (search page, 404). */
   searchable?: boolean;
+  /** Breadcrumb label of this page when site.yaml does not list it. */
+  crumb?: string;
 }
 
-const { title, description, lang = 'en', searchable = true } = Astro.props;
+const { title, description, lang = 'en', searchable = true, crumb } = Astro.props;
 // "Continue exploring" block, if site.yaml lists related pages for this path.
 const pageKey = ('/' + Astro.url.pathname.slice(import.meta.env.BASE_URL.length)).replaceAll('//', '/');
 const related = site.pages?.[pageKey]?.related ?? [];
@@ -93,7 +95,7 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
     <a class="skip-link" href="#main" lang={chromeLang}>Skip to content</a>
     <Nav lang={chromeLang} />
     <main id="main" tabindex="-1" data-pagefind-body={searchable ? '' : undefined}>
-      <Breadcrumb path={pageKey} lang={chromeLang} />
+      <Breadcrumb path={pageKey} lang={chromeLang} current={crumb} />
       <slot />
       <RelatedPages related={related} underContact={pageKey !== '/contact/'} />
     </main>

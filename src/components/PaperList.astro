@@ -1,0 +1,112 @@
+---
+/**
+ * Papers as rows like the podcast episodes: decorative picture left (on top on
+ * small phones), journal and year, title (linked), authors and two lines on
+ * what the paper asks. The two lines are the centre's own insight text, never
+ * an abstract. Used on /research/ and on the people's profile pages.
+ */
+import type { Paper } from '../lib/types';
+import { href } from '../lib/site';
+
+interface Props {
+  papers: Paper[];
+  /** Heading level of the paper titles. */
+  headingLevel?: 2 | 3;
+}
+
+const { papers, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const paperLink = (p: Paper) => p.link ?? (p.doi ? `https://doi.org/${p.doi}` : null);
+---
+
+<ul class="paper-list">
+  {
+    papers.map((paper) => (
+      <li class="paper">
+        {paper.image && <img class="paper-img" src={href(paper.image)} width="640" height="400" alt="" loading="lazy" />}
+        <div class="paper-text">
+          <p class="paper-meta muted">{[paper.outlet, paper.year].filter(Boolean).join(', ')}</p>
+          <Heading class="paper-title">
+            {paperLink(paper) ? <a href={paperLink(paper)!} rel="noopener">{paper.title}</a> : paper.title}
+          </Heading>
+          {paper.authors?.length > 0 && <p class="paper-authors">{paper.authors.join(', ')}</p>}
+          {paper.insight?.question && <p class="paper-teaser">{paper.insight.question}</p>}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* Publications: rows like the podcast episodes — 2px rule on top,
+     picture left (on top on small phones), text right. */
+  .paper-list {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-12);
+  }
+
+  .paper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+    border-top: 2px solid var(--color-primary-dark);
+  }
+
+  @media (min-width: 32.5em) {
+    .paper {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--space-6);
+    }
+  }
+
+  @media (min-width: 56.25em) {
+    .paper {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+  }
+
+  .paper-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .paper-authors {
+    margin-top: var(--space-2);
+  }
+
+  .paper-teaser {
+    margin-top: var(--space-3);
+    max-width: var(--prose-width);
+    color: var(--color-text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .paper-title {
+    margin-top: var(--space-1);
+    font-size: var(--text-lg);
+    line-height: var(--leading-tight);
+  }
+
+  .paper-title a {
+    color: var(--color-primary-dark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (hover: hover) {
+    .paper-title a:hover {
+      text-decoration-color: var(--color-deco);
+    }
+  }
+</style>
