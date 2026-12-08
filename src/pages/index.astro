@@ -263,8 +263,15 @@ const faces = people.groups
         )
       }
 
-      <div class="spot-head spot-head--events">
-        <h2 class="section-title">Upcoming</h2>
+    </div>
+  </section>
+
+  {/* Upcoming on its own mild-green plane; it runs on under the top of the
+      "Get in touch" card that follows (see .upcoming). */}
+  <section class="chapter chapter--plane edge-arch upcoming" aria-labelledby="up-title">
+    <div class="container">
+      <div class="spot-head">
+        <h2 class="section-title" id="up-title">Upcoming</h2>
         <a class="link-more" href={href('/events/')}>All events</a>
       </div>
       {
@@ -562,8 +569,12 @@ const faces = people.groups
   }
 
   /* ---- Spotlight ---- */
-  .spotlight {
-    padding-bottom: var(--space-16);
+  /* The green plane continues 4rem under the contact card (the footer's
+     contact band has z-index 1 and is pulled up by the negative margin). */
+  .upcoming {
+    --under-contact: 4rem;
+    padding-bottom: calc(var(--space-16) + var(--under-contact));
+    margin-bottom: calc(-1 * (var(--under-contact) + var(--space-8)));
   }
 
   .spot-head {
@@ -574,9 +585,6 @@ const faces = people.groups
     gap: var(--space-2) var(--space-6);
   }
 
-  .spot-head--events {
-    margin-top: var(--space-16);
-  }
 
   /* Mobile first: one column. From 56.25em: large card left (two rows),
      small cards right. */
