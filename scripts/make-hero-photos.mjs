@@ -39,34 +39,23 @@ const mark = (x, y, r = 22) =>
   `<circle cx="${x}" cy="${y}" r="${r * 0.45}" fill="${G}" stroke="${W}" stroke-width="4"/>`;
 const f = (n) => n.toFixed(1);
 
+// Real magnifying lenses: [centre x, centre y, radius, zoom] in 1200 × 800.
+const LENSES = {
+  'area-taxation': [452, 452, 128, 1.9],
+};
+
 const OVERLAYS = {
-  // Taxation & Transparency: a rate dial in the sky beside the glass facade:
-  // a scale ring with ticks (every 2.5 %), a green outer arc (one rate) and a
-  // shorter white inner arc (a lower one), the end of the green arc marked.
+  // Taxation & Transparency: a real magnifying glass over the glass facade
+  // (the enlarged view is made by LENSES below); here its rim and handle.
   'area-taxation': (() => {
-    const [cx, cy] = [268, 292];
-    const at = (r, pct) => {
-      const a = ((pct * 360 - 90) * Math.PI) / 180;
-      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-    };
-    const arc = (r, pct) => {
-      const [x, y] = at(r, pct);
-      return `M${cx} ${cy - r} A ${r} ${r} 0 ${pct > 0.5 ? 1 : 0} 1 ${f(x)} ${f(y)}`;
-    };
-    let ticks = '';
-    for (let k = 0; k < 40; k++) {
-      const major = k % 4 === 0;
-      const [x0, y0] = at(170, k / 40), [x1, y1] = at(major ? 190 : 180, k / 40);
-      ticks += line(`M${f(x0)} ${f(y0)} L${f(x1)} ${f(y1)}`, major ? 3 : 1.5, W, 'opacity="0.9"');
-    }
-    const [ex, ey] = at(150, 0.3);
-    return `<circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="${W}" stroke-width="2" opacity="0.7"/>` +
-      `<circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="${W}" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round" opacity="0.8"/>` +
-      ticks +
-      `<path d="${arc(150, 0.3)}" fill="none" stroke="${G}" stroke-width="16"/>` +
-      `<path d="${arc(124, 0.18)}" fill="none" stroke="${W}" stroke-width="8"/>` +
-      mark(f(ex), f(ey), 20) +
-      `<circle cx="${cx}" cy="${cy}" r="6" fill="${G}"/>`;
+    const [cx, cy, r] = LENSES['area-taxation'];
+    const [hx, hy] = [cx + r * 0.72, cy + r * 0.72];
+    return `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="none" stroke="${G}" stroke-width="7"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="${r - 4}" fill="none" stroke="${W}" stroke-width="2" opacity="0.9"/>` +
+      line(`M${f(cx - r * 0.62)} ${f(cy - r * 0.42)} A ${r * 0.75} ${r * 0.75} 0 0 1 ${f(cx - r * 0.2)} ${f(cy - r * 0.72)}`, 4, W) +
+      line(`M${f(hx + 4)} ${f(hy + 4)} L${f(hx + 26)} ${f(hy + 26)}`, 18) +
+      line(`M${f(hx + 30)} ${f(hy + 30)} L${f(hx + 120)} ${f(hy + 120)}`, 16, NAVY) +
+      line(`M${f(hx + 36)} ${f(hy + 30)} L${f(hx + 122)} ${f(hy + 116)}`, 2.5, W);
   })(),
   // ESG: a turning arrow around the rotor of the big turbine, with a dotted
   // ring outside it.
@@ -84,67 +73,56 @@ const OVERLAYS = {
       ring(f(sx), f(sy));
   })(),
   // Financial markets: an event study in the sky above the stock exchange:
-  // slim candles along the roofline, a smooth moving average, and a dashed
-  // event line after which prices move up.
+  // candles along the roofline (kept clear of the top edge, which the
+  // headers and cards crop), a moving average, and a dashed event line
+  // after which prices move up.
   'area-markets': (() => {
     let out = '';
     const closes = [];
-    for (let i = 0; i < 8; i++) {
-      const x = 180 + 46 * i;
+    for (let i = 0; i < 6; i++) {
+      const x = 170 + 60 * i;
       const roof = 340 - 0.6 * (x - 200);
-      const after = i >= 4;
-      const base = roof - 52 - (after ? (i - 3) * 5 : 0);
-      const up = after ? i !== 6 : i % 2 === 0;
-      const [open, close] = up ? [base + 6, base - (after ? 34 : 20)] : [base - 24, base - 4];
+      const after = i >= 3;
+      const base = roof - 38 - (after ? (i - 2) * 6 : 0);
+      const up = after || i === 1;
+      const [open, close] = up ? [base + 8, base - (after ? 44 : 26)] : [base - 26, base - 2];
       const top = Math.min(open, close), h = Math.abs(open - close);
-      out += line(`M${x} ${f(top - 16)} V${f(top + h + 14)}`, 2, W);
-      out += `<rect x="${x - 9}" y="${f(top)}" width="18" height="${f(h)}" rx="2" fill="${up ? G : 'rgb(255 255 255 / 0.15)'}" stroke="${up ? G : W}" stroke-width="2.5"/>`;
+      out += line(`M${x} ${f(top - 20)} V${f(top + h + 18)}`, 4, W);
+      out += `<rect x="${x - 15}" y="${f(top)}" width="30" height="${f(h)}" rx="4" fill="${up ? G : 'rgb(255 255 255 / 0.25)'}" stroke="${up ? G : W}" stroke-width="4"/>`;
       closes.push([x, close]);
     }
-    // Moving average: a smooth curve a little above the closes.
-    const ma = closes.map(([x, y], i, a) => [x, (a[Math.max(0, i - 1)][1] + y + a[Math.min(a.length - 1, i + 1)][1]) / 3 - 26]);
+    const ma = closes.map(([x, y], i, a) => [x, (a[Math.max(0, i - 1)][1] + y + a[Math.min(a.length - 1, i + 1)][1]) / 3 - 30]);
     let d = `M${ma[0][0]} ${f(ma[0][1])}`;
     for (let i = 1; i < ma.length; i++) {
       const [x0, y0] = ma[i - 1], [x1, y1] = ma[i];
-      d += ` C${f(x0 + 18)} ${f(y0)} ${f(x1 - 18)} ${f(y1)} ${x1} ${f(y1)}`;
+      d += ` C${f(x0 + 24)} ${f(y0)} ${f(x1 - 24)} ${f(y1)} ${x1} ${f(y1)}`;
     }
-    const ex = 180 + 46 * 3.5;
-    return line(`M${f(ex)} 40 V${f(340 - 0.6 * (ex - 200) - 8)}`, 2, W, 'stroke-dasharray="3 8"') +
-      out + line(d, 2.5, W, 'opacity="0.95"') + mark(f(ex), 40, 16);
+    const ex = 170 + 60 * 2.5;
+    return line(`M${f(ex)} 70 V${f(340 - 0.6 * (ex - 200) - 10)}`, 3, W, 'stroke-dasharray="4 10"') +
+      out + line(d, 4, W) + mark(f(ex), 70, 20);
   })(),
-  // Multinational firms: a network of routes over the container yard:
-  // ringed hubs, thin white arcs between them, one green route with an arrow.
+  // Multinational firms: the container on the handler is being scanned
+  // (as at a border): green corner brackets around it, a light scan band
+  // with a bright scan line.
   'area-multinational': (() => {
-    const hubs = { a: [118, 170], b: [400, 128], c: [760, 64], d: [1052, 128], e: [960, 30] };
-    const arcPath = (p, q, k = 0.28) => {
-      const [mx, my] = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-      const lift = Math.hypot(q[0] - p[0], q[1] - p[1]) * k;
-      return [`M${p[0]} ${p[1]} Q ${f(mx)} ${f(my - lift)} ${q[0]} ${q[1]}`, [mx, my - lift]];
-    };
-    let out = '';
-    for (const [u, v] of [['a', 'b'], ['b', 'c'], ['a', 'c'], ['c', 'd'], ['b', 'e'], ['c', 'e'], ['e', 'd']]) {
-      out += line(arcPath(hubs[u], hubs[v])[0], 2, W, 'opacity="0.85"');
-    }
-    const [main, ctrl] = arcPath(hubs.a, hubs.d, 0.22);
-    const [qx, qy] = hubs.d;
-    const n = Math.hypot(qx - ctrl[0], qy - ctrl[1]);
-    const [tx, ty] = [(qx - ctrl[0]) / n, (qy - ctrl[1]) / n], [px, py] = [-ty, tx];
-    const head = `M${f(qx - tx * 24 + px * 13)} ${f(qy - ty * 24 + py * 13)} L${qx} ${qy} L${f(qx - tx * 24 - px * 13)} ${f(qy - ty * 24 - py * 13)}`;
-    return out + line(main, 5) + line(head, 5) +
-      Object.entries(hubs).map(([k, [x, y]]) => (k === 'a' ? mark(x, y, 18) : ring(x, y, 7, 3.5))).join('');
+    const [x0, y0, x1, y1] = [432, 196, 874, 334];
+    const c = 44;
+    const corners = `M${x0} ${y0 + c} V${y0} H${x0 + c} M${x1 - c} ${y0} H${x1} V${y0 + c} M${x1} ${y1 - c} V${y1} H${x1 - c} M${x0 + c} ${y1} H${x0} V${y1 - c}`;
+    const sx = 690;
+    return `<defs><linearGradient id="scan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${W}" stop-opacity="0"/><stop offset="1" stop-color="${W}" stop-opacity="0.38"/></linearGradient></defs>` +
+      `<rect x="${x0 + 8}" y="${y0 + 8}" width="${sx - x0 - 8}" height="${y1 - y0 - 16}" fill="url(#scan)"/>` +
+      line(`M${sx} ${y0 + 8} V${y1 - 8}`, 5) + line(`M${sx} ${y0 + 8} V${y1 - 8}`, 1.5, W) +
+      line(corners, 7, NAVY) + line(corners, 4) +
+      mark(x1, y0, 16);
   })(),
-  // Corporate governance: a balance (checks and accountability) hanging from
-  // the ceiling rod above the table.
+  // Corporate governance: the board around the table: a ring on every chair,
+  // each linked to the chair at the head of the table (marked).
   'area-governance': (() => {
-    const beamY = 132, [l, r] = [462, 728], panY = 222;
-    const pan = (x) =>
-      line(`M${x} ${beamY} L${x - 46} ${panY} M${x} ${beamY} L${x + 46} ${panY}`, 2.5, NAVY) +
-      `<path d="M${x - 54} ${panY} Q ${x} ${panY + 40} ${x + 54} ${panY} Z" fill="${G}" fill-opacity="0.35" stroke="${G}" stroke-width="5" stroke-linejoin="round"/>`;
-    return line(`M595 ${beamY - 34} L595 ${beamY}`, 3, NAVY) +
-      line(`M${l} ${beamY} L${r} ${beamY}`, 6, NAVY) +
-      line(`M${l} ${beamY} L${r} ${beamY}`, 2, G) +
-      `<path d="M581 ${beamY + 18} L595 ${beamY - 2} L609 ${beamY + 18} Z" fill="${NAVY}"/>` +
-      pan(l) + pan(r) + mark(595, beamY - 40, 16);
+    const head = [590, 410];
+    const seats = [[412, 470], [590, 496], [768, 468], [452, 452], [472, 440], [490, 431], [505, 424], [518, 418],
+      [728, 454], [710, 444], [694, 436], [682, 428], [671, 421]];
+    return seats.map(([x, y]) => line(`M${x} ${y} L${head[0]} ${head[1]}`, 2, W, 'opacity="0.9"')).join('') +
+      seats.map(([x, y]) => ring(x, y, 7, 3.5)).join('') + mark(head[0], head[1], 18);
   })(),
 };
 
@@ -176,7 +154,23 @@ for (const p of PHOTOS) {
       const h = Math.round((w * 2) / 3);
       const base = await sharp(src).rotate().resize({ width: w, height: h, fit: 'cover' }).toBuffer();
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 1200 800">${OVERLAYS[p.name] ?? ''}</svg>`;
-      img = sharp(base).composite([{ input: Buffer.from(svg) }]);
+      const layers = [];
+      if (LENSES[p.name]) {
+        // Enlarged circle of the photo itself, with a soft shadow under it.
+        const k = w / 1200;
+        const [cx, cy, r, zoom] = LENSES[p.name].map((v, i) => (i < 3 ? Math.round(v * k) : v));
+        const side = Math.round((2 * r) / zoom);
+        const zoomed = await sharp(base)
+          .extract({ left: Math.round(cx - side / 2), top: Math.round(cy - side / 2), width: side, height: side })
+          .resize(2 * r, 2 * r)
+          .modulate({ brightness: 1.08 })
+          .composite([{ input: Buffer.from(`<svg width="${2 * r}" height="${2 * r}"><circle cx="${r}" cy="${r}" r="${r}"/></svg>`), blend: 'dest-in' }])
+          .png()
+          .toBuffer();
+        layers.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><filter id="b"><feGaussianBlur stdDeviation="${12 * k}"/></filter></defs><circle cx="${cx + 8 * k}" cy="${cy + 14 * k}" r="${r + 6 * k}" fill="#001a30" opacity="0.55" filter="url(#b)"/></svg>`) });
+        layers.push({ input: zoomed, left: cx - r, top: cy - r });
+      }
+      img = sharp(base).composite([...layers, { input: Buffer.from(svg) }]);
     } else {
       img = sharp(src).resize({ width: w });
     }

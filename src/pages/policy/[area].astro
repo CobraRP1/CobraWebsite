@@ -50,10 +50,6 @@ const KINDS: Record<PolicyItem['kind'], string> = {
 };
 const photo = (key: string, w: number) => href(`/assets/photos/area-${key}-${w}.jpg`);
 const others = policy.areas.filter((a) => a.slug !== area.slug);
-// Horizontal focus of each header photo, so the drawn layer (scripts/
-// make-hero-photos.mjs) stays in view on narrow screens.
-const FOCUS: Record<string, string> = { taxation: '25%', esg: '55%', markets: '20%', multinational: '50%', governance: '12%' };
-const focus = `${FOCUS[area.photo] ?? '50%'} 15%`;
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -63,21 +59,24 @@ const initials = (name: string) =>
 ---
 
 <Base title={`${area.title} | Policy`} description={area.description} crumb={area.title}>
+  {/* Header: title and description on dark blue; the photo with its drawn
+     layer beside them (below on phones), uncovered so the drawing stays visible. */}
   <section class="ar-hero">
-    <img
-      class="ar-photo"
-      src={photo(area.photo, 1200)}
-      srcset={`${photo(area.photo, 1200)} 1200w, ${photo(area.photo, 2400)} 2400w`}
-      sizes="100vw"
-      width="2400"
-      height="1600"
-      alt={area.photoAlt}
-      style={`object-position: ${focus}`}
-    />
-    <div class="container ar-hero-inner">
-      <p class="ar-eyebrow">Policy area</p>
-      <h1>{area.title}</h1>
-      <p class="ar-lede">{area.description}</p>
+    <div class="container ar-hero-grid">
+      <div class="ar-hero-text">
+        <p class="ar-eyebrow">Policy area</p>
+        <h1>{area.title}</h1>
+        <p class="ar-lede">{area.description}</p>
+      </div>
+      <img
+        class="ar-photo"
+        src={photo(area.photo, 1200)}
+        srcset={`${photo(area.photo, 800)} 800w, ${photo(area.photo, 1200)} 1200w, ${photo(area.photo, 2400)} 2400w`}
+        sizes="(min-width: 56.25em) 55vw, 100vw"
+        width="1200"
+        height="800"
+        alt={area.photoAlt}
+      />
     </div>
   </section>
 
@@ -218,45 +217,32 @@ const initials = (name: string) =>
 </Base>
 
 <style>
-  /* ---- Header: photo with title (as on the Policy page) ---------------- */
+  /* ---- Header: text on dark blue, photo beside it ------------------- */
   .ar-hero {
-    position: relative;
-    display: grid;
-    align-items: end;
-    min-height: clamp(26rem, 64vh, 38rem);
-    overflow: hidden;
+    padding-block: var(--space-12) var(--space-16);
     background: var(--color-primary-darker);
     color: #ffffff;
   }
 
+  .ar-hero-grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  @media (min-width: 56.25em) {
+    .ar-hero-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-12);
+    }
+  }
+
   .ar-photo {
-    position: absolute;
-    inset: 0;
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
-    /* Keep the top (where the drawings are); the bottom sits under the text. */
-    object-position: 50% 15%;
-  }
-
-  /* Dark gradient from below: white text ≥ 4.5:1 even over a white sky. */
-  .ar-hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      rgb(0 31 56 / 0.94) 0%,
-      rgb(0 31 56 / 0.86) 45%,
-      rgb(0 31 56 / 0.62) 75%,
-      rgb(0 31 56 / 0.2) 100%
-    );
-  }
-
-  .ar-hero-inner {
-    position: relative;
-    z-index: 1;
-    padding-block: var(--space-16);
+    border-radius: 1.5rem;
   }
 
   .ar-eyebrow {
@@ -278,8 +264,7 @@ const initials = (name: string) =>
 
   .ar-hero h1 {
     margin-top: var(--space-2);
-    max-width: 16ch;
-    font-size: clamp(2.5rem, 6.5vw, 5rem);
+    font-size: clamp(2.5rem, 5.5vw, 4.25rem);
     line-height: 1.04;
     letter-spacing: -0.03em;
     color: #ffffff;
@@ -287,7 +272,7 @@ const initials = (name: string) =>
 
   .ar-lede {
     margin-top: var(--space-6);
-    max-width: 40rem;
+    max-width: 36rem;
     font-size: clamp(1.125rem, 2vw, 1.375rem);
     line-height: 1.45;
     color: #ffffff;
