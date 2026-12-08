@@ -73,6 +73,17 @@ Photos go in `public/assets/`. Resize to roughly 600×600 px before committing �
 5 MB camera file. Groups with no members are hidden automatically, so you can leave the empty
 ones in place.
 
+Everyone with a `bio` (except the advisory board) gets a profile page at
+`/people/<name>/` automatically; "Read more" on /people/ leads there. It shows the bio, the
+personal website, the podcast (for its host), the person's papers (matched by name in the
+paper files) and any further links:
+
+```yaml
+        links:
+          - { label: LinkedIn, url: https://... }
+          - { label: Google Scholar, url: https://... }
+```
+
 ## Add an event
 
 `src/data/events.yaml`. Upcoming vs. past is worked out from the date **at build time** — you
@@ -101,6 +112,11 @@ items:
   server. `recordings` stay external links — no embeds, ever (GDPR).
 - The split happens when the site is *built*. An event that has just passed still shows as
   upcoming until the next push. Any push (or a manual run from the Actions tab) refreshes it.
+- Recordings get a preview picture: add `preview: true` to a recording and run
+  `node scripts/fetch-event-thumbs.mjs` (saves YouTube's picture locally — visitors never load
+  anything from YouTube). Look at the picture first: no MBS logos or seals, no third-party
+  images. If it is not usable, set `preview: false` and `tile: Session I` (any short text):
+  the script draws a dark-blue tile with that text instead.
 
 ## Add a media mention ("In the News")
 
@@ -199,6 +215,27 @@ These apply to every edit, including design changes:
   (`imageSize()` from `src/lib/image-size.ts`).
 - German text gets `lang="de"` (whole page via `<Base lang="de">`, single words via the
   attribute).
+
+## Design guidelines (a common thread, not a rulebook)
+
+These keep the pages consistent so a design change can be made once and shows everywhere.
+Every page may deviate where it reads better — note the reason in a comment.
+
+- **Shared building blocks** live in `src/styles/global.css` (`.chapter`, `.chapter--plane`
+  mild green, `.chapter--band` light blue, `.edge-arch`, `.card-plane`, `.pull-up`,
+  `.photo-card-grid`, `.dot-list`, `.round-img`) and in components (`PageHero`,
+  `PaperList`, `PersonCard`, `ContactLine`, `RelatedPages`). Change them there, not per page.
+- **Areas:** white, mild green and light blue take turns; an arched top only where the colour
+  changes. Groups of items sit in white rounded boxes on the green.
+- **Grids:** no single item alone in a row on wide screens (use 2 + 2, 3 + 2 centred, or fixed
+  columns by count); links like "Read more" line up at the bottom of a row.
+- **Headings:** plain — dark blue, optionally the short green bar above. No outlines, shadows
+  or text on photos.
+- **Photos:** real people (team, events) in their own colours; topic pictures for papers in
+  their own colours; symbolic stock pictures with drawn green elements in the two-colour
+  look (`TONES`/`NATURAL` in `scripts/make-photos.mjs`).
+- **Page headers:** each page has its own `PageHero` variant (`backdrop`, `split`, `image`,
+  `light`, `overlap` with a card reaching in); avoid two pages with the same look.
 
 ---
 
@@ -310,4 +347,9 @@ Still open before the site should be publicised: the Impressum and Datenschutzer
   `OVERLAYS` if needed (canvas 1280 × 800; keep drawings between y 60 and 740 so the
   16:9 crop on the cards does not cut them), run the script, check, commit.
 - Which picture goes where: `story[].image` and `nav[].photo` in `src/data/site.yaml`.
-- Own photos of the center can replace these later (rights cleared first).
+- Own photos of the center can replace these later (rights cleared first). Own photos are
+  entries like `'name': 'local:public/assets/<file>.jpg'`.
+- Colours: `TONES[name]` picks other ends for the two-colour filter (e.g. `SOFT_BLUE`, a
+  darker pair for pictures behind white text), `NATURAL` keeps the original colours.
+  `CROPS[name]` cuts a part of the finished picture.
+- Run single pictures with `node scripts/make-photos.mjs name1 name2`.

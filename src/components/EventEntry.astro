@@ -6,6 +6,7 @@
  * - 'card' (default): white card, date column beside the text from 45em.
  */
 import ExtLink from './ExtLink.astro';
+import VideoLink from './VideoLink.astro';
 import type { EventItem } from '../lib/types';
 import { formatDate } from '../lib/content';
 import { imageSize } from '../lib/image-size';
@@ -54,16 +55,9 @@ const others = recordings.filter((r) => r !== lead);
       lead && (
         /* The first recording with a picture right under the title. Not an
            embedded player: a saved picture that links to YouTube. */
-        <a class="video video--lead" href={lead.url} rel="noopener">
-          <span class="video-media">
-            <img src={href(previewOf(lead)!)} width="960" height="540" alt="" loading="lazy" />
-            <span class="play" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="32" height="32"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-            </span>
-          </span>
-          <span class="video-title">{lead.label}</span>
-          <span class="video-cta">Watch on YouTube<span class="visually-hidden"> (video, external site)</span></span>
-        </a>
+        <div class="lead-video">
+          <VideoLink url={lead.url} label={lead.label} image={previewOf(lead)} size="lead" />
+        </div>
       )
     }
     {!feature && event.image && <img class="event-image" src={href(event.image)} {...imageSize(event.image)} alt={event.imageAlt ?? ''} loading="lazy" />}
@@ -97,18 +91,7 @@ const others = recordings.filter((r) => r !== lead);
           <ul class="video-grid">
               {others.map((r) => (
                 <li>
-                  <a class="video" href={r.url} rel="noopener">
-                    <span class:list={['video-media', { 'is-blank': !previewOf(r) }]}>
-                      {previewOf(r) && <img src={href(previewOf(r)!)} width="960" height="540" alt="" loading="lazy" />}
-                      <span class="play" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-                      </span>
-                    </span>
-                    <span class="video-title">
-                      {r.label}
-                      <span class="visually-hidden"> (video, external site)</span>
-                    </span>
-                  </a>
+                  <VideoLink url={r.url} label={r.label} image={previewOf(r)} />
                 </li>
               ))}
           </ul>
@@ -275,79 +258,14 @@ const others = recordings.filter((r) => r !== lead);
     font-size: var(--text-meta);
   }
 
-  /* Recordings: a big preview with a play symbol, the others as small
-     tiles (two per row, three from 56.25em). Each tile is one link; a tile
-     without a saved picture shows the dark blue with the play symbol. */
+  /* Recordings: the first big under the title (VideoLink 'lead'), the
+     others as rows below, two columns from 56.25em. */
   .recordings {
     margin-top: var(--space-8);
   }
 
-  .video {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    color: var(--color-primary-dark);
-    text-decoration: none;
-  }
-
-  .video-media {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--color-dark);
-  }
-
-  .video-media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .play {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    translate: -50% -50%;
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    background: var(--color-dark);
-    color: var(--color-on-dark);
-    border: 3px solid var(--color-on-dark);
-  }
-
-  .video--lead {
-    max-width: 40rem;
+  .lead-video {
     margin-block: var(--space-4) var(--space-2);
-  }
-
-  .video--lead .play {
-    width: 4.5rem;
-    height: 4.5rem;
-  }
-
-  .video-title {
-    font-weight: 700;
-    line-height: var(--leading-tight);
-  }
-
-  .video--lead .video-title {
-    font-size: var(--text-lg);
-  }
-
-  .video-cta,
-  .video-grid .video-title {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
-  }
-
-  .video-cta {
-    font-weight: 700;
   }
 
   /* More recordings: rows with a small preview left and the title right;
@@ -359,44 +277,10 @@ const others = recordings.filter((r) => r !== lead);
     margin-top: var(--space-3);
   }
 
-  .video-grid .video {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-4);
-  }
-
-  .video-grid .video-media {
-    flex: none;
-    width: 8rem;
-    border-radius: var(--radius);
-  }
-
-  /* Small previews: the play symbol in the corner, so it does not cover
-     the text of a drawn tile. */
-  .video-grid .play {
-    inset: auto 0.35rem 0.35rem auto;
-    translate: none;
-    width: 2rem;
-    height: 2rem;
-    border-width: 2px;
-  }
-
   @media (min-width: 56.25em) {
     .recordings .video-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--space-8);
-    }
-  }
-
-  @media (hover: hover) {
-    .video:hover .play {
-      background: var(--color-deco);
-      color: var(--color-primary-dark);
-    }
-
-    .video:hover .video-cta,
-    .video:hover .video-title {
-      text-decoration-color: var(--color-deco);
     }
   }
 

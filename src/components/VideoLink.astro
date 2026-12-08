@@ -1,0 +1,142 @@
+---
+/**
+ * A video as a link with a preview picture and a play symbol — never an
+ * embedded player, so the page makes no request to YouTube and nothing plays
+ * by itself. The picture is a locally saved file (or null: dark blue tile).
+ * - size 'lead': big preview, title and "Watch on YouTube" below
+ * - size 'row':  small preview left, title right (lists of recordings)
+ */
+import { href } from '../lib/site';
+
+interface Props {
+  url: string;
+  label: string;
+  image?: string | null;
+  size?: 'lead' | 'row';
+}
+
+const { url, label, image = null, size = 'row' } = Astro.props;
+const lead = size === 'lead';
+---
+
+<a class:list={['video', `video--${size}`]} href={url} rel="noopener">
+  <span class="video-media">
+    {image && <img src={href(image)} width="960" height="540" alt="" loading="lazy" />}
+    <span class="play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width={lead ? 32 : 24} height={lead ? 32 : 24}><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+    </span>
+  </span>
+  {
+    lead ? (
+      <>
+        <span class="video-title">{label}</span>
+        <span class="video-cta">
+          Watch on YouTube<span class="visually-hidden"> (video, external site)</span>
+        </span>
+      </>
+    ) : (
+      <span class="video-title">
+        {label}
+        <span class="visually-hidden"> (video, external site)</span>
+      </span>
+    )
+  }
+</a>
+
+<style>
+  .video {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: var(--color-primary-dark);
+    text-decoration: none;
+  }
+
+  .video-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-dark);
+  }
+
+  .video-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--color-dark);
+    color: var(--color-on-dark);
+    border: 3px solid var(--color-on-dark);
+  }
+
+  .video-title {
+    font-weight: 700;
+    line-height: var(--leading-tight);
+  }
+
+  .video--lead {
+    max-width: 40rem;
+  }
+
+  .video--lead .video-title {
+    font-size: var(--text-lg);
+  }
+
+  .video-cta,
+  .video--row .video-title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .video-cta {
+    font-weight: 700;
+  }
+
+  /* Row: small preview left, title right; the play symbol in the corner so
+     it does not cover the text of a drawn tile. */
+  .video--row {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .video--row .video-media {
+    flex: none;
+    width: 8rem;
+    border-radius: var(--radius);
+  }
+
+  .video--row .play {
+    inset: auto 0.35rem 0.35rem auto;
+    translate: none;
+    width: 2rem;
+    height: 2rem;
+    border-width: 2px;
+  }
+
+  @media (hover: hover) {
+    .video:hover .play {
+      background: var(--color-deco);
+      color: var(--color-primary-dark);
+    }
+
+    .video:hover .video-cta,
+    .video:hover .video-title {
+      text-decoration-color: var(--color-deco);
+    }
+  }
+</style>
