@@ -252,6 +252,46 @@ groups:
           Business Taxation at WHU – Otto Beisheim School of Management. Her research
           focuses on corporate taxation and tax transparency, studying how disclosure
           and regulation affect firms' tax planning and behavior.
+        # From her CV PDF (linked from her WHU page, undated), wording as there; years read
+        # from the rendered pages (the PDF's digits are not machine-readable as text).
+        # TODO(Cobra): Barbara Stage to confirm the selection before launch.
+        cv:
+          source: "https://www.whu.edu/fileadmin/CONTENT/whu.edu/2_Faculty___Research/2.6_Finance___Accounting_Group/CV_Barbara_Stage_2026.pdf"
+          sourceName: whu.edu
+          asOf: "2026-12-08"
+          undated: true
+          sections:
+            - title: Main appointment
+              entries:
+                - { title: "Assistant Professor of Financial Accounting and Business Taxation.", org: "WHU - Otto Beisheim School of Management", period: "8/2021 -" }
+            - title: Other appointments & affiliations
+              entries:
+                - { title: "Academic Co-Director", org: "Mannheim Center for Corporate Behavior and Regulation Analysis, COBRA", period: "2026 -" }
+                - { title: "Technical Expert", org: "International Monetary Fund (IMF) Fiscal Affairs Department (FAD)", period: "2024 -" }
+                - { title: "Board Member", org: "Leibniz Science Campus Mannheim Taxation", period: "2022 -" }
+                - { title: "Fellow", org: "Skatteforsk Centre for Tax Research, Norwegian University of Life Sciences, Norway", period: "2022 -" }
+                - { title: "Fellow", org: "TRR266 Accounting for Transparency", period: "2021 -" }
+                - { title: "Junior Research Associate", org: "Leibniz Centre for European Economic Research (ZEW)", period: "2021 -" }
+                - { title: "Fellow", org: "International Tax Observatory, Paris School of Economics", period: "2021 -" }
+            - title: Visiting
+              entries:
+                - { title: "Host: Becky Lester", org: "Stanford University, Stanford Graduate School of Business", period: "2/2026, 2/2023" }
+                - { title: "Host: Lisa De Simone", org: "The University of Texas at Austin", period: "2/2023" }
+                - { title: "Host: Elisa Casi", org: "NHH Bergen - Norwegian School of Economics", period: "3-4/2022" }
+            - title: Education
+              entries:
+                - { title: "Dr. rer. pol. (Ph.D. equivalent) (summa cum laude)", org: "University of Mannheim", period: "2021" }
+                - { title: "M.Sc. Business Administration", org: "University of Mannheim", period: "2016" }
+                - { title: "B.A. Philosophy & Economics", org: "University of Bayreuth", period: "2014" }
+            - title: Editorial board
+              entries:
+                - { title: "Editorial Board Member", org: "Journal of the American Taxation Association (JATA)", period: "2026 -" }
+            - title: Awards
+              entries:
+                - { title: "American Taxation Association (ATA) Meeting 2025 Outstanding Reviewer Award.", org: null, period: "2025" }
+                - { title: "Dissertation Award Karin-Islinger-Stiftung.", org: null, period: "2022" }
+                - { title: "MAFAT Young Researcher Award.", org: null, period: "2020" }
+                - { title: "PWC Masterthesis Award.", org: null, period: "2017" }
 
   - title: Post-Doctoral Researchers
     image: /assets/people-researchers.jpg
