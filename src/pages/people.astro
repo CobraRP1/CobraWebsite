@@ -81,21 +81,13 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
 </Base>
 
 <style>
-  /* Group picture: wide band reaching up into the hero. The heading sits in
-     the middle in large green letters on a dark-blue glow (green on the dark
-     blue ≈ 7:1); towards the edges the picture shows through. */
+  /* Group picture: wide band reaching up into the hero. The heading sits on
+     its lower edge, half on the picture and half on the white: large green
+     letters with a dark-blue outline, so they stay readable on both (green
+     against the dark-blue outline ≈ 7:1). */
   .group-photo {
     position: relative;
-    margin-bottom: var(--space-12);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-
-  .group-photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse 60% 55% at 50% 50%, rgb(0 48 86 / 0.95) 30%, rgb(0 48 86 / 0.75) 60%, rgb(0 48 86 / 0.2));
+    margin-bottom: calc(var(--space-12) + 2.5rem);
   }
 
   .group-photo img {
@@ -117,16 +109,20 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
   .photo-title {
     position: absolute;
     z-index: 1;
-    inset: 50% auto auto 50%;
-    translate: -50% -50%;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 50%;
     width: max-content;
     max-width: 90%;
     text-align: center;
     font-family: var(--font-display);
     font-size: clamp(var(--text-4xl), 7vw, 5.5rem);
     font-weight: 700;
-    line-height: var(--leading-tight);
+    line-height: 1;
     color: var(--color-deco);
+    -webkit-text-stroke: 0.07em var(--color-dark);
+    letter-spacing: 0.02em;
+    paint-order: stroke fill;
   }
 
   .people-first {
@@ -139,14 +135,11 @@ const sizeClass = (n: number) => (n <= 4 ? `people-grid--${n}` : 'people-grid--m
   }
 
   @media (forced-colors: active) {
-    .group-photo::after {
-      display: none;
-    }
-
     .photo-title {
       position: static;
       translate: none;
       color: CanvasText;
+      -webkit-text-stroke: 0;
     }
 
     .group-photo img {

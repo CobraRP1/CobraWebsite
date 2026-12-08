@@ -174,6 +174,7 @@ const TONES = {
   // Research page: the seminars picture in a soft, nearly neutral tone with
   // a light blue cast.
   'research-seminars': SOFT_BLUE,
+  'people-hero': SOFT_BLUE,
   // Paper pictures: original colours, no tone (see NATURAL below).
   'paper-communism': NATURAL,
   'paper-tax-shields': NATURAL,
