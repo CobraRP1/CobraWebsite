@@ -2,12 +2,12 @@
 /**
  * Research. Order of the page (white and mild green alternate, each new plane
  * with an arched top):
- *   dark hero, picture filling the right half (on top on phones)
- *   -> Research Insights (white): statement card reaching into the hero,
- *      then the insights carousel on a green card
+ *   dark hero with the title only; the picture fades softly into the blue
+ *   -> Research Insights (white): the intro as a card reaching into the
+ *      hero, then the insights carousel on a green card
  *   -> Research Support (green): three white cards
- *   -> Pre-Doctoral Program & Internships (white): two green cards, then the
- *      placements as round pictures joined by a dashed line
+ *   -> Pre-Doctoral Program & Internships (white): two green cards; the
+ *      placements as small round pictures inside the pre-doc card
  *   -> Seminars & Conferences (green): picture beside the text
  *   -> Publications (white): rows like the podcast episodes
  * All texts come from src/data/research.yaml and the paper files; section ids
@@ -24,20 +24,22 @@ const meta = pageMeta('/research/');
 const papers = [...publications, ...workingPapers];
 const insightPapers = papers.filter((p) => p.insight);
 const { support, predoc, seminars, publicationsBlurb } = research;
-const [lede, ...moreIntro] = research.intro;
 const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://doi.org/${p.doi}` : null);
 ---
 
 <Base title={meta.title} description={meta.description}>
-  <PageHero title={research.title} lede={lede} split={research.image} overlap={moreIntro.length > 0} />
+  <PageHero title={research.title} split={research.image} overlap={research.intro.length > 0} />
 
   <section class="section pull-up research-first" id="research-insights" aria-labelledby="insights-title">
     <div class="container">
       {
-        moreIntro.length > 0 && (
-          /* The second intro paragraph as a statement card reaching into the hero. */
+        research.intro.length > 0 && (
+          /* The intro as a card reaching into the hero (the hero keeps only
+             the title); the last paragraph set as a statement. */
           <div class="pull-up-card card-plane statement">
-            {moreIntro.map((paragraph) => <p>{paragraph}</p>)}
+            {research.intro.map((paragraph, i) => (
+              <p class:list={{ 'statement-key': i === research.intro.length - 1 && i > 0 }}>{paragraph}</p>
+            ))}
           </div>
         )
       }
@@ -86,6 +88,25 @@ const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://do
           <ul class="dot-list">
             {predoc.opportunities.map((o) => <li>{o}</li>)}
           </ul>
+
+          {
+            predoc.placements.length > 0 && (
+              /* Placements: small round pictures of the universities with
+                 name and field, side by side (pictures are decoration). */
+              <>
+                {predoc.placementsIntro && <p class="card-text placements-intro">{predoc.placementsIntro}</p>}
+                <ul class="placements">
+                  {predoc.placements.map((p) => (
+                    <li>
+                      {p.image && <img src={href(p.image)} width="160" height="160" alt="" loading="lazy" />}
+                      <span class="placement-name">{p.name}</span>
+                      {p.field && <span class="placement-field">{p.field}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )
+          }
         </article>
 
         <article class="card-plane">
@@ -99,26 +120,6 @@ const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://do
         </article>
       </div>
 
-      {
-        predoc.placements.length > 0 && (
-          /* Placements: round pictures of the universities joined by a dashed
-             line (decoration), name and field below. */
-          <div class="placements">
-            {predoc.placementsIntro && <p class="prose placements-intro">{predoc.placementsIntro}</p>}
-            <ul class="placement-path">
-              {predoc.placements.map((p) => (
-                <li>
-                  {p.image && <img class="round-img" src={href(p.image)} width="320" height="320" alt="" loading="lazy" />}
-                  <p>
-                    <span class="placement-name">{p.name}</span>
-                    {p.field && <span class="placement-field">{p.field}</span>}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
     </div>
   </section>
 
@@ -186,11 +187,25 @@ const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://do
 
   .statement p {
     max-width: 48rem;
+    font-size: var(--text-lg);
+  }
+
+  .statement p + p {
+    margin-top: var(--space-4);
+  }
+
+  .statement .statement-key {
     font-family: var(--font-display);
     font-size: var(--text-2xl);
     font-weight: 700;
     line-height: var(--leading-tight);
     color: var(--color-primary-dark);
+  }
+
+  @media (min-width: 56.25em) {
+    .statement {
+      padding: var(--space-12);
+    }
   }
 
   .section-intro {
@@ -239,7 +254,6 @@ const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://do
   @media (min-width: 56.25em) {
     .programs {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
     }
   }
 
@@ -247,82 +261,81 @@ const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://do
     margin-top: var(--space-6);
   }
 
-  /* Placements: mobile first a vertical path (pictures left, dashed line
-     between them); from 56.25em one row with the line running across. */
-  .placements {
-    margin-top: var(--space-12);
-  }
-
+  /* Placements inside the pre-doc card. Phones: one below the other, small
+     round picture left, name and field right. From 32.5em: side by side,
+     centred, at most three per row (five placements read 3 + 2). */
   .placements-intro {
-    font-size: var(--text-lg);
-  }
-
-  .placement-path {
-    display: grid;
-    gap: var(--space-6);
     margin-top: var(--space-8);
   }
 
-  .placement-path li {
-    position: relative;
-    display: flex;
-    align-items: center;
+  .placements {
+    display: grid;
     gap: var(--space-4);
+    margin-top: var(--space-6);
   }
 
-  .placement-path li:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    left: calc(5.5rem / 2 - 1px);
-    top: 5.5rem;
-    height: var(--space-6);
-    border-left: 2px dashed var(--color-primary-dark);
+  .placements li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--space-4);
+    align-content: center;
   }
 
-  .placement-path .round-img {
-    border: 4px solid var(--color-plane);
+  .placements li img {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .placements li > span {
+    grid-column: 2;
+    align-self: end;
+  }
+
+  .placements li > .placement-field {
+    align-self: start;
+  }
+
+  @media (min-width: 32.5em) {
+    .placements {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-6) var(--space-4);
+      max-width: calc(3 * 7.5rem + 2 * var(--space-4));
+      margin-inline: auto;
+    }
+
+    .placements li {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 7.5rem;
+      text-align: center;
+    }
+
+    .placement-name {
+      margin-top: var(--space-2);
+    }
+  }
+
+  .placements img {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--color-surface);
   }
 
   .placement-name {
-    display: block;
     font-weight: 700;
-    font-size: var(--text-lg);
     color: var(--color-primary-dark);
     line-height: var(--leading-tight);
   }
 
   .placement-field {
-    display: block;
     margin-top: var(--space-1);
     color: var(--color-text-muted);
-  }
-
-  @media (min-width: 40em) {
-    .placement-path li:not(:last-child)::before {
-      left: calc(8rem / 2 - 1px);
-      top: 8rem;
-    }
-  }
-
-  @media (min-width: 56.25em) {
-    .placement-path {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: var(--space-6);
-    }
-
-    .placement-path li {
-      flex-direction: column;
-      text-align: center;
-    }
-
-    .placement-path li:not(:last-child)::before {
-      left: calc(50% + 4rem);
-      right: calc(-50% + 4rem - var(--space-6));
-      top: calc(4rem - 1px);
-      height: 0;
-      border-left: 0;
-      border-top: 2px dashed var(--color-primary-dark);
-    }
   }
 
   .chapter-text .section-title {

@@ -1,6 +1,7 @@
 # Source and licence of each photo (made by scripts/make-photos.mjs)
 data.jpg	CC0	https://commons.wikimedia.org/wiki/File:Stockmarket.jpg
 research.jpg	CC0	https://commons.wikimedia.org/wiki/File:Uppsala_Library_(Unsplash).jpg
+research-hero.jpg	CC0	https://commons.wikimedia.org/wiki/File:Uppsala_Library_(Unsplash).jpg
 policy.jpg	CC0	https://commons.wikimedia.org/wiki/File:Reichstag_(28764267615).jpg
 business.jpg	CC0	https://commons.wikimedia.org/wiki/File:Skyline_Frankfurt_am_Main_2019.jpg
 media.jpg	CC0	https://commons.wikimedia.org/wiki/File:Person_reading_a_newspaper_(Unsplash).jpg
@@ -11,7 +12,7 @@ students.jpg	own photo (COBRA)	public/assets/event-summer-school.jpg
 about-activities.jpg	own photo (COBRA)	public/assets/softlaunch-05.jpg
 research-seminars.jpg	own photo (COBRA)	public/assets/softlaunch-06.jpg
 place-chicago.jpg	CC0	https://commons.wikimedia.org/wiki/File:Swift_Hall_at_the_University_of_Chicago.jpg
-place-cambridge.jpg	CC0	https://commons.wikimedia.org/wiki/File:Kings_college_chapel,_Cambridge_(Unsplash).jpg
+place-cambridge.jpg	CC0	https://commons.wikimedia.org/wiki/File:The_Backs_-_Cambridge_(7195564782).jpg
 place-unc.jpg	CC0	https://commons.wikimedia.org/wiki/File:Lecture_Hall_on_the_Quad_at_UNC_Chapel_Hill,_North_Carolina_(Howell_Hall).jpg
 place-lbs.jpg	CC0	https://commons.wikimedia.org/wiki/File:LBS_Quad.JPG
 place-amsterdam.jpg	CC0	https://commons.wikimedia.org/wiki/File:Reflecting_glass_architecture_at_the_campus_Roeterseiland;_free_photo_Amsterdam,_Fons_Heijnsbroek_10-2021.jpg

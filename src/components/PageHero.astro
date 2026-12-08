@@ -12,9 +12,11 @@
  *             follows below it. Use a picture made with the darker tones of
  *             scripts/make-photos.mjs (TONES), so white text on it keeps at
  *             least 3:1 contrast (large text).
- * - split:    instead of image: the picture fills the right half of the
- *             hero up to the window edge (from 56.25em); on phones it runs
- *             edge to edge above the text
+ * - split:    instead of image: the picture fills the right part of the
+ *             hero up to the window edge and fades softly into the blue
+ *             (from 56.25em); on phones it runs edge to edge on top and fades
+ *             into the blue below. Use a picture in the darker tones (TONES
+ *             in scripts/make-photos.mjs), so it blends in
  * - overlap:  leaves room at the bottom so the first card of the next section
  *             can reach up into the hero (<section class="pull-up"> with a
  *             .pull-up-card inside)
@@ -198,21 +200,30 @@ const withImage = Boolean(image) && !backdrop && !split;
     }
   }
 
-  /* Split: picture edge to edge on top (phones), right half from 56.25em. */
+  /* Split: picture on top fading into the blue (phones), from 56.25em the
+     right part of the hero, fading to the left and to the bottom. No hard
+     edge between picture and text. */
   .page-hero--split {
     padding-top: 0;
+    overflow: hidden;
+  }
+
+  .page-hero-split {
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent);
   }
 
   .page-hero-split img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
+    object-position: 65% 45%;
   }
 
   .page-hero--split .page-hero-grid {
-    padding-top: var(--space-8);
+    margin-top: calc(-1 * var(--space-12));
   }
 
   @media (min-width: 56.25em) {
@@ -223,7 +234,11 @@ const withImage = Boolean(image) && !backdrop && !split;
     .page-hero-split {
       position: absolute;
       inset: 0 0 0 auto;
-      width: 46%;
+      width: 58%;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 50%), linear-gradient(to bottom, #000 60%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to right, transparent, #000 50%), linear-gradient(to bottom, #000 60%, transparent);
+      mask-composite: intersect;
     }
 
     .page-hero-split img {
@@ -232,11 +247,17 @@ const withImage = Boolean(image) && !backdrop && !split;
     }
 
     .page-hero--split .page-hero-grid {
-      padding-top: 0;
+      margin-top: 0;
+      min-height: 16rem;
+      align-content: center;
     }
 
     .page-hero--split .page-hero-text {
       width: 50%;
+    }
+
+    .page-hero--split h1 {
+      font-size: clamp(var(--text-4xl), 4.5vw, 4rem);
     }
   }
 

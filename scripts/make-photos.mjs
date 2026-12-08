@@ -21,6 +21,8 @@ const UA = { 'User-Agent': 'site-build-script/1.0' };
 const PHOTOS = {
   data: 'File:Stockmarket.jpg',
   research: 'File:Uppsala Library (Unsplash).jpg',
+  // Research page header: the same picture in the darker tones (fades into the blue).
+  'research-hero': 'File:Uppsala Library (Unsplash).jpg',
   policy: 'File:Reichstag (28764267615).jpg',
   business: 'File:Skyline Frankfurt am Main 2019.jpg',
   media: 'File:Person reading a newspaper (Unsplash).jpg',
@@ -37,7 +39,7 @@ const PHOTOS = {
   'research-seminars': 'local:public/assets/softlaunch-06.jpg',
   // Research, pre-doc placements: one picture per university (round, decorative).
   'place-chicago': 'File:Swift Hall at the University of Chicago.jpg',
-  'place-cambridge': 'File:Kings college chapel, Cambridge (Unsplash).jpg',
+  'place-cambridge': 'File:The Backs - Cambridge (7195564782).jpg',
   'place-unc': 'File:Lecture Hall on the Quad at UNC Chapel Hill, North Carolina (Howell Hall).jpg',
   'place-lbs': 'File:LBS Quad.JPG',
   'place-amsterdam': 'File:Reflecting glass architecture at the campus Roeterseiland; free photo Amsterdam, Fons Heijnsbroek 10-2021.jpg',
@@ -138,8 +140,11 @@ const OVERLAYS = {
 };
 
 // Real magnifying lenses: [centre x, centre y, radius, zoom] in 1280 × 800.
+OVERLAYS['research-hero'] = OVERLAYS.research;
+
 const LENSES = {
   research: [820, 360, 160, 1.8],
+  'research-hero': [820, 360, 160, 1.8],
 };
 
 // Final crop of the 1280 × 800 picture, where only a part is wanted
@@ -147,6 +152,8 @@ const LENSES = {
 // (they carry the MBS logo, which does not appear on this site).
 const CROPS = {
   students: [560, 200, 600, 600],
+  // The Backs: college front, tree and river with punts (left part).
+  'place-cambridge': [40, 0, 800, 800],
 };
 
 // Duotone ends: shadows -> dark blue, highlights -> light green-white.
@@ -156,6 +163,7 @@ const LIGHT = [0xf2, 0xf5, 0xe1];
 // (#7e96ac) still has 3:1 contrast to white (large text, WCAG 1.4.3).
 const TONES = {
   'about-hero': [DARK, [0x7e, 0x96, 0xac]],
+  'research-hero': [DARK, [0x7e, 0x96, 0xac]],
 };
 
 async function info(title) {
