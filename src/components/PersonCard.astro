@@ -39,6 +39,7 @@ const initials = person.name
     }
   </div>
 
+  <div class="person-text">
   <h3>
     {person.url ? <a href={person.url} rel="noopener">{person.name}</a> : person.name}
   </h3>
@@ -61,28 +62,51 @@ const initials = person.name
       </p>
     )
   }
+  </div>
 </article>
 
 <style>
+  /* Mobile first: a compact row, portrait left and text right; from 40em
+     the portrait on top (cards in a grid). The compact cards (advisory
+     board) keep the portrait on top everywhere. */
   .person {
     display: flex;
-    flex-direction: column;
     align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .person-text {
+    flex: 1;
+    min-width: 0;
   }
 
   .portrait {
-    width: 9rem;
+    flex: none;
+    width: 5.5rem;
     aspect-ratio: 1;
     border-radius: 50%;
     overflow: hidden;
     background: var(--color-plane-2);
     display: grid;
     place-items: center;
-    margin-bottom: var(--space-4);
+  }
+
+  .is-compact {
+    flex-direction: column;
   }
 
   .is-compact .portrait {
     width: 6.5rem;
+  }
+
+  @media (min-width: 40em) {
+    .person {
+      flex-direction: column;
+    }
+
+    .portrait {
+      width: 9rem;
+    }
   }
 
   .portrait img {
