@@ -47,6 +47,22 @@ const others = recordings.filter((r) => r !== lead);
       {event.note && <span class="note">{event.note}</span>}
     </h3>
     {event.location && <p class="location muted">{event.location}</p>}
+    {
+      lead && (
+        /* The first recording with a picture right under the title. Not an
+           embedded player: a saved picture that links to YouTube. */
+        <a class="video video--lead" href={lead.url} rel="noopener">
+          <span class="video-media">
+            <img src={href(previewOf(lead)!)} width="960" height="540" alt="" loading="lazy" />
+            <span class="play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="32" height="32"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+            </span>
+          </span>
+          <span class="video-title">{lead.label}</span>
+          <span class="video-cta">Watch on YouTube<span class="visually-hidden"> (video, external site)</span></span>
+        </a>
+      )
+    }
     {!feature && event.image && <img class="event-image" src={href(event.image)} {...imageSize(event.image)} alt={event.imageAlt ?? ''} loading="lazy" />}
     {
       event.description &&
@@ -71,25 +87,11 @@ const others = recordings.filter((r) => r !== lead);
     }
 
     {
-      recordings.length > 0 && (
+      others.length > 0 && (
         <div class="extras recordings">
-          <h4>Recordings</h4>
-          {/* Not embedded players: saved pictures that link to YouTube, so the
-              page makes no request to YouTube and nothing plays by itself. */}
-          {lead && (
-            <a class="video video--lead" href={lead.url} rel="noopener">
-              <span class="video-media">
-                <img src={href(previewOf(lead)!)} width="960" height="540" alt="" loading="lazy" />
-                <span class="play" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="32" height="32"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-                </span>
-              </span>
-              <span class="video-title">{lead.label}</span>
-              <span class="video-cta">Watch on YouTube<span class="visually-hidden"> (video, external site)</span></span>
-            </a>
-          )}
-          {others.length > 0 && (
-            <ul class="video-grid">
+          <h4>{lead ? 'More recordings' : 'Recordings'}</h4>
+          {/* Links to YouTube, never embeds: no request to YouTube from the page. */}
+          <ul class="video-grid">
               {others.map((r) => (
                 <li>
                   <a class="video" href={r.url} rel="noopener">
@@ -106,8 +108,7 @@ const others = recordings.filter((r) => r !== lead);
                   </a>
                 </li>
               ))}
-            </ul>
-          )}
+          </ul>
         </div>
       )
     }
@@ -318,6 +319,7 @@ const others = recordings.filter((r) => r !== lead);
 
   .video--lead {
     max-width: 40rem;
+    margin-block: var(--space-4) var(--space-2);
   }
 
   .video--lead .play {
@@ -345,16 +347,37 @@ const others = recordings.filter((r) => r !== lead);
     font-weight: 700;
   }
 
+  /* More recordings: rows with a small preview left and the title right;
+     two columns from 56.25em. */
   .recordings .video-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6) var(--space-4);
-    margin-top: var(--space-6);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+
+  .video-grid .video {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .video-grid .video-media {
+    flex: none;
+    width: 8rem;
+    border-radius: var(--radius);
+  }
+
+  .video-grid .play {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-width: 2px;
   }
 
   @media (min-width: 56.25em) {
     .recordings .video-grid {
-      grid-template-columns: repeat(3, minmax(0, 12.5rem));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-8);
     }
   }
 
