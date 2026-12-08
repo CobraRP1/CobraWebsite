@@ -180,10 +180,10 @@ const topics = ['General question', 'Press and media', 'Research collaboration',
   .contact-card {
     padding: var(--space-6);
     background: var(--color-surface);
-    color: #1c1c1a;
+    color: var(--color-ink);
     border-radius: var(--radius-lg);
-    --color-text: #1c1c1a;
-    --color-text-muted: #5d5d57;
+    --color-text: var(--color-ink);
+    --color-text-muted: var(--color-ink-muted);
     --color-link: var(--color-primary-dark);
     border: 1px solid transparent;
   }
@@ -232,13 +232,13 @@ const topics = ['General question', 'Press and media', 'Research collaboration',
   }
 
   [aria-invalid='true'] {
-    border-color: #b00020;
+    border-color: var(--color-error);
     border-width: 3px;
   }
 
   .field-error {
     margin-top: var(--space-2);
-    color: #b00020;
+    color: var(--color-error);
     font-weight: 600;
   }
 
@@ -248,7 +248,7 @@ const topics = ['General question', 'Press and media', 'Research collaboration',
 
   .error-summary {
     padding: var(--space-4);
-    border: 3px solid #b00020;
+    border: 3px solid var(--color-error);
     border-radius: var(--radius);
     margin-bottom: var(--space-4);
   }
@@ -264,7 +264,7 @@ const topics = ['General question', 'Press and media', 'Research collaboration',
   }
 
   .error-summary a {
-    color: #b00020;
+    color: var(--color-error);
     display: inline-block;
     min-height: 2.75rem;
     padding-block: var(--space-2);
@@ -290,7 +290,7 @@ const topics = ['General question', 'Press and media', 'Research collaboration',
 
   @media (hover: hover) {
     .contact-submit:hover {
-      background: #001f38;
+      background: var(--color-primary-darker);
     }
   }
 

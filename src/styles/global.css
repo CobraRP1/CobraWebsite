@@ -20,8 +20,12 @@
   /* ---- Color (PLACEHOLDER) ---------------------------------------- */
   --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-text: #1c1c1a;
-  --color-text-muted: #5d5d57;
+  /* Ink colours for light surfaces. --color-text(-muted) are re-scoped inside
+     dark sections; --color-ink(-muted) always mean the light-surface values. */
+  --color-ink: #1c1c1a;
+  --color-ink-muted: #5d5d57;
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-ink-muted);
   --color-accent: #2f4858;
   --color-accent-hover: #1d2f3a;
   --color-border: #e2e0da;
@@ -29,6 +33,10 @@
   /* Official MBS corporate-design dark blue (RGB 0/48/86, Pantone 654, RAL 5011),
      from "MBS Stylesheet Aktualisierung" (Stand März 2021). */
   --color-primary-dark: #003056;
+  /* Hover shade of the dark blue (buttons). */
+  --color-primary-darker: #001f38;
+  /* Form errors: 7.4:1 on white. */
+  --color-error: #b00020;
 
   /* Links in running text: always underlined (WCAG 1.4.1), MBS dark blue. */
   --color-link: var(--color-primary-dark);
@@ -60,7 +68,6 @@
   --color-deco-glow: rgba(175, 202, 11, 0.28);
   /* Podcast page ("Prof of Concept" look): warm light grey, near-black ink,
      deep red full stop (decoration only). Ink on bg ≈ 15:1. */
-  --color-poc-bg: #eeeae6;
   --color-poc-ink: #141414;
   --color-poc-accent: #8c1c1c;
   /* Background red of the podcast cover, so the cover blends into the page
@@ -68,9 +75,6 @@
   --color-poc-red: #7b0516;
   --color-poc-on-red-muted: #f3dfe1;
 
-  /* How far the homepage tiles reach up into the dark hero: the blue runs
-     behind most of the first row of tiles (tiles are ~15–18rem tall). */
-  --overlap: 12rem;
   /* Height of the arched top edge of .edge-arch sections. */
   --arch-h: 2.5rem;
 
@@ -244,6 +248,11 @@ a:focus-visible {
   text-decoration-thickness: 2px;
 }
 
+/* Long e-mail addresses may break anywhere on narrow screens (no overflow). */
+a[href^='mailto:'] {
+  overflow-wrap: anywhere;
+}
+
 @media (hover: hover) {
   a:hover {
     text-decoration-thickness: 2px;
@@ -289,12 +298,6 @@ a:focus-visible {
   border-top: 1px solid var(--color-border);
 }
 
-/* Coloured bands: a light MBS-blue section, or a dark-blue block with white
-   text. Text always sits on the flat colour, never on an image. */
-.section--band {
-  background: var(--color-band);
-}
-
 /* Soft, arched top edge instead of a hard horizontal line between two colour
    areas. The section is pulled up by --arch-h so the colour of the section
    above shows in the corners; that section needs --arch-h extra bottom padding.
@@ -314,9 +317,7 @@ a:focus-visible {
   --color-link: var(--color-on-dark);
 }
 
-.section--band,
 .section--dark,
-.section--band + .section,
 .section--dark + .section {
   border-top: none;
 }
@@ -514,7 +515,6 @@ a:focus-visible {
 
 @media (min-width: 40em) {
   :root {
-    --overlap: 14rem;
     --arch-h: 4.5rem;
     --header-h: 6rem;
     --text-2xl: 1.75rem;

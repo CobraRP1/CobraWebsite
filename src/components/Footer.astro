@@ -39,12 +39,14 @@ const audiences = site.audiences ?? [];
           <h2 class="contact-title" id="contact-band-title">Get in touch</h2>
           {/* Wording confirmed by the team on 2026-12-07. */}
           <p class="contact-text">Questions, press requests, research collaboration, data or events: we look forward to hearing from you.</p>
+          {/* The address is long, so it sits under the text, not in the button. */}
+          {site.email && (
+            <p class="contact-mail">
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+          )}
         </div>
-        {site.email ? (
-          <a class="contact-button" href={`mailto:${site.email}`}>{site.email}</a>
-        ) : (
-          <a class="contact-button" href={href('/contact/')}>Contact us</a>
-        )}
+        <a class="contact-button" href={href('/contact/')}>Contact us</a>
       </div></div>
     </section>
   )
@@ -244,6 +246,21 @@ const audiences = site.audiences ?? [];
     max-width: 34rem;
     font-size: var(--text-xl);
     line-height: 1.45;
+  }
+
+  .contact-mail {
+    margin-top: var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  .contact-mail a {
+    display: inline-block;
+    padding-block: var(--space-2);
+    color: var(--color-primary-dark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    overflow-wrap: anywhere;
   }
 
   .contact-button {

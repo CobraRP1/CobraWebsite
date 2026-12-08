@@ -17,11 +17,11 @@ description: >-
 # Public URL of the site. Update at the custom-domain cutover (see WORKFLOWS.md).
 url: https://cobrarp1.github.io/CobraWebsite
 
-# TODO(Cobra): the old site prints cobra@mannheim-business.school.com — that domain
-# has NO mail server (no MX record), so the printed address cannot receive mail; it
-# looks like a typo for cobra@mannheim-business-school.com. Confirm the real address
-# and fill it in. Until then, null (renders a visible "contact to be added" note).
-email: null
+# Contact address, confirmed by the team on 2026-12-08. Used by the contact form
+# (opens the visitor's own e-mail program), the "Get in touch" band and the
+# contact lines on Policy, Business and Media. The Impressum/Datenschutz e-mail
+# (legal.email) is a separate entry and still open.
+email: cobra@mannheim-business-school.com
 address: null
 
 # Per the old site: "COBRA … is based at Mannheim Business School".
