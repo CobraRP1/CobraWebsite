@@ -7,7 +7,7 @@
  *   -> the other groups on a mild-green plane, each in a white box; from
  *      64em the boxes sit side by side, their widths following the number of
  *      people (e.g. 3 + 1, 3 + 3, 2 + 2); on phones one below the other
- *   -> compact groups (advisory board) on light blue, full width, with links
+ *   -> compact groups (advisory board) on white, full width, with links
  *      to the members' own websites.
  * "Read more" leads to the profile page. People come from src/data/people.yaml.
  */
@@ -93,7 +93,7 @@ const profileOf = (group: string, person: (typeof populated)[number]['members'][
 
   {
     compact.map((group) => (
-      <section class="chapter chapter--band edge-arch" aria-labelledby={`${slug(group.title)}-title`}>
+      <section class="chapter edge-arch" aria-labelledby={`${slug(group.title)}-title`}>
         <div class="container">
           <h2 class="section-title" id={`${slug(group.title)}-title`}>{group.title}</h2>
           {group.intro && <p class="group-intro prose">{group.intro}</p>}

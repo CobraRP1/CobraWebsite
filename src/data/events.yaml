@@ -58,11 +58,13 @@ items:
         file: /assets/ai-clinic-session-2-2026-05-26.zip
     # preview: true shows YouTube's preview picture, saved locally by
     # scripts/fetch-event-thumbs.mjs. Off where the picture shows the MBS logos
-    # and seals (slide footer) or a film still from a slide.
+    # and seals (slide footer) or a film still from a slide; those get a drawn
+    # tile instead (tile: text on it), made by the same script.
     recordings:
       - label: "Session I: Philipp Doerrenberg & Marcel Olbert"
         url: https://youtu.be/oM5APLGWJgI
         preview: false # slide footer with MBS seal and accreditation logos
+        tile: Session I
       - label: "Session I: Marcel Olbert"
         url: https://youtu.be/vXxPKYxoMig
         preview: true
@@ -72,3 +74,4 @@ items:
       - label: "Session II: Complete video"
         url: https://youtu.be/edwHb-dyBPA
         preview: false # picture is a film still shown on a slide (third-party rights)
+        tile: Session II

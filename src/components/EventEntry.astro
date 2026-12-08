@@ -25,13 +25,16 @@ const when = event.dateText ?? (start && end ? `${start} – ${end}` : start);
 const materials = event.materials ?? [];
 const recordings = event.recordings ?? [];
 // Locally saved preview picture of a YouTube recording (preview: true in
-// events.yaml, saved by scripts/fetch-event-thumbs.mjs), or null.
-const previewOf = (r: { url: string; preview?: boolean }) => {
+// events.yaml, saved by scripts/fetch-event-thumbs.mjs); a drawn tile
+// (tile: text) where YouTube's picture is not used; or null.
+const previewOf = (r: { url: string; preview?: boolean; tile?: string | null }) => {
   const id = r.url.match(/(?:youtu\.be\/|[?&]v=)([\w-]{11})/)?.[1];
-  return r.preview && id ? `/assets/events/yt-${id}.jpg` : null;
+  if (!id) return null;
+  if (r.preview) return `/assets/events/yt-${id}.jpg`;
+  return r.tile ? `/assets/events/tile-${id}.jpg` : null;
 };
-// The first recording with a picture is shown big, the others as small tiles.
-const lead = recordings.find((r) => previewOf(r));
+// The first recording with YouTube's picture is shown big, the others as rows.
+const lead = recordings.find((r) => r.preview && previewOf(r)) ?? recordings.find((r) => previewOf(r));
 const others = recordings.filter((r) => r !== lead);
 ---
 
@@ -368,9 +371,13 @@ const others = recordings.filter((r) => r !== lead);
     border-radius: var(--radius);
   }
 
+  /* Small previews: the play symbol in the corner, so it does not cover
+     the text of a drawn tile. */
   .video-grid .play {
-    width: 2.25rem;
-    height: 2.25rem;
+    inset: auto 0.35rem 0.35rem auto;
+    translate: none;
+    width: 2rem;
+    height: 2rem;
     border-width: 2px;
   }
 

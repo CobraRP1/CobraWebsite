@@ -269,7 +269,8 @@ export interface EventItem {
   /** Self-hosted downloads (slides, materials). */
   materials?: { label: string; file: string }[];
   /** External video links (never embedded — no third-party requests). */
-  recordings?: { label: string; url: string; preview?: boolean }[];
+  /** preview: YouTube's picture (saved locally); tile: text of a drawn tile instead. */
+  recordings?: { label: string; url: string; preview?: boolean; tile?: string | null }[];
 }
 
 export interface DataToolItem {
