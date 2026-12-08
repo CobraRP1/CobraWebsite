@@ -312,7 +312,7 @@ export interface MediaContent {
   inTheNews: {
     title: string;
     intro: string | null;
-    items: { text: string; link: string | null; date: string | null }[];
+    items: { outlet?: string | null; logo?: string | null; look?: string | null; text: string; link: string | null; date: string | null }[];
   };
   forJournalists: { title: string; intro: string | null; listLabel: string; items: string[] };
 }

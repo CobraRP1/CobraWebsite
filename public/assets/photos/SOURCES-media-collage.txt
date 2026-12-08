@@ -1,0 +1,6 @@
+# Source and licence of each photo in media-collage.jpg (made by scripts/make-media-collage.mjs)
+media-collage.jpg	CC0	https://commons.wikimedia.org/wiki/File:Scribbling_in_a_newspaper_(Unsplash).jpg
+media-collage.jpg	CC0	https://commons.wikimedia.org/wiki/File:Business_newspaper_(Unsplash).jpg
+media-collage.jpg	CC0	https://commons.wikimedia.org/wiki/File:Businessman_opening_a_paper_(Unsplash).jpg
+media-collage.jpg	CC0	https://commons.wikimedia.org/wiki/File:Businessman_with_a_newspaper_(Unsplash).jpg
+media-collage.jpg	CC0	https://commons.wikimedia.org/wiki/File:Person_reading_a_newspaper_(Unsplash).jpg

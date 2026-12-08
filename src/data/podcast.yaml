@@ -9,9 +9,11 @@
 name: Prof of Concept
 language: German
 tagline: Wirtschaftspolitik für Hyperformer.
+# "(Gen)Z" instead of "Z": wording changed at the team's request on 2026-12-08
+# (the source page says "von A bis Z").
 description: >-
   Prof. Dr. Marcel Olbert von der Universität Mannheim nimmt die
-  wirtschaftspolitischen Themen von A bis Z auseinander
+  wirtschaftspolitischen Themen von A bis (Gen)Z auseinander
 source: https://marcelolbert.com/podcast/
 host:
   name: Marcel Olbert

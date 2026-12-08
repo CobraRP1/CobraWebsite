@@ -1,0 +1,5 @@
+# Newspaper text logos (Wikimedia Commons, public domain as text logos; trademarks of their owners)
+wsj.svg	Public domain	https://commons.wikimedia.org/wiki/File:The_Wall_Street_Journal_Logo.svg
+bloomberg.svg	Public domain	https://commons.wikimedia.org/wiki/File:New_Bloomberg_Logo.svg
+handelsblatt.svg	Public domain	https://commons.wikimedia.org/wiki/File:Handelsblatt_logo.svg
+faz.svg	Public domain	https://commons.wikimedia.org/wiki/File:Frankfurter_Allgemeine_Logo_2019.svg

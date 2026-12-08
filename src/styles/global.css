@@ -15,6 +15,7 @@
    Source Serif is kept only for the podcast wordmark. Both self-hosted. */
 @import '@fontsource-variable/atkinson-hyperlegible-next';
 @import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/caveat';
 
 :root {
   /* ---- Color (PLACEHOLDER) ---------------------------------------- */
@@ -100,6 +101,8 @@
   --font-body: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, sans-serif;
   /* Podcast "Prof of Concept" wordmark only. */
   --font-poc: 'Source Serif 4 Variable', Georgia, serif;
+  /* Handwriting for drawn decorations (e.g. Media hero); never for body text. */
+  --font-hand: 'Caveat Variable', 'Segoe Print', cursive;
 
   /* Smallest text size on the site: labels, meta lines, captions, nav,
      footer. Project rule: no font size below 16 px — never add a token < 1rem. */

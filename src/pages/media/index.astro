@@ -1,112 +1,557 @@
 ---
-import ExtLink from '../../components/ExtLink.astro';
+/**
+ * Media. Order of the page:
+ *   hero: a collage of newspaper photos (scripts/make-media-collage.mjs) fills
+ *     the top and fades into the dark blue; on it "COBRA in the News" in green
+ *     handwriting (decoration) and the title; the intro below, set off by a
+ *     green bar
+ *   -> In the News: a mild-green card reaching up into the hero; the items as
+ *      calm white cards (outlet, text as headline, link), 2 per row from 45em;
+ *      each card is one link
+ *   -> podcast on its own red with an arched top: name, tagline, link to the
+ *      podcast page; the newest video large, the cover as a badge on its corner
+ *   -> For Journalists: a mild-green card reaching up into the red.
+ * Content: src/data/media.yaml, src/data/podcast.yaml, podcast-feed.json.
+ */
 import Base from '../../layouts/Base.astro';
 import ContactLine from '../../components/ContactLine.astro';
-import PageHeader from '../../components/PageHeader.astro';
+import ExtLink from '../../components/ExtLink.astro';
 import Placeholder from '../../components/Placeholder.astro';
-import { media } from '../../lib/content';
-import { formatDate } from '../../lib/content';
-import { pageMeta } from '../../lib/content';
+import VideoLink from '../../components/VideoLink.astro';
+import { media, formatDate, pageMeta, podcast, podcastFeed } from '../../lib/content';
+import { href } from '../../lib/site';
 
 const meta = pageMeta('/media/');
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+const latest = podcastFeed.latestVideo;
+const items = media.inTheNews.items;
 ---
 
 <Base title={meta.title} description={meta.description}>
-  <PageHeader title={meta.heading ?? media.title} lede={media.intro} />
+  <section class="media-hero">
+    <div class="collage" aria-hidden="true">
+      <img src={href('/assets/photos/media-collage.jpg')} width="2400" height="1000" alt="" />
+    </div>
+    <div class="container hero-inner">
+      <div class="hero-title">
+        {/* Drawn decoration; the section heading "In the News" follows below. */}
+        <p class="hand" aria-hidden="true">
+          <span>COBRA in the News</span>
+          <svg viewBox="0 0 320 24" preserveAspectRatio="none" focusable="false">
+            <path d="M4 16 C 70 6, 150 4, 316 12" />
+            <path d="M40 21 C 120 14, 200 13, 290 18" />
+          </svg>
+        </p>
+        <h1>{meta.heading ?? media.title}</h1>
+      </div>
+      <p class="hero-lede">{media.intro}</p>
+    </div>
+  </section>
 
-  <section class="section">
+  <section class="chapter pull-up news-chapter" aria-labelledby="in-the-news">
     <div class="container">
-      <h2 class="section-title" id="in-the-news">{media.inTheNews.title}</h2>
-      {media.inTheNews.intro && <p class="prose intro">{media.inTheNews.intro}</p>}
+      <div class="pull-up-card card-plane news-card">
+        <h2 class="section-title" id="in-the-news">{media.inTheNews.title}</h2>
+        {media.inTheNews.intro && <p class="prose intro">{media.inTheNews.intro}</p>}
+        {
+          items.length > 0 ? (
+            <ul class="press-grid">
+              {items.map((item) => (
+                <li class:list={['press-card', item.look && `look-${item.look}`]}>
+                  {item.logo ? (
+                    <p class="masthead masthead--logo">
+                      <img src={href(item.logo)} alt={item.outlet ?? ''} loading="lazy" />
+                    </p>
+                  ) : (
+                    item.outlet && <p class="masthead">{item.outlet}</p>
+                  )}
+                  <div class="press-body">
+                    <p class="press-text">{item.text}</p>
+                    {item.date && <p class="press-date">{formatDate(item.date)}</p>}
+                    {item.link && (
+                      <p class="press-link">
+                        <ExtLink href={item.link} class="stretch">
+                          Read the article
+                        </ExtLink>
+                        <span class="press-host">{host(item.link)}</span>
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Placeholder note="No media items yet. Add them to src/data/media.yaml." />
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="podcast-band" aria-labelledby="podcast-title">
+    <div class="container podcast-grid">
+      <div class="podcast-text">
+        <p class="kicker">Podcast · in {podcast.language}</p>
+        <h2 class="podcast-name" id="podcast-title">{podcast.name}</h2>
+        {podcast.tagline && <p class="tagline" lang="de">{podcast.tagline}</p>}
+        <p class="more"><a class="link-more" href={href('/media/podcast/')}>All episodes and platforms</a></p>
+      </div>
       {
-        media.inTheNews.items.length > 0 ? (
-          <ul class="news-list">
-            {media.inTheNews.items.map((item) => (
-              <li>
-                {item.link ? (
-                  <ExtLink href={item.link}>{item.text}</ExtLink>
-                ) : (
-                  item.text
-                )}
-                {item.date && <span class="muted date"> ({formatDate(item.date)})</span>}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Placeholder note="No media items yet. Add them to src/data/media.yaml." />
+        latest && (
+          <div class="latest">
+            {/* The cover as a small badge over the video's corner (decoration:
+                the podcast's name is the heading). */}
+            {podcastFeed.cover && (
+              <img class="badge" src={href(podcastFeed.cover)} width="160" height="160" alt="" loading="lazy" />
+            )}
+            <VideoLink
+              url={latest.url}
+              label={latest.number ? `Newest video · Episode ${latest.number}: ${latest.title}` : latest.title}
+              image={latest.image}
+              size="lead"
+            />
+          </div>
         )
       }
     </div>
   </section>
 
-  <section class="section">
-    <div class="container prose">
-      <h2 class="section-title" id="for-journalists">{media.forJournalists.title}</h2>
-      {media.forJournalists.intro && <p class="para">{media.forJournalists.intro}</p>}
-      <p class="list-label">{media.forJournalists.listLabel}</p>
-      <ul class="bullets">
-        {media.forJournalists.items.map((item) => <li>{item}</li>)}
-      </ul>
-      <ContactLine topic="press" lead="Or e-mail us at" />
+  <section class="chapter pull-up journalists-chapter" aria-labelledby="for-journalists">
+    <div class="container">
+      <div class="pull-up-card card-plane journalists">
+        <h2 class="section-title" id="for-journalists">{media.forJournalists.title}</h2>
+        {media.forJournalists.intro && <p class="prose j-intro">{media.forJournalists.intro}</p>}
+        <p class="list-label">{media.forJournalists.listLabel}</p>
+        <ul class="j-list">
+          {media.forJournalists.items.map((item) => <li>{item}</li>)}
+        </ul>
+        <ContactLine topic="press" lead="Or e-mail us at" />
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
+  /* ---- Hero ---------------------------------------------------------
+     The collage fills the top of the hero and fades into the blue towards
+     the bottom (and, from 56.25em, also towards the left where the title
+     sits). The title sits on the darkened lower part: white on the
+     gradient's dark blue. */
+  .media-hero {
+    --collage-h: 24rem;
+    position: relative;
+    overflow: hidden;
+    background: var(--color-dark);
+    color: var(--color-on-dark);
+    padding-bottom: calc(var(--story-overlap) + var(--space-16));
+  }
+
+  .collage {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--collage-h);
+  }
+
+  .collage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 55% 40%;
+  }
+
+  .collage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgb(0 48 86 / 0.15) 0%, rgb(0 48 86 / 0.55) 45%, var(--color-dark) 100%);
+  }
+
+  .hero-inner {
+    position: relative;
+  }
+
+  .hero-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: var(--collage-h);
+    padding-bottom: var(--space-4);
+  }
+
+  /* Green on the dark blue: 7:1 (decoration in any case). */
+  .hand {
+    display: inline-flex;
+    flex-direction: column;
+    align-self: flex-start;
+    font-family: var(--font-hand);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-deco);
+    rotate: -3deg;
+    transform-origin: left bottom;
+    text-shadow: 0 2px 12px rgb(0 31 56 / 0.8);
+  }
+
+  .hand svg {
+    width: 100%;
+    height: 0.4em;
+    margin-top: 0.05em;
+  }
+
+  .hand path {
+    fill: none;
+    stroke: var(--color-deco);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .media-hero h1 {
+    margin-top: var(--space-6);
+    max-width: 16ch;
+    font-size: clamp(var(--text-4xl), 7vw, 5rem);
+    color: var(--color-on-dark);
+    text-shadow: 0 2px 16px rgb(0 31 56 / 0.7);
+  }
+
+  .hero-lede {
+    margin-top: var(--space-6);
+    max-width: 46rem;
+    padding-left: var(--space-6);
+    border-left: 4px solid var(--color-deco);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 45em) {
+    .media-hero {
+      --collage-h: 30rem;
+    }
+  }
+
+  @media (min-width: 56.25em) {
+    .media-hero {
+      --collage-h: 38rem;
+    }
+
+    .collage::after {
+      background:
+        linear-gradient(to right, rgb(0 48 86 / 0.75) 0%, rgb(0 48 86 / 0.1) 60%),
+        linear-gradient(to bottom, rgb(0 48 86 / 0) 35%, var(--color-dark) 100%);
+    }
+
+    .hero-lede {
+      margin-top: var(--space-8);
+    }
+  }
+
+  /* ---- In the News -------------------------------------------------- */
+  section.news-chapter,
+  section.journalists-chapter {
+    padding-top: 0;
+  }
+
   .intro {
     margin-bottom: var(--space-8);
   }
 
-  .news-list {
+  /* Cards, calm like a product page: white, large radius, lots of room;
+     the outlet as a small label, the text as a bold headline, the link at
+     the bottom. 1 column, 2 from 45em. The whole card is the link. */
+  .press-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 45em) {
+    .press-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+  }
+
+  .press-card {
+    position: relative;
     display: flex;
     flex-direction: column;
+    padding: var(--space-8) var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid transparent;
+    border-radius: 1.5rem;
+    transition: scale 0.3s ease, box-shadow 0.3s ease;
   }
 
-  .news-list li {
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--color-border);
-    max-width: var(--prose-width);
+  .press-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    flex: 1;
   }
 
-  /* Linked titles stay underlined (WCAG 1.4.1: linked and unlinked titles
-     must differ by more than colour); green underline on hover. */
-  .news-list a {
+  .masthead {
+    margin-bottom: var(--space-3);
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .press-text {
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-xl), 2.4vw, var(--text-2xl));
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
     color: var(--color-primary-dark);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
+  }
+
+  /* The newspaper's text logo instead of its name (alt = the name). */
+  .masthead--logo {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .masthead--logo img {
+    display: block;
+    width: auto;
+    height: 1.75rem;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  /* Card text in the manner of each newspaper (free fonts only: their own
+     typefaces are licensed). Text stays near-black: ≥ 15:1 on white. */
+  .look-wsj .press-text {
+    font-family: var(--font-poc);
+    font-weight: 500;
+    color: #1e1917;
+  }
+
+  .look-wsj .masthead--logo {
+    border-bottom: 3px double #1e1917;
+  }
+
+  .look-bloomberg .press-text {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #000;
+  }
+
+  .look-bloomberg .masthead--logo img {
+    height: 1.6rem;
+  }
+
+  .look-handelsblatt .press-text {
+    font-family: var(--font-poc);
+    font-weight: 700;
+    color: #1c1c1a;
+  }
+
+
+  .look-faz .press-text {
+    font-family: var(--font-poc);
+    font-weight: 600;
+    font-style: italic;
+    color: #000;
+  }
+
+  .look-faz .masthead--logo img {
+    height: 1.6rem;
+  }
+
+  .press-link {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    font-weight: 700;
+  }
+
+  .press-link :global(.stretch)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 1.5rem;
+  }
+
+  .press-host {
+    font-weight: 400;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 45em) {
+    .press-card {
+      padding: var(--space-10, 2.5rem);
+    }
   }
 
   @media (hover: hover) {
-    .news-list a:hover {
+    .press-card:hover {
+      scale: 1.015;
+      box-shadow: 0 16px 40px rgb(0 48 86 / 0.12);
+    }
+
+    .press-card:hover :global(.stretch) {
       text-decoration-color: var(--color-deco);
     }
   }
 
-  .date {
-    font-size: var(--text-meta);
+  @media (prefers-reduced-motion: reduce) {
+    .press-card {
+      transition: none;
+    }
+
+    .press-card:hover {
+      scale: none;
+    }
   }
 
-  .para {
-    margin-top: var(--space-4);
+  /* ---- Podcast: the look of the podcast page's header ----------------
+     Its red with an arched top, white text (11:1 on the red). Room at the bottom for the journalists card. */
+  .podcast-band {
+    position: relative;
+    margin-top: calc(-1 * var(--arch-h));
+    padding-block: calc(var(--arch-h) + var(--space-8)) calc(var(--story-overlap) + var(--space-16));
+    background: var(--color-poc-red);
+    color: var(--color-on-dark);
+    --color-text: var(--color-on-dark);
+    --color-text-muted: var(--color-poc-on-red-muted);
+    --color-link: var(--color-on-dark);
+    border-top-left-radius: 50% var(--arch-h);
+    border-top-right-radius: 50% var(--arch-h);
   }
 
-  .para:first-of-type {
-    margin-top: 0;
+  .podcast-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  /* From 56.25em: text left, the video right and large (as on the podcast
+     page). */
+  @media (min-width: 56.25em) {
+    .podcast-grid {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--space-12);
+    }
+  }
+
+  .kicker {
+    font-weight: 700;
+  }
+
+  .podcast-name {
+    margin-top: var(--space-2);
+    font-family: var(--font-poc);
+    font-size: clamp(var(--text-3xl), 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+    color: var(--color-on-dark);
+  }
+
+  .tagline {
+    margin-top: var(--space-3);
+    font-family: var(--font-poc);
+    font-size: var(--text-xl);
+    font-style: italic;
+  }
+
+  .latest {
+    position: relative;
+  }
+
+  .latest :global(.video) {
+    max-width: none;
+    color: var(--color-on-dark);
+  }
+
+  .latest :global(.play) {
+    width: 5rem;
+    height: 5rem;
+    background: var(--color-poc-red);
+  }
+
+  .latest :global(.video-title) {
+    font-family: var(--font-poc);
+    font-size: var(--text-xl);
+  }
+
+  /* Cover badge over the top-left corner of the video. */
+  .badge {
+    position: absolute;
+    z-index: 1;
+    top: calc(-1 * var(--space-4));
+    left: calc(-1 * var(--space-2));
+    width: clamp(4.5rem, 12vw, 7.5rem);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+    border: 3px solid var(--color-on-dark);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+    rotate: -4deg;
+    pointer-events: none;
+  }
+
+  .podcast-band .more {
+    margin-top: var(--space-6);
+  }
+
+  .podcast-band .link-more {
+    color: var(--color-on-dark);
+  }
+
+  /* ---- For Journalists ---------------------------------------------- */
+  .j-intro {
+    margin-top: var(--space-2);
   }
 
   .list-label {
     margin-top: var(--space-6);
-    font-weight: 600;
-    font-size: var(--text-meta);
+    font-weight: 700;
   }
 
-  .bullets {
-    margin-top: var(--space-3);
-    padding-left: 1.2em;
-    list-style: disc;
+  .j-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 40em) {
+    .j-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-8);
+    }
+  }
+
+  .j-list li {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    font-size: var(--text-meta);
+    gap: var(--space-3);
+    align-items: baseline;
+  }
+
+  .j-list li::before {
+    content: '';
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-primary-dark);
+    translate: 0 -0.1em;
+  }
+
+  @media (forced-colors: active) {
+    .collage,
+    .hand {
+      display: none;
+    }
   }
 </style>

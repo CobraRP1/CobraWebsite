@@ -175,7 +175,7 @@ nav:
       - label: Podcast
         path: /media/podcast/
         photo: /assets/photos/podcast.jpg # homepage "Who we work with" and "Related pages" cards
-        blurb: "Prof of Concept: economic policy from A to Z, in German." # TODO(Cobra): confirm wording.
+        blurb: "Prof of Concept: economic policy from A to (Gen)Z, in German." # TODO(Cobra): confirm wording.
   - label: Events
     path: /events/
     photo: /assets/event-summer-school.jpg # own photo; "Related pages" card
