@@ -3,18 +3,16 @@
  * Policy page. Calm, light layout:
  *   1. header on the light green: title, intro, two actions, and three real
  *      highlights (featured items from `engagement`) as cards;
- *   2. policy areas as numbered tiles;
+ *   2. policy areas as photo cards, each leading to its own page
+ *      (/policy/<slug>/, src/pages/policy/[area].astro);
  *   3. "Our people in policy": public roles and contributions of COBRA
  *      people, each with its source, filterable by kind (filter needs
  *      JavaScript; without it all items show);
- *   4. "Policy Insights": COBRA's own briefs and events (placeholder until
- *      there are any);
- *   5. "Discuss a Policy Issue" as a contact card.
+ *   4. "Discuss a Policy Issue" as a contact card.
  * All texts come from policy.yaml.
  */
 import Base from '../layouts/Base.astro';
 import ContactLine from '../components/ContactLine.astro';
-import Placeholder from '../components/Placeholder.astro';
 import { policy, pageMeta } from '../lib/content';
 import { href } from '../lib/site';
 import type { PolicyItem } from '../lib/types';
@@ -22,7 +20,6 @@ import type { PolicyItem } from '../lib/types';
 const meta = pageMeta('/policy/');
 const items = policy.engagement?.items ?? [];
 const featured = items.filter((i) => i.featured).slice(0, 3);
-const cobraItems = policy.cobraItems ?? [];
 
 const KINDS: Record<PolicyItem['kind'], string> = {
   hearing: 'Hearing',
@@ -38,6 +35,7 @@ const FILTERS = [
   { key: 'commentary', label: 'Commentary', kinds: ['commentary'] },
 ].filter((f) => f.key === 'all' || items.some((i) => f.kinds.includes(i.kind)));
 const pad = (n: number) => String(n + 1).padStart(2, '0');
+const photo = (key: string, w: number) => href(`/assets/photos/area-${key}-${w}.jpg`);
 ---
 
 <Base title={meta.title} description={meta.description}>
@@ -91,15 +89,38 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     <div class="container">
       <h2 class="pol-h2" id="areas-title">Policy Areas</h2>
       {policy.areasIntro && <p class="pol-sub">{policy.areasIntro}</p>}
+      {policy.areasNote && <p class="pol-sub">{policy.areasNote}</p>}
+      {/* Photo cards; the whole card is the link (title link stretched). */}
       <ul class="pol-area-grid">
         {
           policy.areas.map((area, i) => (
             <li class="pol-area">
-              <span class="pol-num" aria-hidden="true">
-                {pad(i)}
-              </span>
-              <h3>{area.title}</h3>
-              <p>{area.description}</p>
+              <img
+                src={photo(area.photo, 800)}
+                srcset={`${photo(area.photo, 800)} 800w, ${photo(area.photo, 1200)} 1200w`}
+                sizes="(min-width: 64em) 40vw, (min-width: 40em) 50vw, 100vw"
+                width="1200"
+                height="800"
+                alt=""
+                loading="lazy"
+              />
+              <div class="pol-area-text">
+                <span class="pol-num" aria-hidden="true">
+                  {pad(i)}
+                </span>
+                <h3>
+                  <a class="pol-area-link" href={href(`/policy/${area.slug}/`)}>
+                    {area.title}
+                  </a>
+                </h3>
+                <p>{area.description}</p>
+                <span class="pol-area-more" aria-hidden="true">
+                  Explore
+                  <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+                    <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </div>
             </li>
           ))
         }
@@ -150,18 +171,6 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       </section>
     )
   }
-
-  <section class="pol-insights" aria-labelledby="insights-title">
-    <div class="container pol-insights-inner">
-      <h2 class="pol-h2" id="insights-title">{policy.insights.title}</h2>
-      {policy.insights.paragraphs.map((p) => <p class="pol-sub">{p}</p>)}
-      {
-        cobraItems.length === 0 && (
-          <Placeholder note="COBRA's own policy briefs, statements and events go here once published (policy.yaml, cobraItems)." />
-        )
-      }
-    </div>
-  </section>
 
   <section class="pol-discuss" id="discuss" aria-labelledby="discuss-title">
     <div class="container">
@@ -389,7 +398,6 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   /* ---- 2. Areas ------------------------------------------------------- */
   .pol-areas,
   .pol-people,
-  .pol-insights,
   .pol-discuss {
     padding-block: var(--space-16);
   }
@@ -413,36 +421,126 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     font-size: var(--text-lg);
   }
 
+  /* Photo cards: one column on phones; from 40em two columns with the first
+     card across both; from 64em the first two cards large (3 of 6 columns),
+     the other three in a row of three (no lone card in a row). */
   .pol-area-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(13.5rem, 100%), 1fr));
-    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
     margin-top: var(--space-8);
+    padding: 0;
     list-style: none;
   }
 
+  @media (min-width: 40em) {
+    .pol-area-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pol-area:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .pol-area-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .pol-area {
+      grid-column: span 2;
+    }
+
+    .pol-area:nth-child(-n + 2) {
+      grid-column: span 3;
+    }
+  }
+
   .pol-area {
-    padding: var(--space-6);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     border-radius: 1.5rem;
     background: var(--color-band);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .pol-area img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .pol-area-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--space-6);
   }
 
   .pol-num {
     display: block;
-    font-size: var(--text-3xl);
+    font-size: var(--text-lg);
     font-weight: 700;
     color: var(--color-primary-dark);
-    opacity: 0.35;
   }
 
   .pol-area h3 {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
     font-size: var(--text-xl);
+    line-height: 1.25;
+  }
+
+  .pol-area-link {
     color: var(--color-primary-dark);
+    text-decoration: none;
+  }
+
+  /* The title link covers the whole card. */
+  .pol-area-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
   }
 
   .pol-area p {
     margin-top: var(--space-2);
+  }
+
+  .pol-area-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-4);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .pol-area:focus-within {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 3px;
+  }
+
+  .pol-area-link:focus-visible {
+    outline: none;
+  }
+
+  @media (hover: hover) {
+    .pol-area:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgb(0 48 86 / 0.14);
+    }
+
+    .pol-area:hover .pol-area-link {
+      text-decoration: underline;
+    }
   }
 
   /* ---- 3. People in policy -------------------------------------------- */
@@ -526,12 +624,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     color: var(--color-text-muted);
   }
 
-  /* ---- 4. Insights ---------------------------------------------------- */
-  .pol-insights-inner :global(.placeholder) {
-    margin-top: var(--space-8);
-  }
-
-  /* ---- 5. Discuss ----------------------------------------------------- */
+  /* ---- 4. Discuss ----------------------------------------------------- */
   .pol-discuss-card {
     padding: var(--space-12) var(--space-6);
     border-radius: 1.5rem;
@@ -557,6 +650,12 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   @media (prefers-reduced-motion: reduce) {
     .pol-highlight {
       animation: none;
+    }
+
+    .pol-area,
+    .pol-area:hover {
+      transition: none;
+      transform: none;
     }
   }
 </style>

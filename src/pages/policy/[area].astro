@@ -1,0 +1,598 @@
+---
+/**
+ * One page per policy area (/policy/<slug>/), from policy.yaml `areas`:
+ *   1. photo header with the area's title and description;
+ *   2. "Research": the papers assigned to the area (publications.yaml /
+ *      working-papers.yaml, matched by exact title), or a placeholder;
+ *   3. "Policy roles and contributions": engagement items tagged with the
+ *      area, each with its source;
+ *   4. "People": COBRA people named in 2 and 3 who have a profile page;
+ *   5. COBRA's own briefs on the topic (placeholder until there are any);
+ *   6. the other policy areas, and "Discuss a Policy Issue".
+ */
+import Base from '../../layouts/Base.astro';
+import ContactLine from '../../components/ContactLine.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import { policy, publications, workingPapers, profiles } from '../../lib/content';
+import { href } from '../../lib/site';
+import type { Paper, PolicyArea, PolicyItem } from '../../lib/types';
+
+export function getStaticPaths() {
+  return policy.areas.map((area) => ({ params: { area: area.slug }, props: { area } }));
+}
+
+const { area } = Astro.props as { area: PolicyArea };
+
+const allPapers = [...publications, ...workingPapers];
+const papers = (area.papers ?? []).map((title) => {
+  const paper = allPapers.find((p) => p.title === title);
+  if (!paper) throw new Error(`policy.yaml: area ${area.slug}: no paper titled "${title}"`);
+  return paper;
+});
+const paperLink = (p: Paper) => p.link ?? (p.doi ? `https://doi.org/${p.doi}` : null);
+
+const items = (policy.engagement?.items ?? []).filter((i) => i.areas?.includes(area.slug));
+const cobraItems = (policy.cobraItems ?? []).filter((i) => i.areas?.includes(area.slug));
+
+// Everyone named in the papers and items ("A, with B and C" -> A, B, C) who
+// has a profile page, in order of appearance.
+const names = [
+  ...papers.flatMap((p) => p.authors ?? []),
+  ...items.flatMap((i) => i.people.split(/,\s*with\s+|,\s*|\s+and\s+/)),
+].map((n) => n.trim());
+const people = profiles.filter((p) => names.includes(p.person.name)).sort((a, b) => names.indexOf(a.person.name) - names.indexOf(b.person.name));
+
+const KINDS: Record<PolicyItem['kind'], string> = {
+  hearing: 'Hearing',
+  talk: 'Talk',
+  advisory: 'Advisory role',
+  commentary: 'Commentary',
+};
+const photo = (key: string, w: number) => href(`/assets/photos/area-${key}-${w}.jpg`);
+const others = policy.areas.filter((a) => a.slug !== area.slug);
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join('');
+---
+
+<Base title={`${area.title} | Policy`} description={area.description} crumb={area.title}>
+  <section class="ar-hero">
+    <img
+      class="ar-photo"
+      src={photo(area.photo, 1200)}
+      srcset={`${photo(area.photo, 1200)} 1200w, ${photo(area.photo, 2400)} 2400w`}
+      sizes="100vw"
+      width="2400"
+      height="1600"
+      alt={area.photoAlt}
+    />
+    <div class="container ar-hero-inner">
+      <p class="ar-eyebrow">Policy area</p>
+      <h1>{area.title}</h1>
+      <p class="ar-lede">{area.description}</p>
+    </div>
+  </section>
+
+  <section class="ar-section" aria-labelledby="research-title">
+    <div class="container">
+      <h2 class="ar-h2" id="research-title">Research</h2>
+      {
+        papers.length > 0 ? (
+          <ul class="ar-papers">
+            {papers.map((paper) => (
+              <li class="ar-paper">
+                {paper.image && <img src={href(paper.image)} width="640" height="400" alt="" loading="lazy" />}
+                <div class="ar-paper-text">
+                  <p class="ar-muted">{[paper.outlet, paper.year].filter(Boolean).join(', ')}</p>
+                  <h3>
+                    {paperLink(paper) ? (
+                      <a class="ar-stretch" href={paperLink(paper)!} rel="noopener">
+                        {paper.title}
+                        <span class="visually-hidden"> (external site)</span>
+                      </a>
+                    ) : (
+                      paper.title
+                    )}
+                  </h3>
+                  {paper.authors?.length > 0 && <p class="ar-muted">{paper.authors.join(', ')}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Placeholder note="Papers in this area will be listed here once assigned (policy.yaml, areas → papers)." />
+        )
+      }
+    </div>
+  </section>
+
+  {
+    items.length > 0 && (
+      <section class="ar-section ar-section--band" aria-labelledby="roles-title">
+        <div class="container">
+          <h2 class="ar-h2" id="roles-title">
+            Policy roles and contributions
+          </h2>
+          <ol class="ar-list">
+            {items.map((item) => (
+              <li class="ar-item">
+                <p class="ar-date">{item.date}</p>
+                <div class="ar-body">
+                  <p class="ar-kind">{KINDS[item.kind]}</p>
+                  <h3 class="ar-title" lang={item.lang}>
+                    {item.title}
+                  </h3>
+                  <p class="ar-muted">{[item.people, item.venue].filter(Boolean).join(' · ')}</p>
+                  <p>
+                    <a href={item.source} rel="noopener">
+                      Source: {item.sourceName}
+                      <span class="visually-hidden"> (external site)</span>
+                    </a>
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    people.length > 0 && (
+      <section class="ar-section" aria-labelledby="people-title">
+        <div class="container">
+          <h2 class="ar-h2" id="people-title">
+            People
+          </h2>
+          <ul class="ar-people">
+            {people.map((p) => (
+              <li class="ar-person">
+                <div class="ar-person-photo">
+                  {p.person.photo ? (
+                    <img src={href(p.person.photo)} width="360" height="360" alt="" loading="lazy" />
+                  ) : (
+                    <span aria-hidden="true">{initials(p.person.name)}</span>
+                  )}
+                </div>
+                <a class="ar-stretch ar-person-name" href={href(`/people/${p.slug}/`)}>
+                  {p.person.name}
+                </a>
+                {p.person.role && <p class="ar-muted">{p.person.role}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    cobraItems.length === 0 && (
+      <section class="ar-section ar-section--tight" aria-label="COBRA policy briefs">
+        <div class="container">
+          <Placeholder note="COBRA's own policy briefs, statements and events on this topic go here once published (policy.yaml, cobraItems with areas)." />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="ar-section ar-section--plane" aria-labelledby="others-title">
+    <div class="container">
+      <h2 class="ar-h2" id="others-title">More policy areas</h2>
+      <ul class="ar-others">
+        {
+          others.map((o) => (
+            <li class="ar-other">
+              <img src={photo(o.photo, 800)} width="800" height="533" alt="" loading="lazy" />
+              <a class="ar-stretch" href={href(`/policy/${o.slug}/`)}>
+                {o.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="ar-back">
+        <a class="link-more" href={href('/policy/')}>All of COBRA's policy work</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="ar-section ar-section--last" aria-labelledby="discuss-title">
+    <div class="container">
+      <div class="ar-discuss">
+        <h2 class="ar-h2" id="discuss-title">{policy.discuss.title}</h2>
+        <p>{policy.discuss.body}</p>
+        <ContactLine topic="policy" lead="Or e-mail us at" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---- Header: photo with title (as on the Policy page) ---------------- */
+  .ar-hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: clamp(26rem, 64vh, 38rem);
+    overflow: hidden;
+    background: var(--color-primary-darker);
+    color: #ffffff;
+  }
+
+  .ar-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Dark gradient from below: white text ≥ 4.5:1 even over a white sky. */
+  .ar-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgb(0 31 56 / 0.94) 0%,
+      rgb(0 31 56 / 0.86) 45%,
+      rgb(0 31 56 / 0.62) 75%,
+      rgb(0 31 56 / 0.2) 100%
+    );
+  }
+
+  .ar-hero-inner {
+    position: relative;
+    z-index: 1;
+    padding-block: var(--space-16);
+  }
+
+  .ar-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .ar-eyebrow::before {
+    content: '';
+    width: 2rem;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-deco);
+  }
+
+  .ar-hero h1 {
+    margin-top: var(--space-2);
+    max-width: 16ch;
+    font-size: clamp(2.5rem, 6.5vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+  }
+
+  .ar-lede {
+    margin-top: var(--space-6);
+    max-width: 40rem;
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    line-height: 1.45;
+    color: #ffffff;
+  }
+
+  /* ---- Sections -------------------------------------------------------- */
+  .ar-section {
+    padding-block: var(--space-16);
+  }
+
+  .ar-section--band {
+    background: var(--color-band);
+  }
+
+  .ar-section--plane {
+    background: var(--color-plane);
+  }
+
+  .ar-section--tight {
+    padding-top: 0;
+  }
+
+  /* Last section: room above the footer's contact card. */
+  .ar-section--last {
+    padding-bottom: var(--space-16);
+  }
+
+  .ar-h2 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--color-primary-dark);
+  }
+
+  .ar-section :global(.placeholder) {
+    margin-top: var(--space-6);
+  }
+
+  .ar-section--tight :global(.placeholder) {
+    margin-top: 0;
+  }
+
+  .ar-muted {
+    color: var(--color-text-muted);
+  }
+
+  /* Links that make their whole card clickable. */
+  .ar-stretch::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* ---- Papers ---------------------------------------------------------- */
+  .ar-papers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: var(--space-6);
+    max-width: 64rem;
+    margin-top: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .ar-paper {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 1.5rem;
+    background: var(--color-surface);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .ar-paper img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+  }
+
+  .ar-paper-text {
+    padding: var(--space-6);
+  }
+
+  /* A single paper: picture beside the text from 48em instead of a huge card. */
+  @media (min-width: 48em) {
+    .ar-paper:only-child {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+    }
+
+    .ar-paper:only-child img {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+  }
+
+  .ar-paper h3 {
+    margin-block: var(--space-2);
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+
+  .ar-paper h3 a {
+    color: var(--color-primary-dark);
+  }
+
+  .ar-paper:focus-within,
+  .ar-person:focus-within,
+  .ar-other:focus-within {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 3px;
+  }
+
+  /* ---- Policy roles ---------------------------------------------------- */
+  .ar-list {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .ar-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2) var(--space-8);
+    padding: var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-surface);
+  }
+
+  @media (min-width: 48em) {
+    .ar-item {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+
+  .ar-date {
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .ar-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .ar-kind {
+    align-self: flex-start;
+    padding: 0.125rem var(--space-3);
+    border-radius: 999px;
+    background: var(--color-band);
+    color: var(--color-primary-dark);
+    font-weight: 700;
+  }
+
+  .ar-title {
+    font-size: var(--text-xl);
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+
+  /* ---- People ---------------------------------------------------------- */
+  .ar-people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .ar-person {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-plane);
+    text-align: center;
+  }
+
+  .ar-person-photo {
+    display: grid;
+    place-items: center;
+    width: 8rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-surface);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .ar-person-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ar-person-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: var(--space-2);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  /* ---- Other areas: 1 / 2 / 4 columns ---------------------------------- */
+  .ar-others {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40em) {
+    .ar-others {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64em) {
+    .ar-others {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .ar-other {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: var(--color-surface);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .ar-other img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .ar-other a {
+    padding: var(--space-4) var(--space-6) var(--space-6);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-primary-dark);
+  }
+
+  .ar-back {
+    margin-top: var(--space-8);
+  }
+
+  @media (hover: hover) {
+    .ar-paper:hover,
+    .ar-other:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgb(0 48 86 / 0.14);
+    }
+  }
+
+  /* ---- Discuss --------------------------------------------------------- */
+  .ar-discuss {
+    padding: var(--space-12) var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-plane);
+  }
+
+  @media (min-width: 48em) {
+    .ar-discuss {
+      padding-inline: var(--space-12);
+    }
+  }
+
+  .ar-discuss > p {
+    margin-top: var(--space-4);
+    max-width: 44rem;
+    font-size: var(--text-lg);
+  }
+
+  .ar-discuss :global(.contact-line) {
+    margin-top: var(--space-6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ar-paper,
+    .ar-other {
+      transition: none;
+    }
+
+    .ar-paper:hover,
+    .ar-other:hover {
+      transform: none;
+    }
+  }
+</style>

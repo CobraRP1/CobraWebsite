@@ -15,27 +15,54 @@ areasIntro: >-
   COBRA conducts policy-relevant research across a range of topics at the intersection
   of regulation, markets, corporate behavior, and economic policy.
 
-areas:
-  - title: Taxation & Transparency
-    description: Research on tax policy, disclosure requirements, and corporate transparency
-  - title: ESG & Sustainability Policy
-    description: Understanding the effects of sustainability regulation and ESG disclosure on firms and markets
-  - title: Financial Markets & Regulation
-    description: Research on how disclosure rules and regulatory changes shape market behavior and investment decisions
-  - title: Multinational Firms & Global Policy
-    description: Insights into international taxation, reporting standards, and cross-border business activity
-  - title: Corporate Governance & Accountability
-    description: Research on governance structures, incentives, and regulatory oversight
+# First sentence of the old site's "Policy Insights" section (verbatim); that
+# section is now covered by the area pages.
+areasNote: >-
+  This section features policy-relevant research and expert perspectives aimed at
+  supporting informed public debate and evidence-based policymaking.
 
-insights:
-  title: Policy Insights
-  paragraphs:
-    - >-
-      This section features policy-relevant research and expert perspectives aimed at
-      supporting informed public debate and evidence-based policymaking.
-    - >-
-      Explore research summaries, commentary on current development in regulation,
-      taxation, and economic policy.
+# Each area has its own page /policy/<slug>/ with its papers, the policy roles
+# tagged with its slug (`areas:` on the items below) and the people behind them.
+# title/description: verbatim from the old site.
+# photo: header photo (CC0, scripts/make-hero-photos.mjs), decorative mood picture.
+# papers: exact titles from publications.yaml / working-papers.yaml.
+# TODO(Cobra): the assignment of papers and roles to areas is a draft (by title,
+# 2026-12-08); please confirm or correct.
+areas:
+  - slug: taxation-transparency
+    title: Taxation & Transparency
+    description: Research on tax policy, disclosure requirements, and corporate transparency
+    photo: taxation
+    photoAlt: Looking up at the glass facade of an office building
+    papers:
+      - The impact of tax shields on bankruptcy risk and resource allocation
+      - The Effect of Global Anti-Tax Avoidance Efforts on Sub-National Profit Shifting
+  - slug: esg-sustainability
+    title: ESG & Sustainability Policy
+    description: Understanding the effects of sustainability regulation and ESG disclosure on firms and markets
+    photo: esg
+    photoAlt: Wind turbines along a path through heathland
+    papers: []
+  - slug: financial-markets
+    title: Financial Markets & Regulation
+    description: Research on how disclosure rules and regulatory changes shape market behavior and investment decisions
+    photo: markets
+    photoAlt: The Frankfurt Stock Exchange building
+    papers:
+      - The Long-Lasting Effects of Experiencing Communism on Attitudes toward Financial Markets
+  - slug: multinational-firms
+    title: Multinational Firms & Global Policy
+    description: Insights into international taxation, reporting standards, and cross-border business activity
+    photo: multinational
+    photoAlt: Stacked shipping containers and a container handler at a port terminal
+    papers:
+      - The Effect of Global Anti-Tax Avoidance Efforts on Sub-National Profit Shifting
+  - slug: corporate-governance
+    title: Corporate Governance & Accountability
+    description: Research on governance structures, incentives, and regulatory oversight
+    photo: governance
+    photoAlt: An empty boardroom with a long table and a glass wall
+    papers: []
 
 discuss:
   title: Discuss a Policy Issue
@@ -50,6 +77,8 @@ discuss:
 # the person's own CV or the publisher's page. Newest first.
 #   kind: hearing | talk | advisory | commentary   (filter groups on the page)
 #   featured: true = one of the three cards in the page header
+#   areas: policy areas (slugs above) whose pages list the item; untagged items
+#          (e.g. fiscal councils) appear only on the main Policy page
 # TODO(Cobra): the people named should confirm their items before launch.
 engagement:
   title: Our people in policy
@@ -60,6 +89,7 @@ engagement:
       people: Marcel Olbert, with Nicos Savva
       venue: Forbes
       date: "2026"
+      areas: [taxation-transparency]
       source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
       sourceName: CV of Marcel Olbert
     - kind: commentary
@@ -83,6 +113,7 @@ engagement:
       people: Oliver Spalt, with Zwetelina Iliewa and Elisabeth Kempf
       venue: ProMarket
       date: February 2025
+      areas: [corporate-governance]
       source: https://www.promarket.org/2025/02/18/concerns-about-layoffs-and-ceo-pay-dominate-shareholder-preferences/
       sourceName: ProMarket
     - kind: talk
@@ -97,6 +128,7 @@ engagement:
       people: Barbara Stage
       venue: null
       date: December 2024
+      areas: [taxation-transparency]
       source: https://www.whu.edu/fileadmin/CONTENT/whu.edu/2_Faculty___Research/2.6_Finance___Accounting_Group/CV_Barbara_Stage_2026.pdf
       sourceName: CV of Barbara Stage
     - kind: advisory
@@ -105,6 +137,7 @@ engagement:
       venue: International Monetary Fund (IMF)
       date: since 2024
       featured: true
+      areas: [taxation-transparency]
       source: https://www.whu.edu/fileadmin/CONTENT/whu.edu/2_Faculty___Research/2.6_Finance___Accounting_Group/CV_Barbara_Stage_2026.pdf
       sourceName: CV of Barbara Stage
     - kind: talk
@@ -112,6 +145,7 @@ engagement:
       people: Marcel Olbert
       venue: null
       date: "2024"
+      areas: [esg-sustainability]
       source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
       sourceName: CV of Marcel Olbert
     - kind: commentary
@@ -119,6 +153,7 @@ engagement:
       people: Marcel Olbert, with Christoph Spengel and Stefan Weck
       venue: Chapter 18 in Research Handbook on the Economics of Tax Havens
       date: "2024"
+      areas: [multinational-firms, taxation-transparency]
       source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
       sourceName: CV of Marcel Olbert
     - kind: hearing
@@ -127,6 +162,7 @@ engagement:
       venue: European Parliament
       date: May 2023
       featured: true
+      areas: [taxation-transparency]
       source: https://www.london.edu/news/lbs-taxation-expert-testifies-to-eu-parliament-2201
       sourceName: London Business School
     - kind: advisory
@@ -148,6 +184,7 @@ engagement:
       people: Barbara Stage
       venue: in collaboration between ZEW Mannheim and BAK Basel
       date: 2016 - 2021
+      areas: [multinational-firms, taxation-transparency]
       source: https://www.whu.edu/fileadmin/CONTENT/whu.edu/2_Faculty___Research/2.6_Finance___Accounting_Group/CV_Barbara_Stage_2026.pdf
       sourceName: CV of Barbara Stage
     - kind: advisory

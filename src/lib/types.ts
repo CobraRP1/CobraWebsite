@@ -316,8 +316,9 @@ export interface PolicyContent {
   title: string;
   intro: string;
   areasIntro: string | null;
-  areas: { title: string; description: string }[];
-  insights: { title: string; paragraphs: string[] };
+  /** Second intro line above the areas (verbatim from the old "Policy Insights"). */
+  areasNote?: string | null;
+  areas: PolicyArea[];
   discuss: { title: string; body: string };
   /** Public policy roles and contributions of COBRA people, with sources. */
   engagement?: { title: string; intro: string | null; items: PolicyItem[] } | null;
@@ -334,8 +335,22 @@ export interface PolicyItem {
   /** Language of the title when it is not English. */
   lang?: string;
   featured?: boolean;
+  /** Slugs of the policy areas this item belongs to (draft, see policy.yaml). */
+  areas?: string[];
   source: string;
   sourceName: string;
+}
+
+/** A policy area with its own page /policy/<slug>/. */
+export interface PolicyArea {
+  slug: string;
+  title: string;
+  description: string;
+  /** Header photo key: public/assets/photos/area-<photo>-{1200,2400}.jpg. */
+  photo: string;
+  photoAlt: string;
+  /** Titles of papers (publications.yaml / working-papers.yaml) in this area. */
+  papers?: string[];
 }
 
 export interface BusinessContent {

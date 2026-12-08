@@ -1,3 +1,8 @@
 # Source and licence of each header photo (made by scripts/make-hero-photos.mjs)
 hero-policy-*.jpg	CC0	https://commons.wikimedia.org/wiki/File:Reichstag_2015_02.jpg
 hero-business-*.jpg	CC0	https://commons.wikimedia.org/wiki/File:Frankfurt_Skyline_at_night_(Unsplash).jpg
+area-taxation-*.jpg	CC0	https://commons.wikimedia.org/wiki/File:Glass_building_corner_(Unsplash).jpg
+area-esg-*.jpg	CC0	https://commons.wikimedia.org/wiki/File:Wind_turbines_at_Heidehof_2022-01-21_30.jpg
+area-markets-*.jpg	CC0	https://commons.wikimedia.org/wiki/File:Frankfurt_B%C3%B6rse_IHK.jpg
+area-multinational-*.jpg	CC0	https://commons.wikimedia.org/wiki/File:Aahus_port_container_terminal.JPG
+area-governance-*.jpg	CC0	https://commons.wikimedia.org/wiki/File:Elegant_boardroom_(Unsplash).jpg
