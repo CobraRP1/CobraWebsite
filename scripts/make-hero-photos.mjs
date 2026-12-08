@@ -40,22 +40,33 @@ const mark = (x, y, r = 22) =>
 const f = (n) => n.toFixed(1);
 
 const OVERLAYS = {
-  // Taxation & Transparency: a measuring staff along the edge of the glass
-  // facade (a rate scale), a dashed guide beside it, the top point marked.
+  // Taxation & Transparency: a rate dial in the sky beside the glass facade:
+  // a scale ring with ticks (every 2.5 %), a green outer arc (one rate) and a
+  // shorter white inner arc (a lower one), the end of the green arc marked.
   'area-taxation': (() => {
-    const [x0, y0, x1, y1] = [178, 640, 584, 262];
-    const len = Math.hypot(x1 - x0, y1 - y0);
-    const [ux, uy] = [(x1 - x0) / len, (y1 - y0) / len];
-    const [nx, ny] = [uy, -ux].map((v) => -v); // normal towards the sky
+    const [cx, cy] = [268, 292];
+    const at = (r, pct) => {
+      const a = ((pct * 360 - 90) * Math.PI) / 180;
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    };
+    const arc = (r, pct) => {
+      const [x, y] = at(r, pct);
+      return `M${cx} ${cy - r} A ${r} ${r} 0 ${pct > 0.5 ? 1 : 0} 1 ${f(x)} ${f(y)}`;
+    };
     let ticks = '';
-    for (let k = 0; k <= 16; k++) {
-      const x = x0 + ux * (len * k) / 16, y = y0 + uy * (len * k) / 16;
-      const l = k % 4 === 0 ? 30 : 16;
-      ticks += line(`M${f(x)} ${f(y)} l${f(nx * l)} ${f(ny * l)}`, k % 4 === 0 ? 4 : 2.5, k % 4 === 0 ? G : W);
+    for (let k = 0; k < 40; k++) {
+      const major = k % 4 === 0;
+      const [x0, y0] = at(170, k / 40), [x1, y1] = at(major ? 190 : 180, k / 40);
+      ticks += line(`M${f(x0)} ${f(y0)} L${f(x1)} ${f(y1)}`, major ? 3 : 1.5, W, 'opacity="0.9"');
     }
-    return line(`M${x0} ${y0} L${x1} ${y1}`, 4) + ticks +
-      line(`M${f(x0 + nx * 58)} ${f(y0 + ny * 58)} L${f(x1 + nx * 58)} ${f(y1 + ny * 58)}`, 2, W, 'stroke-dasharray="2 10"') +
-      ring(x0, y0) + mark(x1, y1);
+    const [ex, ey] = at(150, 0.3);
+    return `<circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="${W}" stroke-width="2" opacity="0.7"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="${W}" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round" opacity="0.8"/>` +
+      ticks +
+      `<path d="${arc(150, 0.3)}" fill="none" stroke="${G}" stroke-width="16"/>` +
+      `<path d="${arc(124, 0.18)}" fill="none" stroke="${W}" stroke-width="8"/>` +
+      mark(f(ex), f(ey), 20) +
+      `<circle cx="${cx}" cy="${cy}" r="6" fill="${G}"/>`;
   })(),
   // ESG: a turning arrow around the rotor of the big turbine, with a dotted
   // ring outside it.
@@ -72,39 +83,68 @@ const OVERLAYS = {
       `<circle cx="${cx}" cy="${cy}" r="${r + 20}" fill="none" stroke="${W}" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/>` +
       ring(f(sx), f(sy));
   })(),
-  // Financial markets: a candlestick chart in the sky above the stock
-  // exchange, rising along the roofline.
+  // Financial markets: an event study in the sky above the stock exchange:
+  // slim candles along the roofline, a smooth moving average, and a dashed
+  // event line after which prices move up.
   'area-markets': (() => {
-    // Candles follow the roofline (y ≈ 340 - 0.6·(x - 200)) and stay in the sky.
     let out = '';
+    const closes = [];
     for (let i = 0; i < 8; i++) {
-      const x = 176 + 54 * i;
-      const base = 340 - 0.6 * (x - 200) - 45;
-      const up = i % 3 !== 1;
-      const [open, close] = up ? [base + 10, base - 48] : [base - 40, base - 8];
+      const x = 180 + 46 * i;
+      const roof = 340 - 0.6 * (x - 200);
+      const after = i >= 4;
+      const base = roof - 52 - (after ? (i - 3) * 5 : 0);
+      const up = after ? i !== 6 : i % 2 === 0;
+      const [open, close] = up ? [base + 6, base - (after ? 34 : 20)] : [base - 24, base - 4];
       const top = Math.min(open, close), h = Math.abs(open - close);
-      out += line(`M${x} ${f(top - 20)} V${f(top + h + 18)}`, 3, W);
-      out += `<rect x="${x - 15}" y="${f(top)}" width="30" height="${f(h)}" rx="4" fill="${up ? G : 'none'}" stroke="${up ? G : W}" stroke-width="4"/>`;
+      out += line(`M${x} ${f(top - 16)} V${f(top + h + 14)}`, 2, W);
+      out += `<rect x="${x - 9}" y="${f(top)}" width="18" height="${f(h)}" rx="2" fill="${up ? G : 'rgb(255 255 255 / 0.15)'}" stroke="${up ? G : W}" stroke-width="2.5"/>`;
+      closes.push([x, close]);
     }
-    return out;
+    // Moving average: a smooth curve a little above the closes.
+    const ma = closes.map(([x, y], i, a) => [x, (a[Math.max(0, i - 1)][1] + y + a[Math.min(a.length - 1, i + 1)][1]) / 3 - 26]);
+    let d = `M${ma[0][0]} ${f(ma[0][1])}`;
+    for (let i = 1; i < ma.length; i++) {
+      const [x0, y0] = ma[i - 1], [x1, y1] = ma[i];
+      d += ` C${f(x0 + 18)} ${f(y0)} ${f(x1 - 18)} ${f(y1)} ${x1} ${f(y1)}`;
+    }
+    const ex = 180 + 46 * 3.5;
+    return line(`M${f(ex)} 40 V${f(340 - 0.6 * (ex - 200) - 8)}`, 2, W, 'stroke-dasharray="3 8"') +
+      out + line(d, 2.5, W, 'opacity="0.95"') + mark(f(ex), 40, 16);
   })(),
-  // Multinational firms: a dashed route over the container yard from one
-  // stack to the other, with a waypoint at the top and an arrow at the end.
+  // Multinational firms: a network of routes over the container yard:
+  // ringed hubs, thin white arcs between them, one green route with an arrow.
   'area-multinational': (() => {
-    const d = 'M118 168 Q 590 -70 1052 126';
-    // Tangent at the end of the quadratic: end - control.
-    const [tx, ty] = [1052 - 590, 126 + 70].map((v, _, a) => v / Math.hypot(a[0], a[1]));
-    const [px, py] = [-ty, tx];
-    const head = `M${f(1052 - tx * 26 + px * 15)} ${f(126 - ty * 26 + py * 15)} L1052 126 L${f(1052 - tx * 26 - px * 15)} ${f(126 - ty * 26 - py * 15)}`;
-    return line(d, 5, G, 'stroke-dasharray="18 14"') + line('M118 196 Q 590 -42 1052 154', 2, W, 'stroke-dasharray="2 10"') +
-      line(head, 5) + ring(118, 168, 10) + mark(588, 49, 20);
+    const hubs = { a: [118, 170], b: [400, 128], c: [760, 64], d: [1052, 128], e: [960, 30] };
+    const arcPath = (p, q, k = 0.28) => {
+      const [mx, my] = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      const lift = Math.hypot(q[0] - p[0], q[1] - p[1]) * k;
+      return [`M${p[0]} ${p[1]} Q ${f(mx)} ${f(my - lift)} ${q[0]} ${q[1]}`, [mx, my - lift]];
+    };
+    let out = '';
+    for (const [u, v] of [['a', 'b'], ['b', 'c'], ['a', 'c'], ['c', 'd'], ['b', 'e'], ['c', 'e'], ['e', 'd']]) {
+      out += line(arcPath(hubs[u], hubs[v])[0], 2, W, 'opacity="0.85"');
+    }
+    const [main, ctrl] = arcPath(hubs.a, hubs.d, 0.22);
+    const [qx, qy] = hubs.d;
+    const n = Math.hypot(qx - ctrl[0], qy - ctrl[1]);
+    const [tx, ty] = [(qx - ctrl[0]) / n, (qy - ctrl[1]) / n], [px, py] = [-ty, tx];
+    const head = `M${f(qx - tx * 24 + px * 13)} ${f(qy - ty * 24 + py * 13)} L${qx} ${qy} L${f(qx - tx * 24 - px * 13)} ${f(qy - ty * 24 - py * 13)}`;
+    return out + line(main, 5) + line(head, 5) +
+      Object.entries(hubs).map(([k, [x, y]]) => (k === 'a' ? mark(x, y, 18) : ring(x, y, 7, 3.5))).join('');
   })(),
-  // Corporate governance: a small organisation chart on the white wall.
+  // Corporate governance: a balance (checks and accountability) hanging from
+  // the ceiling rod above the table.
   'area-governance': (() => {
-    const top = [250, 52], kids = [[110, 142], [250, 142], [390, 142]];
-    const lines = line(`M250 52 V98 M110 98 H390 M110 98 V142 M250 98 V142 M390 98 V142`, 5, NAVY);
-    const node = ([x, y], r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${W}" stroke="${G}" stroke-width="5"/>`;
-    return lines + kids.map((k) => node(k, 17)).join('') + mark(top[0], top[1], 30);
+    const beamY = 132, [l, r] = [462, 728], panY = 222;
+    const pan = (x) =>
+      line(`M${x} ${beamY} L${x - 46} ${panY} M${x} ${beamY} L${x + 46} ${panY}`, 2.5, NAVY) +
+      `<path d="M${x - 54} ${panY} Q ${x} ${panY + 40} ${x + 54} ${panY} Z" fill="${G}" fill-opacity="0.35" stroke="${G}" stroke-width="5" stroke-linejoin="round"/>`;
+    return line(`M595 ${beamY - 34} L595 ${beamY}`, 3, NAVY) +
+      line(`M${l} ${beamY} L${r} ${beamY}`, 6, NAVY) +
+      line(`M${l} ${beamY} L${r} ${beamY}`, 2, G) +
+      `<path d="M581 ${beamY + 18} L595 ${beamY - 2} L609 ${beamY + 18} Z" fill="${NAVY}"/>` +
+      pan(l) + pan(r) + mark(595, beamY - 40, 16);
   })(),
 };
 
