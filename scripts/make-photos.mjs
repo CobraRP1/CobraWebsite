@@ -154,23 +154,26 @@ const CROPS = {
   students: [560, 200, 600, 600],
   // The Backs: college front, tree and river with punts (left part).
   'place-cambridge': [40, 0, 800, 800],
+  // Seminars: without the bright wall at the top edge (16:10 kept).
+  'research-seminars': [64, 72, 1152, 720],
 };
 
 // Duotone ends: shadows -> dark blue, highlights -> light green-white.
 const DARK = [0x00, 0x30, 0x56];
 const LIGHT = [0xf2, 0xf5, 0xe1];
 const SOFT_BLUE = [[0x1c, 0x26, 0x33], [0xf1, 0xf4, 0xf9]];
+const MID_BLUE = [[0x0b, 0x2c, 0x4d], [0xe9, 0xef, 0xf7]];
 // Darker ends for pictures with white text on top: the lightest tone
 // (#7e96ac) still has 3:1 contrast to white (large text, WCAG 1.4.3).
 const TONES = {
   'about-hero': [DARK, [0x7e, 0x96, 0xac]],
   'research-hero': [DARK, [0x7e, 0x96, 0xac]],
-  // Research page, seminars and paper pictures: a soft, nearly neutral tone
-  // with only a light blue cast (instead of the green-white duotone).
+  // Research page: the seminars picture in a soft, nearly neutral tone with
+  // a light blue cast; the paper pictures a little more blue.
   'research-seminars': SOFT_BLUE,
-  'paper-communism': SOFT_BLUE,
-  'paper-tax-shields': SOFT_BLUE,
-  'paper-anti-avoidance': SOFT_BLUE,
+  'paper-communism': MID_BLUE,
+  'paper-tax-shields': MID_BLUE,
+  'paper-anti-avoidance': MID_BLUE,
 };
 
 async function info(title) {
