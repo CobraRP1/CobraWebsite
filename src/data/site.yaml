@@ -157,6 +157,21 @@ nav:
     photo: /assets/photos/policy.jpg # homepage "Who we work with" and "Related pages" cards
     blurb: Discover our policy insights and opportunities to discuss emerging policy issues with us.
     image: /assets/section-policy.jpg
+    # The policy area pages (labels = titles in policy.yaml areas) and the
+    # roles section on /policy/.
+    submenu:
+      - label: Taxation & Transparency
+        path: /policy/taxation-transparency/
+      - label: ESG & Sustainability Policy
+        path: /policy/esg-sustainability/
+      - label: Financial Markets & Regulation
+        path: /policy/financial-markets/
+      - label: Multinational Firms & Global Policy
+        path: /policy/multinational-firms/
+      - label: Corporate Governance & Accountability
+        path: /policy/corporate-governance/
+      - label: Our people in policy
+        path: /policy/#people-in-policy
   - label: Business
     path: /business/
     photo: /assets/photos/business.jpg # homepage "Who we work with" and "Related pages" cards
