@@ -162,18 +162,20 @@ const CROPS = {
 const DARK = [0x00, 0x30, 0x56];
 const LIGHT = [0xf2, 0xf5, 0xe1];
 const SOFT_BLUE = [[0x1c, 0x26, 0x33], [0xf1, 0xf4, 0xf9]];
-const MID_BLUE = [[0x0b, 0x2c, 0x4d], [0xe9, 0xef, 0xf7]];
+// Marker in TONES: keep the original colours (only resized and cropped).
+const NATURAL = 'natural';
 // Darker ends for pictures with white text on top: the lightest tone
 // (#7e96ac) still has 3:1 contrast to white (large text, WCAG 1.4.3).
 const TONES = {
   'about-hero': [DARK, [0x7e, 0x96, 0xac]],
   'research-hero': [DARK, [0x7e, 0x96, 0xac]],
   // Research page: the seminars picture in a soft, nearly neutral tone with
-  // a light blue cast; the paper pictures a little more blue.
+  // a light blue cast.
   'research-seminars': SOFT_BLUE,
-  'paper-communism': MID_BLUE,
-  'paper-tax-shields': MID_BLUE,
-  'paper-anti-avoidance': MID_BLUE,
+  // Paper pictures: original colours, no tone (see NATURAL below).
+  'paper-communism': NATURAL,
+  'paper-tax-shields': NATURAL,
+  'paper-anti-avoidance': NATURAL,
 };
 
 async function info(title) {
@@ -202,18 +204,21 @@ for (const [name, title] of Object.entries(PHOTOS)) {
     if (meta.license !== 'CC0') throw new Error(`${title}: licence is ${meta.license}, expected CC0`);
     src = Buffer.from(await (await fetch(meta.url, { headers: UA })).arrayBuffer());
   }
-  // Grey, slight contrast lift, then map grey 0..255 onto DARK..LIGHT.
-  const { data, info: i } = await sharp(src)
-    .resize(1280, 800, { fit: 'cover', position: 'attention' })
-    .grayscale()
-    .linear(1.15, -15)
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const [lo, hi] = TONES[name] ?? [DARK, LIGHT];
-  const rgb = Buffer.alloc(i.width * i.height * 3);
-  for (let p = 0; p < i.width * i.height; p++) {
-    const t = data[p] / 255;
-    for (let c = 0; c < 3; c++) rgb[p * 3 + c] = Math.round(lo[c] + (hi[c] - lo[c]) * t);
+  // Grey, slight contrast lift, then map grey 0..255 onto DARK..LIGHT
+  // (or keep the original colours for NATURAL).
+  const natural = TONES[name] === NATURAL;
+  const base = sharp(src).resize(1280, 800, { fit: 'cover', position: 'attention' });
+  const { data, info: i } = natural
+    ? await base.removeAlpha().raw().toBuffer({ resolveWithObject: true })
+    : await base.grayscale().linear(1.15, -15).raw().toBuffer({ resolveWithObject: true });
+  let rgb = data;
+  if (!natural) {
+    const [lo, hi] = TONES[name] ?? [DARK, LIGHT];
+    rgb = Buffer.alloc(i.width * i.height * 3);
+    for (let p = 0; p < i.width * i.height; p++) {
+      const t = data[p] / 255;
+      for (let c = 0; c < 3; c++) rgb[p * 3 + c] = Math.round(lo[c] + (hi[c] - lo[c]) * t);
+    }
   }
   const layers = [];
   const lens = LENSES[name];
