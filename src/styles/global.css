@@ -631,6 +631,32 @@ a[href^='mailto:'] {
   }
 }
 
+/* No lone card in the last row: where three cards sit in two columns, the
+   third spans both, with the picture beside the text. */
+@media (min-width: 32.5em) and (max-width: 56.24em) {
+  .photo-card-grid--3 > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .photo-card-grid--3 > li:last-child:nth-child(odd) .photo-card {
+    flex-direction: row;
+  }
+
+  .photo-card-grid--3 > li:last-child:nth-child(odd) .photo-card > :first-child:not(.photo-card-text) {
+    flex: none;
+    width: 50%;
+    height: auto;
+    align-self: stretch;
+    aspect-ratio: auto;
+    object-fit: cover;
+  }
+
+  .photo-card-grid--3 > li:last-child:nth-child(odd) .photo-card-text {
+    justify-content: center;
+    padding: var(--space-6);
+  }
+}
+
 @media (min-width: 64em) {
   .photo-card-grid--4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));

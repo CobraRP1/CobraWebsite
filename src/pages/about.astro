@@ -1,7 +1,7 @@
 ---
 /**
  * About. Order of the page:
- *   dark hero (title, lede, picture, "On this page")
+ *   dark hero (picture behind the title, fading into the blue; lede below)
  *   -> "What we do" as a mild-green card reaching up into the hero, the core
  *      activities as rows below it
  *   -> "Who we serve" on a mild-green plane: zig-zag cards with round pictures,
@@ -12,7 +12,6 @@
  */
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import OnThisPage from '../components/OnThisPage.astro';
 import { about, pageMeta } from '../lib/content';
 import { href } from '../lib/site';
 
@@ -21,9 +20,7 @@ const [first, ...rest] = about.sections;
 ---
 
 <Base title={meta.title} description={meta.description ?? about.hero.intro}>
-  <PageHero title={meta.heading ?? about.hero.title} lede={about.hero.intro} image={about.hero.image} overlap>
-    <OnThisPage path="/about/" tone="dark" />
-  </PageHero>
+  <PageHero title={meta.heading ?? about.hero.title} lede={about.hero.intro} backdrop={about.hero.image} overlap />
 
   {
     first && (
@@ -43,7 +40,7 @@ const [first, ...rest] = about.sections;
               {first.listLabel && <p class="chapter-label">{first.listLabel}</p>}
               <ul class="activity-list">
                 {first.bullets.map((bullet) => (
-                  <li class="row-item">{bullet}</li>
+                  <li>{bullet}</li>
                 ))}
               </ul>
             </div>
@@ -138,7 +135,8 @@ const [first, ...rest] = about.sections;
     }
   }
 
-  /* Core activities: rows with a rule on top, two columns from 45em. */
+  /* Core activities: a light list with small green dots (decoration), two
+     columns from 45em. */
   .activities {
     margin-top: var(--space-12);
   }
@@ -157,9 +155,22 @@ const [first, ...rest] = about.sections;
     }
   }
 
-  .activity-list .row-item {
+  .activity-list li {
+    position: relative;
+    padding-left: var(--space-8);
     font-size: var(--text-lg);
     line-height: 1.45;
+  }
+
+  .activity-list li::before {
+    content: '';
+    position: absolute;
+    left: var(--space-1);
+    top: 0.45em;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--color-deco);
   }
 
   .section-intro {

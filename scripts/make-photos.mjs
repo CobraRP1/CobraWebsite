@@ -31,6 +31,9 @@ const PHOTOS = {
   // About, "Who we serve" – Students & Early-Career Researchers: own photo of
   // the COBRA Summer School (same picture as on /events/).
   students: 'local:public/assets/event-summer-school.jpg',
+  // About hero: Mannheim Palace (home of the University and of Mannheim
+  // Business School), behind the page title.
+  'about-hero': 'File:Landappbw 744183 1818 Schloss Mannheim Mannheim.jpg',
 };
 
 // Drawn layer on top of each photo (photo + drawing = the site's own look):
@@ -97,6 +100,21 @@ const OVERLAYS = {
       `<circle cx="604" cy="212" r="24" fill="none" stroke="${G}" stroke-width="3" opacity="0.85"/>` +
       `<circle cx="604" cy="212" r="10" fill="${G}" stroke="${W}" stroke-width="4"/>`;
   })(),
+  // About hero: the palace roofline traced as a fine line with ringed corner
+  // points, and a dashed measuring staff with a scale beside the right wing.
+  'about-hero': (() => {
+    const pts = [[115, 297], [440, 297], [490, 340], [497, 262], [745, 262], [752, 340], [790, 302], [1130, 302], [1185, 340]];
+    const d = 'M' + pts.map((p) => p.join(' ')).join(' L');
+    const ring = ([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${W}" stroke="${G}" stroke-width="3"/>`;
+    let scale = '';
+    for (let y = 556; y >= 302; y -= 25.4) scale += line(`M1046 ${y.toFixed(1)} h${(556 - y) % 127 < 1 ? 22 : 12}`, 2.5, W);
+    return line(d, 3) +
+      [0, 1, 3, 4, 6, 7].map((k) => ring(pts[k])).join('') +
+      `<path d="M1046 556 V302" fill="none" stroke="${W}" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>` +
+      scale +
+      `<circle cx="1046" cy="302" r="16" fill="none" stroke="${G}" stroke-width="3" opacity="0.85"/>` +
+      `<circle cx="1046" cy="302" r="7" fill="${G}" stroke="${W}" stroke-width="3"/>`;
+  })(),
   // A speech bubble.
   media: line('M110 90 H470 a40 40 0 0 1 40 40 V280 a40 40 0 0 1 -40 40 H230 L160 390 L170 320 H110 a40 40 0 0 1 -40 -40 V130 a40 40 0 0 1 40 -40 Z', 14) +
     line('M140 170 H440', 12, W) + line('M140 240 H360', 12, W),
@@ -120,6 +138,11 @@ const CROPS = {
 // Duotone ends: shadows -> dark blue, highlights -> light green-white.
 const DARK = [0x00, 0x30, 0x56];
 const LIGHT = [0xf2, 0xf5, 0xe1];
+// Darker ends for pictures with white text on top: the lightest tone
+// (#7e96ac) still has 3:1 contrast to white (large text, WCAG 1.4.3).
+const TONES = {
+  'about-hero': [DARK, [0x7e, 0x96, 0xac]],
+};
 
 async function info(title) {
   const u = new URL('https://commons.wikimedia.org/w/api.php');
@@ -154,10 +177,11 @@ for (const [name, title] of Object.entries(PHOTOS)) {
     .linear(1.15, -15)
     .raw()
     .toBuffer({ resolveWithObject: true });
+  const [lo, hi] = TONES[name] ?? [DARK, LIGHT];
   const rgb = Buffer.alloc(i.width * i.height * 3);
   for (let p = 0; p < i.width * i.height; p++) {
     const t = data[p] / 255;
-    for (let c = 0; c < 3; c++) rgb[p * 3 + c] = Math.round(DARK[c] + (LIGHT[c] - DARK[c]) * t);
+    for (let c = 0; c < 3; c++) rgb[p * 3 + c] = Math.round(lo[c] + (hi[c] - lo[c]) * t);
   }
   const layers = [];
   const lens = LENSES[name];

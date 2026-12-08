@@ -3,14 +3,19 @@
  * Dark-blue page header for section pages, in the look of the homepage hero
  * (straight top edge; the arched top is kept for the podcast page only).
  *
- * - label:   small label with the green bar above the title (optional)
- * - lede:    one or two sentences; longer texts belong in the page body
- * - image:   picture on the right from 56.25em, below the text on phones
- *            (decorative: alt="", the text carries the meaning)
- * - overlap: leaves room at the bottom so the first card of the next section
- *            can reach up into the hero (<section class="pull-up"> with a
- *            .pull-up-card inside)
- * - default slot: extra content under the lede (e.g. the "On this page" list)
+ * - label:    small label with the green bar above the title (optional)
+ * - lede:     one or two sentences; longer texts belong in the page body
+ * - image:    picture on the right from 56.25em, below the text on phones
+ *             (decorative: alt="", the text carries the meaning)
+ * - backdrop: instead of image: a wide picture behind the title that fades
+ *             into the dark blue towards the left (and the bottom); the lede
+ *             follows below it. Use a picture made with the darker tones of
+ *             scripts/make-photos.mjs (TONES), so white text on it keeps at
+ *             least 3:1 contrast (large text).
+ * - overlap:  leaves room at the bottom so the first card of the next section
+ *             can reach up into the hero (<section class="pull-up"> with a
+ *             .pull-up-card inside)
+ * - default slot: extra content under the lede
  */
 import { href } from '../lib/site';
 
@@ -19,24 +24,41 @@ interface Props {
   label?: string | null;
   lede?: string | null;
   image?: string | null;
+  backdrop?: string | null;
   overlap?: boolean;
 }
 
-const { title, label, lede, image, overlap = false } = Astro.props;
+const { title, label, lede, image, backdrop, overlap = false } = Astro.props;
+const withImage = Boolean(image) && !backdrop;
 ---
 
-<section class:list={['page-hero', 'section--dark', { 'page-hero--overlap': overlap, 'page-hero--media': image }]}>
+<section
+  class:list={[
+    'page-hero',
+    'section--dark',
+    { 'page-hero--overlap': overlap, 'page-hero--media': withImage, 'page-hero--backdrop': backdrop },
+  ]}
+>
+  {
+    backdrop && (
+      <div class="page-hero-backdrop" aria-hidden="true">
+        <img src={href(backdrop)} width="1280" height="800" alt="" />
+      </div>
+    )
+  }
   <div class="container page-hero-grid">
     <div class="page-hero-text">
-      {label && <p class="chapter-label">{label}</p>}
-      <h1>{title}</h1>
+      <div class="page-hero-title">
+        {label && <p class="chapter-label">{label}</p>}
+        <h1>{title}</h1>
+      </div>
       {lede && <p class="lede page-hero-lede">{lede}</p>}
       <slot />
     </div>
     {
-      image && (
+      withImage && (
         <div class="page-hero-media">
-          <img src={href(image)} width="640" height="400" alt="" />
+          <img src={href(image!)} width="640" height="400" alt="" />
         </div>
       )
     }
@@ -45,6 +67,7 @@ const { title, label, lede, image, overlap = false } = Astro.props;
 
 <style>
   .page-hero {
+    position: relative;
     padding-block: var(--space-12) var(--space-16);
   }
 
@@ -64,6 +87,7 @@ const { title, label, lede, image, overlap = false } = Astro.props;
 
   /* Mobile first: text, then picture. Side by side from 56.25em. */
   .page-hero-grid {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
@@ -86,6 +110,40 @@ const { title, label, lede, image, overlap = false } = Astro.props;
     border-radius: var(--radius-lg);
   }
 
+  /* Backdrop: the picture fills the top of the hero and fades into the dark
+     blue at the bottom (phones) and also to the left (from 56.25em). The
+     title sits on its lower part, the lede below it. Decorative only: in
+     high-contrast mode the picture is hidden. */
+  .page-hero--backdrop {
+    --backdrop-h: 21rem;
+    padding-top: 0;
+    overflow: hidden;
+  }
+
+  .page-hero-backdrop {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 100%;
+    height: var(--backdrop-h);
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  }
+
+  .page-hero-backdrop img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 40%;
+  }
+
+  .page-hero--backdrop .page-hero-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(var(--backdrop-h) - var(--space-4));
+  }
+
   @media (min-width: 45em) {
     .page-hero {
       padding-block: var(--space-16) var(--space-24);
@@ -93,6 +151,45 @@ const { title, label, lede, image, overlap = false } = Astro.props;
 
     .page-hero--overlap {
       padding-bottom: calc(var(--story-overlap) + var(--space-16));
+    }
+
+    .page-hero--backdrop {
+      --backdrop-h: 24rem;
+      padding-top: 0;
+    }
+  }
+
+  @media (min-width: 56.25em) {
+    .page-hero--backdrop {
+      --backdrop-h: 30rem;
+    }
+
+    .page-hero-backdrop {
+      width: 72%;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 45%), linear-gradient(to bottom, #000 55%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to right, transparent, #000 45%), linear-gradient(to bottom, #000 55%, transparent);
+      mask-composite: intersect;
+    }
+
+    .page-hero--backdrop .page-hero-title {
+      justify-content: center;
+      min-height: calc(var(--backdrop-h) - var(--space-16));
+    }
+
+    .page-hero--backdrop h1 {
+      font-size: clamp(var(--text-4xl), 5vw, 4.5rem);
+      max-width: 14ch;
+    }
+
+    .page-hero--backdrop .page-hero-lede {
+      margin-top: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .page-hero-backdrop {
+      display: none;
     }
   }
 </style>

@@ -13,8 +13,9 @@ hero:
   intro: >-
     We study the real-world effects of regulation and public policy on businesses,
     markets, and society.
-  # Decorative picture beside the title (alt=""): own photo of the soft launch.
-  image: /assets/softlaunch-05.jpg
+  # Decorative picture behind the title (alt=""): Mannheim Palace, CC0, with
+  # the site's drawn layer (scripts/make-photos.mjs, darker tones for text).
+  image: /assets/photos/about-hero.jpg
 
 sections:
   - id: what-we-do
