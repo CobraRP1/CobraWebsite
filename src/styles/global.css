@@ -759,6 +759,48 @@ a[href^='mailto:'] {
   }
 }
 
+/* Light list with small green dots (the dots are decoration). */
+.dot-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.dot-list li {
+  position: relative;
+  padding-left: var(--space-8);
+  line-height: 1.5;
+}
+
+.dot-list li::before {
+  content: '';
+  position: absolute;
+  left: var(--space-1);
+  top: 0.45em;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-deco);
+}
+
+/* Small pills (e.g. placements): white on a green card, mild green on white. */
+.pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pill-list li {
+  padding: var(--space-1) var(--space-4);
+  border-radius: 999px;
+  background: var(--color-plane);
+  border: 1px solid transparent;
+}
+
+.card-plane .pill-list li,
+.chapter--plane .pill-list li {
+  background: var(--color-surface);
+}
+
 /* The last green plane of a page runs on under the footer's "Get in touch"
    card (the card has z-index 1); the negative margin pulls the card up. */
 .runs-under-contact {

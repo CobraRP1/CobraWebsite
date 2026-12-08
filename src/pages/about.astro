@@ -44,7 +44,7 @@ const [first, ...rest] = about.sections;
               )}
               <div>
                 {first.listLabel && <p class="chapter-label">{first.listLabel}</p>}
-                <ul class="activity-list">
+                <ul class="dot-list activity-list">
                   {first.bullets.map((bullet) => (
                     <li>{bullet}</li>
                   ))}
@@ -149,29 +149,8 @@ const [first, ...rest] = about.sections;
   }
 
   .activity-list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
     margin-top: var(--space-6);
-  }
-
-
-  .activity-list li {
-    position: relative;
-    padding-left: var(--space-8);
     font-size: var(--text-lg);
-    line-height: 1.45;
-  }
-
-  .activity-list li::before {
-    content: '';
-    position: absolute;
-    left: var(--space-1);
-    top: 0.45em;
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 50%;
-    background: var(--color-deco);
   }
 
   .section-intro {

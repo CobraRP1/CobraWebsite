@@ -315,6 +315,10 @@ export interface MediaContent {
 export interface ResearchContent {
   title: string;
   intro: string[];
+  /** Decorative picture in the page header (alt=""). */
+  image?: string | null;
+  /** Heading of the insights section. */
+  insightsTitle?: string | null;
   insightsBlurb: string | null;
   support: { title: string; intro: string | null; items: { title: string; description: string }[] };
   predoc: {
@@ -330,7 +334,7 @@ export interface ResearchContent {
     internshipsBody: string[];
     internshipOpportunities: string[];
   };
-  seminars: { title: string; paragraphs: string[] };
+  seminars: { title: string; paragraphs: string[]; image?: string | null };
   publicationsBlurb: { title: string; paragraphs: string[] };
 }
 

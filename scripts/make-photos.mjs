@@ -33,6 +33,8 @@ const PHOTOS = {
   students: 'local:public/assets/event-summer-school.jpg',
   // About, core activities: own photo of the COBRA soft launch.
   'about-activities': 'local:public/assets/softlaunch-05.jpg',
+  // Research, seminars and conferences: own photo of the soft launch.
+  'research-seminars': 'local:public/assets/softlaunch-06.jpg',
   // About hero: Mannheim Palace (home of the University and of Mannheim
   // Business School), behind the page title.
   'about-hero': 'File:Landappbw 744183 1818 Schloss Mannheim Mannheim.jpg',

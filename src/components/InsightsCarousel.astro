@@ -156,9 +156,11 @@ const multiple = papers.length > 1;
   .insights-carousel {
     grid-area: box;
     min-width: 0;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+    /* Mild-green card, no border (the transparent border shows in
+       high-contrast mode). */
+    background: var(--color-plane);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
     padding: var(--space-6) var(--space-4);
   }
 
@@ -178,7 +180,7 @@ const multiple = papers.length > 1;
     background: var(--color-surface);
     /* Control boundary needs 3:1 against the page (WCAG 1.4.11). */
     border: 1px solid var(--color-control);
-    border-radius: var(--radius);
+    border-radius: 50%;
     color: var(--color-text);
     cursor: pointer;
   }
@@ -287,7 +289,7 @@ const multiple = papers.length > 1;
     }
 
     .insights-carousel {
-      padding: var(--space-8) var(--space-6);
+      padding: var(--space-12) var(--space-8);
     }
   }
 </style>

@@ -9,4 +9,5 @@ news-ai-clinic.jpg	CC0	https://commons.wikimedia.org/wiki/File:Light_Work_(Unspl
 news-projects.jpg	CC0	https://commons.wikimedia.org/wiki/File:Plan_a_lifetime_adventure_(Unsplash).jpg
 students.jpg	own photo (COBRA)	public/assets/event-summer-school.jpg
 about-activities.jpg	own photo (COBRA)	public/assets/softlaunch-05.jpg
+research-seminars.jpg	own photo (COBRA)	public/assets/softlaunch-06.jpg
 about-hero.jpg	CC0	https://commons.wikimedia.org/wiki/File:Landappbw_744183_1818_Schloss_Mannheim_Mannheim.jpg

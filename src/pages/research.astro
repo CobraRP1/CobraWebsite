@@ -1,38 +1,45 @@
 ---
+/**
+ * Research. Order of the page (white and mild green alternate, each new plane
+ * with an arched top):
+ *   dark hero with the magnifier picture on the right
+ *   -> Research Insights (white): the insights carousel on a green card
+ *   -> Research Support (green): three white cards
+ *   -> Pre-Doctoral Program & Internships (white): two green cards
+ *   -> Seminars & Conferences (green): picture beside the text
+ *   -> Publications (white): text beside the list of papers
+ * All texts come from src/data/research.yaml and the paper files; section ids
+ * match the Research dropdown in site.yaml.
+ */
 import Base from '../layouts/Base.astro';
-import OnThisPage from '../components/OnThisPage.astro';
+import PageHero from '../components/PageHero.astro';
 import InsightsCarousel from '../components/InsightsCarousel.astro';
 import Placeholder from '../components/Placeholder.astro';
-import { publications, workingPapers, research } from '../lib/content';
-
-const insightPapers = [...publications, ...workingPapers].filter((p) => p.insight);
-const { support, predoc, seminars, publicationsBlurb } = research;
-import { pageMeta } from '../lib/content';
+import { publications, workingPapers, research, pageMeta } from '../lib/content';
+import { href } from '../lib/site';
 
 const meta = pageMeta('/research/');
+const papers = [...publications, ...workingPapers];
+const insightPapers = papers.filter((p) => p.insight);
+const { support, predoc, seminars, publicationsBlurb } = research;
+const [lede, ...moreIntro] = research.intro;
+const paperLink = (p: (typeof papers)[number]) => p.link ?? (p.doi ? `https://doi.org/${p.doi}` : null);
 ---
 
 <Base title={meta.title} description={meta.description}>
-  <div class="page-header">
-    <div class="container">
-      <h1>{research.title}</h1>
-      {/* No prose cap -> intro spans the same width as the headline. Both intro
-          paragraphs sit directly under the headline, separated by a blank line. */}
-      <p class="lede">{research.intro[0]}</p>
-      {/* Same font/size as the first paragraph (.lede); MBS CD dark blue instead of muted. */}
-      {research.intro.slice(1).map((paragraph) => <p class="lede intro-dark">{paragraph}</p>)}
-    </div>
-  </div>
+  <PageHero title={research.title} lede={lede} image={research.image}>
+    {moreIntro.map((paragraph) => <p class="lede hero-more">{paragraph}</p>)}
+  </PageHero>
 
-  <OnThisPage path="/research/" />
-
-  <section class="section" id="research-insights">
+  <section class="section" id="research-insights" aria-labelledby="insights-title">
     <div class="container">
-      <h2 class="subsection-title">Research Insights</h2>
-      {research.insightsBlurb && <p class="blurb">{research.insightsBlurb}</p>}
+      <h2 class="section-title" id="insights-title">{research.insightsTitle ?? 'Research Insights'}</h2>
+      {research.insightsBlurb && <p class="prose section-intro">{research.insightsBlurb}</p>}
       {
         insightPapers.length > 0 ? (
-          <InsightsCarousel papers={insightPapers} />
+          <div class="insights-wrap">
+            <InsightsCarousel papers={insightPapers} />
+          </div>
         ) : (
           <Placeholder note="No research insights yet. Add papers with an `insight` block to src/data/publications.yaml or working-papers.yaml." />
         )
@@ -40,197 +47,216 @@ const meta = pageMeta('/research/');
     </div>
   </section>
 
-  <section class="section" id="research-support">
+  <section class="chapter chapter--plane edge-arch" id="research-support" aria-labelledby="support-title">
     <div class="container">
-      <h2 class="subsection-title">{support.title}</h2>
-      {support.intro && <p class="blurb">{support.intro}</p>}
-      <div class="support-grid">
+      <h2 class="section-title" id="support-title">{support.title}</h2>
+      {support.intro && <p class="prose section-intro">{support.intro}</p>}
+      <ul class="three-cards">
         {
           support.items.map((item) => (
-            <div class="support-item">
-              <h3>{item.title}</h3>
-              <p class="muted">{item.description}</p>
-            </div>
+            <li class="card-plane">
+              <h3 class="card-title">{item.title}</h3>
+              <p>{item.description}</p>
+            </li>
           ))
         }
-      </div>
+      </ul>
     </div>
   </section>
 
-  <section class="section" id="predoctoral">
+  <section class="chapter edge-arch" id="predoctoral" aria-labelledby="predoc-title">
     <div class="container">
-      <h2 class="subsection-title">{predoc.title}</h2>
-      {predoc.intro && <p class="blurb">{predoc.intro}</p>}
+      <h2 class="section-title" id="predoc-title">{predoc.title}</h2>
+      {predoc.intro && <p class="prose section-intro">{predoc.intro}</p>}
 
       <div class="programs">
-        <article class="program-card">
-          <h3>{predoc.programTitle}</h3>
-          <p class="program-body">{predoc.programBody}</p>
+        <article class="card-plane">
+          <h3 class="card-title">{predoc.programTitle}</h3>
+          <p class="card-text">{predoc.programBody}</p>
 
-          <div class="field">
-            <p class="field-label">{predoc.opportunitiesLabel}</p>
-            <ul class="bullets">
-              {predoc.opportunities.map((o) => <li>{o}</li>)}
-            </ul>
-          </div>
+          <p class="chapter-label list-head">{predoc.opportunitiesLabel}</p>
+          <ul class="dot-list">
+            {predoc.opportunities.map((o) => <li>{o}</li>)}
+          </ul>
 
           {
             predoc.placements.length > 0 && (
-              <div class="field">
-                {predoc.placementsIntro && <p class="field-intro">{predoc.placementsIntro}</p>}
-                <ul class="chips">
+              <>
+                {predoc.placementsIntro && <p class="card-text">{predoc.placementsIntro}</p>}
+                <ul class="pill-list placements">
                   {predoc.placements.map((p) => (
                     <li>{p}</li>
                   ))}
                 </ul>
-              </div>
+              </>
             )
           }
         </article>
 
-        <article class="program-card">
-          <h3>{predoc.internshipsTitle}</h3>
-          {predoc.internshipsBody.map((p) => <p class="program-body">{p}</p>)}
+        <article class="card-plane">
+          <h3 class="card-title">{predoc.internshipsTitle}</h3>
+          {predoc.internshipsBody.map((p) => <p class="card-text">{p}</p>)}
 
-          <div class="field">
-            <p class="field-label">{predoc.opportunitiesLabel}</p>
-            <ul class="bullets">
-              {predoc.internshipOpportunities.map((o) => <li>{o}</li>)}
-            </ul>
-          </div>
+          <p class="chapter-label list-head">{predoc.opportunitiesLabel}</p>
+          <ul class="dot-list">
+            {predoc.internshipOpportunities.map((o) => <li>{o}</li>)}
+          </ul>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section" id="seminars">
-    <div class="container">
-      <h2 class="subsection-title">{seminars.title}</h2>
-      {seminars.paragraphs.map((p) => <p class="para">{p}</p>)}
+  <section class="chapter chapter--plane edge-arch" id="seminars" aria-labelledby="seminars-title">
+    <div class="container chapter-grid">
+      {
+        seminars.image && (
+          <div class="chapter-media">
+            <img src={href(seminars.image)} width="640" height="400" alt="" loading="lazy" />
+          </div>
+        )
+      }
+      <div class="chapter-text">
+        <h2 class="section-title" id="seminars-title">{seminars.title}</h2>
+        <div class="prose stack">
+          {seminars.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+        <p class="more">
+          <a class="link-more" href={href('/events/')}>Upcoming events</a>
+        </p>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="publications">
-    <div class="container">
-      <h2 class="subsection-title">{publicationsBlurb.title}</h2>
-      <div>
-        {publicationsBlurb.paragraphs.map((p) => <p class="para">{p}</p>)}
+  <section class="chapter edge-arch" id="publications" aria-labelledby="publications-title">
+    <div class="container chapter-grid publications">
+      <div class="chapter-text">
+        <h2 class="section-title" id="publications-title">{publicationsBlurb.title}</h2>
+        <div class="prose stack">
+          {publicationsBlurb.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
       </div>
+      {
+        papers.length > 0 && (
+          <div>
+            <p class="chapter-label">Featured papers</p>
+            <ul class="paper-list">
+              {papers.map((paper) => (
+                <li class="row-item">
+                  <div>
+                    <h3 class="paper-title">
+                      {paperLink(paper) ? <a href={paperLink(paper)!} rel="noopener">{paper.title}</a> : paper.title}
+                    </h3>
+                    {paper.authors?.length > 0 && <p class="paper-meta">{paper.authors.join(', ')}</p>}
+                    {(paper.outlet || paper.year) && (
+                      <p class="paper-meta muted">{[paper.outlet, paper.year].filter(Boolean).join(', ')}</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
     </div>
   </section>
 </Base>
 
 <style>
-  .intro-dark {
+  .hero-more {
+    margin-top: var(--space-4);
+    max-width: 40rem;
+  }
+
+  .section-intro {
+    margin-top: calc(-1 * var(--space-4));
+    font-size: var(--text-lg);
+  }
+
+  .insights-wrap {
+    margin-top: var(--space-8);
+  }
+
+  /* Three cards: one column, three from 56.25em (no lone card). */
+  .three-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+  }
+
+  @media (min-width: 56.25em) {
+    .three-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 700;
     color: var(--color-primary-dark);
   }
 
-  /* Prominent subsection headings (replaces the small uppercase label style). */
-  .subsection-title {
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    font-weight: 700;
-    line-height: var(--leading-tight);
-    color: var(--color-text);
-    margin-bottom: var(--space-6);
+  .card-title + p,
+  .card-text {
+    margin-top: var(--space-3);
   }
 
-  .blurb {
-    margin-bottom: var(--space-8);
-  }
-
-  .support-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+  /* Pre-doc and internships: two cards side by side from 56.25em. */
+  .programs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
+    margin-top: var(--space-8);
   }
 
-  .support-item {
-    flex: 0 1 18rem;
-    padding: var(--space-6);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+  @media (min-width: 56.25em) {
+    .programs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
   }
 
-  .support-item p {
-    margin-top: var(--space-2);
-    font-size: var(--text-meta);
+  .list-head {
+    margin-top: var(--space-6);
   }
 
-  .para {
+  .placements {
     margin-top: var(--space-4);
   }
 
-  /* Pre-Doctoral Program & Internships — two cards matching the insight/support
-     card language, each with clearly separated fields. */
-  .programs {
-    max-width: 56rem;
-    margin-inline: auto;
-    display: flex;
-    flex-direction: column;
+  .chapter-text .section-title {
+    margin-bottom: var(--space-6);
+  }
+
+  /* Publications: text left, papers right from 56.25em. */
+  .publications {
+    align-items: start;
+  }
+
+  .paper-list {
+    display: grid;
     gap: var(--space-6);
   }
 
-  .program-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    padding: var(--space-8);
+  .paper-title {
+    font-size: var(--text-lg);
+    line-height: var(--leading-tight);
   }
 
-  .program-card h3 {
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    font-weight: 600;
+  .paper-title a {
+    color: var(--color-primary-dark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
 
-  .program-body {
-    margin-top: var(--space-3);
-    font-size: var(--text-meta);
+  @media (hover: hover) {
+    .paper-title a:hover {
+      text-decoration-color: var(--color-deco);
+    }
   }
 
-  .field {
-    margin-top: var(--space-6);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-border);
+  .paper-meta {
+    margin-top: var(--space-2);
   }
-
-  .field-label {
-    margin-bottom: var(--space-3);
-    font-size: var(--text-meta);
-    font-weight: 600;
-    color: var(--color-text-muted);
-  }
-
-  .field-intro {
-    margin-bottom: var(--space-4);
-    font-size: var(--text-meta);
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .chips li {
-    font-size: var(--text-meta);
-    padding: var(--space-2) var(--space-3);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-  }
-
-  .bullets {
-    margin-top: var(--space-3);
-    padding-left: 1.2em;
-    list-style: disc;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    font-size: var(--text-meta);
-  }
-
 </style>

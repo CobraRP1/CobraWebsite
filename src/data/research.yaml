@@ -15,6 +15,10 @@ intro:
     Our work supports evidence-based policymaking, informed public debate, and a deeper
     understanding of economic outcomes.
 
+# Decorative picture in the page header (alt=""), scripts/make-photos.mjs.
+image: /assets/photos/research.jpg
+
+insightsTitle: Research Insights
 insightsBlurb: >-
   The COBRA Research Blog provides accessible insights into current research, policy
   developments, and emerging debates in business, regulation, and economic policy. The
@@ -96,6 +100,8 @@ predoc:
 
 seminars:
   title: Academic Seminars & Conferences
+  # Decorative picture (alt=""): own soft-launch photo, duotone (scripts/make-photos.mjs).
+  image: /assets/photos/research-seminars.jpg
   paragraphs:
     - >-
       COBRA hosts seminars, workshops, conferences, and events that bring together
