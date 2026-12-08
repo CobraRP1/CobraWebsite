@@ -1,9 +1,10 @@
 ---
 import ExtLink from '../../components/ExtLink.astro';
 import Base from '../../layouts/Base.astro';
+import ContactLine from '../../components/ContactLine.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Placeholder from '../../components/Placeholder.astro';
-import { media, site } from '../../lib/content';
+import { media } from '../../lib/content';
 import { formatDate } from '../../lib/content';
 import { pageMeta } from '../../lib/content';
 
@@ -46,15 +47,7 @@ const meta = pageMeta('/media/');
       <ul class="bullets">
         {media.forJournalists.items.map((item) => <li>{item}</li>)}
       </ul>
-      {
-        site.email ? (
-          <p class="para">
-            Contact us via <a href={`mailto:${site.email}`}>{site.email}</a>
-          </p>
-        ) : (
-          <Placeholder note="Contact email pending — see site.yaml." />
-        )
-      }
+      <ContactLine topic="press" lead="Or e-mail us at" />
     </div>
   </section>
 </Base>

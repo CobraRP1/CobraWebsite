@@ -1,0 +1,73 @@
+---
+/**
+ * Contact call at the end of a section page: a button to the contact form
+ * with the topic preselected (/contact/?topic=<id>, ids in site.yaml
+ * `contactTopics`), and the e-mail address as a second way.
+ */
+import { site } from '../lib/content';
+import { href } from '../lib/site';
+
+interface Props {
+  /** Topic id from site.yaml `contactTopics`. */
+  topic: string;
+  /** Text before the e-mail address, e.g. "Get in touch with us via". */
+  lead: string;
+}
+
+const { topic, lead } = Astro.props;
+const label = site.contactTopics?.find((t) => t.id === topic)?.label;
+---
+
+<div class="contact-line">
+  <a class="pill-button" href={href(`/contact/?topic=${encodeURIComponent(topic)}`)}>
+    Write to us{label && <span class="visually-hidden"> (contact form, topic: {label})</span>}
+  </a>
+  {
+    site.email && (
+      <p class="contact-line-mail">
+        {lead} <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .contact-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin-top: var(--space-8);
+  }
+
+  /* Dark-blue pill, as "Contact us" in the green contact card. */
+  .pill-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: var(--space-3) var(--space-8);
+    border-radius: 999px;
+    border: 2px solid var(--color-primary-dark);
+    background: var(--color-primary-dark);
+    color: var(--color-on-dark);
+    font-weight: 700;
+    font-size: var(--text-lg);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .pill-button:hover {
+      background: transparent;
+      color: var(--color-primary-dark);
+    }
+  }
+
+  .pill-button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+
+  .contact-line-mail {
+    color: var(--color-text-muted);
+  }
+</style>

@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import ContactLine from '../components/ContactLine.astro';
 import PageHeader from '../components/PageHeader.astro';
-import Placeholder from '../components/Placeholder.astro';
-import { policy, site } from '../lib/content';
+import { policy } from '../lib/content';
 import { pageMeta } from '../lib/content';
 
 const meta = pageMeta('/policy/');
@@ -39,15 +39,7 @@ const meta = pageMeta('/policy/');
     <div class="container prose">
       <h2 class="section-title">{policy.discuss.title}</h2>
       <p class="para">{policy.discuss.body}</p>
-      {
-        site.email ? (
-          <p class="para">
-            Get in touch with us via <a href={`mailto:${site.email}`}>{site.email}</a>
-          </p>
-        ) : (
-          <Placeholder note="Contact email pending — the address printed on the old site cannot receive mail (domain typo); the real one goes into site.yaml." />
-        )
-      }
+      <ContactLine topic="policy" lead="Or e-mail us at" />
     </div>
   </section>
 </Base>

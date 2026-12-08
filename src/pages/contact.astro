@@ -19,7 +19,8 @@ import Placeholder from '../components/Placeholder.astro';
 import { pageMeta, site } from '../lib/content';
 
 const meta = pageMeta('/contact/');
-const topics = ['General question', 'Press and media', 'Research collaboration', 'Data and tools', 'Events'];
+// Topics from site.yaml; /contact/?topic=<id> preselects one (script below).
+const topics = site.contactTopics ?? [];
 ---
 
 <Base title={meta.title} description={meta.description}>
@@ -69,7 +70,7 @@ const topics = ['General question', 'Press and media', 'Research collaboration',
             <label for="contact-topic">Topic</label>
             <select id="contact-topic" name="topic" required aria-describedby="contact-topic-error">
               <option value="">Choose a topic</option>
-              {topics.map((t) => <option>{t}</option>)}
+              {topics.map((t) => <option value={t.label} data-topic={t.id}>{t.label}</option>)}
             </select>
             <p class="field-error" id="contact-topic-error" hidden>Please choose a topic.</p>
           </div>
@@ -97,6 +98,12 @@ const topics = ['General question', 'Press and media', 'Research collaboration',
     const list = summary.querySelector('ul')!;
     const status = form.querySelector<HTMLElement>('.contact-status')!;
     const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, select, textarea')];
+
+    // Preselect the topic given in the address (?topic=policy).
+    const wanted = new URLSearchParams(location.search).get('topic');
+    const select = form.querySelector<HTMLSelectElement>('#contact-topic');
+    const match = wanted && select ? [...select.options].find((o) => o.dataset.topic === wanted) : null;
+    if (select && match) select.value = match.value;
 
     const valid = (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) =>
       el.value.trim() !== '' && (el.type !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()));

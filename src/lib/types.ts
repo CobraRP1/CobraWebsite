@@ -31,6 +31,8 @@ export interface SiteConfig {
   story?: StoryChapter[];
   /** Audience shortcuts in the homepage hero. */
   audiences?: { label: string; path: string; icon?: string }[];
+  /** Topics of the contact form; `id` is used in /contact/?topic=<id>. */
+  contactTopics?: { id: string; label: string }[];
   legalNav: NavItem[];
   social: {
     linkedin: string | null;

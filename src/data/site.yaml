@@ -36,6 +36,19 @@ logo: /assets/cobra-logo.png
 # TODO(Cobra): a dedicated 1200x630 share image. Until then, pages share with no image.
 ogImage: null
 
+# Topics of the contact form (/contact/). Links like /contact/?topic=policy
+# preselect a topic (buttons on Policy, Business and Media). "Policy" and
+# "Business" were added on 2026-12-08 for those buttons; the others were
+# already on the form.
+contactTopics:
+  - { id: general, label: General question }
+  - { id: press, label: Press and media }
+  - { id: research, label: Research collaboration }
+  - { id: policy, label: Policy }
+  - { id: business, label: Business }
+  - { id: data, label: Data and tools }
+  - { id: events, label: Events }
+
 # Shortcuts by audience: icon bar under the header on the homepage, and the
 # "Start here" column in the footer. icon: research | policy | business | media.
 # TODO(Cobra): confirm the wording and the target pages.

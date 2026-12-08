@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import ContactLine from '../components/ContactLine.astro';
 import PageHeader from '../components/PageHeader.astro';
-import Placeholder from '../components/Placeholder.astro';
-import { business, site } from '../lib/content';
+import { business } from '../lib/content';
 import { pageMeta } from '../lib/content';
 
 const meta = pageMeta('/business/');
@@ -30,15 +30,7 @@ const meta = pageMeta('/business/');
       <ul class="bullets">
         {business.collaborate.items.map((item) => <li>{item}</li>)}
       </ul>
-      {
-        site.email ? (
-          <p class="para">
-            Get in touch with us via <a href={`mailto:${site.email}`}>{site.email}</a>
-          </p>
-        ) : (
-          <Placeholder note="Contact email pending — see site.yaml." />
-        )
-      }
+      <ContactLine topic="business" lead="Or e-mail us at" />
     </div>
   </section>
 </Base>
