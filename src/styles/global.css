@@ -77,6 +77,12 @@
 
   /* Height of the arched top edge of .edge-arch sections. */
   --arch-h: 2.5rem;
+  /* How far a card reaches up into a dark hero (.pull-up). */
+  --story-overlap: 4rem;
+  /* Gap above the footer's "Get in touch" card, and how far the last green
+     plane of a page runs on under it (.runs-under-contact). */
+  --contact-gap: var(--space-8);
+  --under-contact: 4.5rem;
 
   /* Background of search hits: light tint of the MBS green; text stays dark. */
   --color-mark: #eef3c2;
@@ -309,6 +315,18 @@ a[href^='mailto:'] {
   border-top-right-radius: 50% var(--arch-h);
 }
 
+/* A plain section followed by an arched one keeps room for the arch, so the
+   arch never covers its last line. */
+.section:has(+ .edge-arch) {
+  padding-bottom: calc(var(--space-12) + var(--arch-h));
+}
+
+@media (min-width: 40em) {
+  .section:has(+ .edge-arch) {
+    padding-bottom: calc(var(--space-16) + var(--arch-h));
+  }
+}
+
 .section--dark {
   background: var(--color-dark);
   color: var(--color-on-dark);
@@ -489,6 +507,239 @@ a[href^='mailto:'] {
   }
 }
 
+/* ==== Page building blocks (first made for the homepage) ============ */
+
+/* Chapters: full-width sections that alternate white and mild green. Each
+   leaves room at the bottom for the arched top (.edge-arch) of the next one.
+   Mobile first: picture on top, text below; side by side from 56.25em, and
+   .chapter--flip puts the picture on the right. */
+.chapter {
+  padding-block: var(--space-16) calc(var(--space-16) + var(--arch-h));
+  background: var(--color-bg);
+}
+
+.chapter--plane {
+  background: var(--color-plane);
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+@media (min-width: 56.25em) {
+  .chapter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--space-16);
+  }
+
+  .chapter--flip .chapter-media {
+    order: 2;
+  }
+}
+
+.chapter-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* Small label with a green bar in front (the bar is decoration only). */
+.chapter-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.chapter-label::before {
+  content: '';
+  flex: none;
+  width: 2rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-deco);
+}
+
+.section--dark .chapter-label {
+  color: var(--color-on-dark);
+}
+
+/* Paragraph that holds a "More …" link under a text block. */
+.more {
+  margin-top: var(--space-6);
+}
+
+/* A mild-green card (no border, no shadow). The transparent border shows as
+   an outline in Windows high-contrast mode. */
+.card-plane {
+  padding: var(--space-6);
+  background: var(--color-plane);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+}
+
+.chapter--plane .card-plane {
+  background: var(--color-surface);
+}
+
+@media (min-width: 40em) {
+  .card-plane {
+    padding: var(--space-8);
+  }
+}
+
+/* Pull-up: the first card of a section reaches up into the dark hero above
+   it (a hero with .page-hero--overlap, or the homepage hero). Negative margin
+   in normal flow, so nothing covers anything at 200 % zoom; flow-root keeps
+   the margin from pulling the whole section up. */
+.pull-up {
+  display: flow-root;
+}
+
+.pull-up-card {
+  position: relative;
+  margin-top: calc(-1 * var(--story-overlap));
+}
+
+/* Photo cards ("Who we work with", "Related pages"): picture on top, title
+   and a short text below, the whole card is one link. 1 column, 2 from
+   32.5em; .photo-card-grid--4 has 4 from 64em, otherwise 3 from 56.25em. */
+.photo-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+@media (min-width: 32.5em) {
+  .photo-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56.25em) {
+  .photo-card-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64em) {
+  .photo-card-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.photo-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-plane);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.chapter--plane .photo-card {
+  background: var(--color-surface);
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.photo-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+.photo-card-title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) {
+  .photo-card:hover .photo-card-title {
+    text-decoration-color: var(--color-deco);
+  }
+}
+
+/* Row of overlapping round portraits (decorative; names are on /people/). */
+.faces {
+  display: flex;
+  justify-content: center;
+  padding-left: 1rem;
+}
+
+.faces li {
+  flex: 0 1 8rem;
+  min-width: 0;
+  margin-left: -1rem;
+}
+
+.faces img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 4px solid var(--face-ring, var(--color-plane));
+}
+
+/* Row item: a 2px dark-blue rule on top, an optional round picture on the
+   left, text on the right (like the small news items on the homepage). */
+.row-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 2px solid var(--color-primary-dark);
+}
+
+.row-item > :not(img) {
+  min-width: 0;
+}
+
+.round-img {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@media (min-width: 40em) {
+  .round-img {
+    width: 8rem;
+    height: 8rem;
+  }
+}
+
+/* The last green plane of a page runs on under the footer's "Get in touch"
+   card (the card has z-index 1); the negative margin pulls the card up. */
+.runs-under-contact {
+  padding-bottom: calc(var(--space-16) + var(--under-contact));
+  margin-bottom: calc(-1 * (var(--under-contact) + var(--contact-gap)));
+}
+
 /* ---- Placeholder marker ------------------------------------------ */
 /* Every unverified/invented-free stub on the site wears this, so nothing
    fake can quietly ship. Remove the marker when real content lands. */
@@ -516,6 +767,7 @@ a[href^='mailto:'] {
 @media (min-width: 40em) {
   :root {
     --arch-h: 4.5rem;
+    --under-contact: 6rem;
     --header-h: 6rem;
     --text-2xl: 1.75rem;
     --text-3xl: 2.25rem;

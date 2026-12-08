@@ -1,17 +1,22 @@
 ---
 /**
- * "Continue exploring" block at the end of a page: links to related sections,
- * as cards with the section's tile text. Which pages are related is set per page
- * in site.yaml (`pages: <path>: related:`); labels and texts come from `nav`.
+ * "Related pages" at the end of a page: photo cards in the homepage look, on a
+ * mild-green plane with an arched top. The plane runs on under the footer's
+ * "Get in touch" card (underContact), as the homepage's last section does.
+ * Which pages are related is set per page in site.yaml (`pages: <path>:
+ * related:`); labels, texts and pictures come from `nav` (`photo`). /people/
+ * has no photo: its card shows the row of portraits instead.
  */
-import { site } from '../lib/content';
+import { site, people } from '../lib/content';
 import { href } from '../lib/site';
 
 interface Props {
   related: string[];
+  /** The contact card follows (it is left out on the contact page). */
+  underContact?: boolean;
 }
 
-const { related } = Astro.props;
+const { related, underContact = true } = Astro.props;
 const items = related
   .map((path) =>
     [...site.nav, ...site.nav.flatMap((item) => item.submenu ?? []), ...site.secondaryNav].find(
@@ -19,19 +24,44 @@ const items = related
     ),
   )
   .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+// Portraits for the /people/ card: the first people with a photo.
+const faces = people.groups
+  .flatMap((g) => g.members)
+  .filter((m) => m.photo)
+  .slice(0, 4);
 ---
 
 {
   items.length > 0 && (
-    <section class="section related" aria-labelledby="related-title" data-pagefind-ignore="all">
+    <section
+      class:list={['chapter', 'chapter--plane', 'edge-arch', 'related', { 'runs-under-contact': underContact }]}
+      aria-labelledby="related-title"
+      data-pagefind-ignore="all"
+    >
       <div class="container">
         <h2 id="related-title" class="section-title">Related pages</h2>
-        <ul class="related-grid">
+        <ul class:list={['photo-card-grid', { 'photo-card-grid--3': items.length === 3, 'photo-card-grid--4': items.length >= 4 }]}>
           {items.map((item) => (
             <li>
-              <a class="related-card highlight-box" href={href(item.path)}>
-                <span class="related-label">{item.label}</span>
-                {item.blurb && <span class="related-blurb">{item.blurb}</span>}
+              <a class="photo-card highlight-box" href={href(item.path)}>
+                {item.photo ? (
+                  <img src={href(item.photo)} width="640" height="360" alt="" loading="lazy" />
+                ) : item.path === '/people/' && faces.length > 0 ? (
+                  <div class="related-faces" aria-hidden="true">
+                    <ul class="faces">
+                      {faces.map((p) => (
+                        <li>
+                          <img src={href(p.photo!)} width="240" height="240" alt="" loading="lazy" />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                <span class="photo-card-text">
+                  <span class="photo-card-title">{item.label}</span>
+                  {item.blurb && <span class="related-blurb">{item.blurb}</span>}
+                </span>
               </a>
             </li>
           ))}
@@ -42,44 +72,24 @@ const items = related
 }
 
 <style>
-  .related {
-    background: var(--color-band);
-  }
-
-  .related-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-
-  @media (min-width: 45em) {
-    .related-grid {
-      grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-      gap: var(--space-6);
-    }
-  }
-
-  .related-card {
+  /* Portrait row in the picture area of the /people/ card: dark-blue ground,
+     rings in the same blue (like the duotone photos of the other cards). */
+  .related-faces {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    height: 100%;
-    min-height: 2.75rem;
-    padding: var(--space-6);
-    background: var(--color-surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
-    color: var(--color-text);
-    text-decoration: none;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    padding-inline: var(--space-6);
+    background: var(--color-primary-dark);
+    --face-ring: var(--color-primary-dark);
   }
 
-  .related-label {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
+  .related-faces .faces {
+    width: 100%;
+  }
+
+  .related-faces .faces li {
+    flex-basis: 6rem;
   }
 
   .related-blurb {

@@ -94,12 +94,15 @@ banner:
 # The 7 sections, matching the old site's "Explore COBRA" order exactly.
 # `blurb` = the tile text from the old homepage (verbatim), used on the homepage
 # and in "Related pages"; `image` = the migrated old tile image (not shown);
-# `photo` = homepage "Who we work with" picture (scripts/make-photos.mjs).
+# `photo` = picture of the section on homepage "Who we work with" cards and on
+# "Related pages" cards (decorative, alt=""). /people/ has no photo: its card
+# shows the portrait row instead.
 nav:
   # About is a top-level entry (no tile image, so it is not shown in the homepage
   # "Explore" grid). Its dropdown jumps to the sections on /about/.
   - label: About
     path: /about/
+    photo: /assets/softlaunch-05.jpg # own photo (soft launch); "Related pages" card
     blurb: Learn about the center — what we do, who we serve, and our impact.
     # section-about.jpg: the old site has no About tile, so this was reconstructed
     # from the real section tiles — their shared map/network background recovered by
@@ -115,10 +118,12 @@ nav:
         path: /about/#our-impact
   - label: Data & Tools
     path: /data-tools/
+    photo: /assets/photos/data.jpg # "Related pages" card
     blurb: Find dashboards and data access points here.
     image: /assets/section-data-tools.jpg
   - label: Research
     path: /research/
+    photo: /assets/photos/research.jpg # "Related pages" card
     blurb: Explore our research, academic programs, publications and early-career opportunities.
     image: /assets/section-research.jpg
     # Hover dropdown in the header; each item jumps to a section on /research/.
@@ -136,17 +141,17 @@ nav:
         path: /research/#publications
   - label: Policy
     path: /policy/
-    photo: /assets/photos/policy.jpg # homepage "Who we work with" card
+    photo: /assets/photos/policy.jpg # homepage "Who we work with" and "Related pages" cards
     blurb: Discover our policy insights and opportunities to discuss emerging policy issues with us.
     image: /assets/section-policy.jpg
   - label: Business
     path: /business/
-    photo: /assets/photos/business.jpg # homepage "Who we work with" card
+    photo: /assets/photos/business.jpg # homepage "Who we work with" and "Related pages" cards
     blurb: Find out how we collaborate with businesses.
     image: /assets/section-business.jpg
   - label: Media
     path: /media/
-    photo: /assets/photos/media.jpg # homepage "Who we work with" card
+    photo: /assets/photos/media.jpg # homepage "Who we work with" and "Related pages" cards
     blurb: Find media coverage, expert perspectives, and accessible research-driven analysis here.
     image: /assets/section-media.jpg
     submenu:
@@ -156,10 +161,11 @@ nav:
         path: /media/#for-journalists
       - label: Podcast
         path: /media/podcast/
-        photo: /assets/photos/podcast.jpg # homepage "Who we work with" card
+        photo: /assets/photos/podcast.jpg # homepage "Who we work with" and "Related pages" cards
         blurb: "Prof of Concept: economic policy from A to Z, in German." # TODO(Cobra): confirm wording.
   - label: Events
     path: /events/
+    photo: /assets/event-summer-school.jpg # own photo; "Related pages" card
     blurb: Upcoming conferences, workshops, policy events and PhD events.
     image: /assets/section-events.jpg
   - label: People

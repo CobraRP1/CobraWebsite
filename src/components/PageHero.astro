@@ -1,0 +1,98 @@
+---
+/**
+ * Dark-blue page header for section pages, in the look of the homepage hero
+ * (straight top edge; the arched top is kept for the podcast page only).
+ *
+ * - label:   small label with the green bar above the title (optional)
+ * - lede:    one or two sentences; longer texts belong in the page body
+ * - image:   picture on the right from 56.25em, below the text on phones
+ *            (decorative: alt="", the text carries the meaning)
+ * - overlap: leaves room at the bottom so the first card of the next section
+ *            can reach up into the hero (<section class="pull-up"> with a
+ *            .pull-up-card inside)
+ * - default slot: extra content under the lede (e.g. the "On this page" list)
+ */
+import { href } from '../lib/site';
+
+interface Props {
+  title: string;
+  label?: string | null;
+  lede?: string | null;
+  image?: string | null;
+  overlap?: boolean;
+}
+
+const { title, label, lede, image, overlap = false } = Astro.props;
+---
+
+<section class:list={['page-hero', 'section--dark', { 'page-hero--overlap': overlap, 'page-hero--media': image }]}>
+  <div class="container page-hero-grid">
+    <div class="page-hero-text">
+      {label && <p class="chapter-label">{label}</p>}
+      <h1>{title}</h1>
+      {lede && <p class="lede page-hero-lede">{lede}</p>}
+      <slot />
+    </div>
+    {
+      image && (
+        <div class="page-hero-media">
+          <img src={href(image)} width="640" height="400" alt="" />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .page-hero--overlap {
+    padding-bottom: calc(var(--story-overlap) + var(--space-12));
+  }
+
+  .page-hero h1 {
+    color: var(--color-on-dark);
+    max-width: 22ch;
+  }
+
+  .page-hero-lede {
+    margin-top: var(--space-6);
+    max-width: 40rem;
+  }
+
+  /* Mobile first: text, then picture. Side by side from 56.25em. */
+  .page-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 56.25em) {
+    .page-hero--media .page-hero-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      gap: var(--space-12);
+    }
+  }
+
+  .page-hero-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+
+  @media (min-width: 45em) {
+    .page-hero {
+      padding-block: var(--space-16) var(--space-24);
+    }
+
+    .page-hero--overlap {
+      padding-bottom: calc(var(--story-overlap) + var(--space-16));
+    }
+  }
+</style>

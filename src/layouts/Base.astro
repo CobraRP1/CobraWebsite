@@ -95,7 +95,7 @@ if (sameAs.length > 0) jsonLd.sameAs = sameAs;
     <main id="main" tabindex="-1" data-pagefind-body={searchable ? '' : undefined}>
       <Breadcrumb path={pageKey} lang={chromeLang} />
       <slot />
-      <RelatedPages related={related} />
+      <RelatedPages related={related} underContact={pageKey !== '/contact/'} />
     </main>
     <Footer lang={chromeLang} showContact={pageKey !== '/contact/'} />
 
