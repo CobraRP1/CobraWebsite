@@ -269,7 +269,7 @@ export interface EventItem {
   /** Self-hosted downloads (slides, materials). */
   materials?: { label: string; file: string }[];
   /** External video links (never embedded — no third-party requests). */
-  recordings?: { label: string; url: string }[];
+  recordings?: { label: string; url: string; preview?: boolean }[];
 }
 
 export interface DataToolItem {

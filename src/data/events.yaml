@@ -56,12 +56,19 @@ items:
         file: /assets/ai-clinic-session-1-2026-05-20.zip
       - label: Presentations Session II (May 26)
         file: /assets/ai-clinic-session-2-2026-05-26.zip
+    # preview: true shows YouTube's preview picture, saved locally by
+    # scripts/fetch-event-thumbs.mjs. Off where the picture shows the MBS logos
+    # and seals (slide footer) or a film still from a slide.
     recordings:
       - label: "Session I: Philipp Doerrenberg & Marcel Olbert"
         url: https://youtu.be/oM5APLGWJgI
+        preview: false # slide footer with MBS seal and accreditation logos
       - label: "Session I: Marcel Olbert"
         url: https://youtu.be/vXxPKYxoMig
+        preview: true
       - label: "Session I: Paul Seidel"
         url: https://youtu.be/NfPhumi3K18
+        preview: true
       - label: "Session II: Complete video"
         url: https://youtu.be/edwHb-dyBPA
+        preview: false # picture is a film still shown on a slide (third-party rights)

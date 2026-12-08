@@ -24,6 +24,15 @@ const end = formatDate(event.endDate);
 const when = event.dateText ?? (start && end ? `${start} – ${end}` : start);
 const materials = event.materials ?? [];
 const recordings = event.recordings ?? [];
+// Locally saved preview picture of a YouTube recording (preview: true in
+// events.yaml, saved by scripts/fetch-event-thumbs.mjs), or null.
+const previewOf = (r: { url: string; preview?: boolean }) => {
+  const id = r.url.match(/(?:youtu\.be\/|[?&]v=)([\w-]{11})/)?.[1];
+  return r.preview && id ? `/assets/events/yt-${id}.jpg` : null;
+};
+// The first recording with a picture is shown big, the others as small tiles.
+const lead = recordings.find((r) => previewOf(r));
+const others = recordings.filter((r) => r !== lead);
 ---
 
 <article class:list={['event', `event--${variant}`, { 'has-media': feature && Boolean(event.image) }]}>
@@ -63,16 +72,42 @@ const recordings = event.recordings ?? [];
 
     {
       recordings.length > 0 && (
-        <div class="extras">
+        <div class="extras recordings">
           <h4>Recordings</h4>
-          <ul>
-            {recordings.map((r) => (
-              <li>
-                {/* External links (YouTube) — deliberately links, never embeds. */}
-                <ExtLink href={r.url}>{r.label}</ExtLink>
-              </li>
-            ))}
-          </ul>
+          {/* Not embedded players: saved pictures that link to YouTube, so the
+              page makes no request to YouTube and nothing plays by itself. */}
+          {lead && (
+            <a class="video video--lead" href={lead.url} rel="noopener">
+              <span class="video-media">
+                <img src={href(previewOf(lead)!)} width="960" height="540" alt="" loading="lazy" />
+                <span class="play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="32" height="32"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+                </span>
+              </span>
+              <span class="video-title">{lead.label}</span>
+              <span class="video-cta">Watch on YouTube<span class="visually-hidden"> (video, external site)</span></span>
+            </a>
+          )}
+          {others.length > 0 && (
+            <ul class="video-grid">
+              {others.map((r) => (
+                <li>
+                  <a class="video" href={r.url} rel="noopener">
+                    <span class:list={['video-media', { 'is-blank': !previewOf(r) }]}>
+                      {previewOf(r) && <img src={href(previewOf(r)!)} width="960" height="540" alt="" loading="lazy" />}
+                      <span class="play" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+                      </span>
+                    </span>
+                    <span class="video-title">
+                      {r.label}
+                      <span class="visually-hidden"> (video, external site)</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )
     }
@@ -234,6 +269,105 @@ const recordings = event.recordings ?? [];
 
   .extras a {
     font-size: var(--text-meta);
+  }
+
+  /* Recordings: a big preview with a play symbol, the others as small
+     tiles (two per row, three from 56.25em). Each tile is one link; a tile
+     without a saved picture shows the dark blue with the play symbol. */
+  .recordings {
+    margin-top: var(--space-8);
+  }
+
+  .video {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: var(--color-primary-dark);
+    text-decoration: none;
+  }
+
+  .video-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-dark);
+  }
+
+  .video-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--color-dark);
+    color: var(--color-on-dark);
+    border: 3px solid var(--color-on-dark);
+  }
+
+  .video--lead {
+    max-width: 40rem;
+  }
+
+  .video--lead .play {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .video-title {
+    font-weight: 700;
+    line-height: var(--leading-tight);
+  }
+
+  .video--lead .video-title {
+    font-size: var(--text-lg);
+  }
+
+  .video-cta,
+  .video-grid .video-title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .video-cta {
+    font-weight: 700;
+  }
+
+  .recordings .video-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  @media (min-width: 56.25em) {
+    .recordings .video-grid {
+      grid-template-columns: repeat(3, minmax(0, 12.5rem));
+    }
+  }
+
+  @media (hover: hover) {
+    .video:hover .play {
+      background: var(--color-deco);
+      color: var(--color-primary-dark);
+    }
+
+    .video:hover .video-cta,
+    .video:hover .video-title {
+      text-decoration-color: var(--color-deco);
+    }
   }
 
   @media (min-width: 45em) {
