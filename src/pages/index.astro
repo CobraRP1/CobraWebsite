@@ -569,12 +569,18 @@ const faces = people.groups
   }
 
   /* ---- Spotlight ---- */
-  /* The green plane continues 4rem under the contact card (the footer's
+  /* The green plane continues under the contact card down to about the middle of its "Get in touch" heading (the footer's
      contact band has z-index 1 and is pulled up by the negative margin). */
   .upcoming {
-    --under-contact: 4rem;
+    --under-contact: 4.5rem;
     padding-bottom: calc(var(--space-16) + var(--under-contact));
     margin-bottom: calc(-1 * (var(--under-contact) + var(--space-8)));
+  }
+
+  @media (min-width: 45em) {
+    .upcoming {
+      --under-contact: 6rem;
+    }
   }
 
   .spot-head {
