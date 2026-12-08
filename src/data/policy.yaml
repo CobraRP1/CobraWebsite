@@ -44,3 +44,120 @@ discuss:
     regulation, policymakers today face increasingly complex regulatory challenges with
     far-reaching economic consequences. Our work helps policymakers better understand
     the economic and behavioral effects of regulatory change.
+
+# Public policy roles and contributions of COBRA people (added 2026-12-08).
+# Each item word for word from a public source (`source`, opened when added):
+# the person's own CV or the publisher's page. Newest first.
+#   kind: hearing | talk | advisory | commentary   (filter groups on the page)
+#   featured: true = one of the three cards in the page header
+# TODO(Cobra): the people named should confirm their items before launch.
+engagement:
+  title: Our people in policy
+  intro: Selected public roles and contributions of COBRA researchers, each with its source.
+  items:
+    - kind: commentary
+      title: "Beyond Robot Taxes: Building A Sustainable Fiscal Model For The AI Economy"
+      people: Marcel Olbert, with Nicos Savva
+      venue: Forbes
+      date: "2026"
+      source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
+      sourceName: CV of Marcel Olbert
+    - kind: commentary
+      title: Wenn BWL-Studenten nur mit KI eine Eins schreiben
+      people: Marcel Olbert, with Christoph Spengel
+      venue: Frankfurter Allgemeine Zeitung (FAZ)
+      date: 17 March 2026
+      lang: de
+      source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
+      sourceName: CV of Marcel Olbert
+    - kind: advisory
+      title: Member
+      people: Eckhard Janeba
+      venue: European Fiscal Board
+      date: since 2025
+      featured: true
+      source: https://drive.google.com/file/d/1Unp6VgWuXPNwE-L7NPFPGsltdr7hDoUt/view
+      sourceName: CV of Eckhard Janeba
+    - kind: commentary
+      title: Concerns About Layoffs and CEO Pay Dominate Shareholder Preferences
+      people: Oliver Spalt, with Zwetelina Iliewa and Elisabeth Kempf
+      venue: ProMarket
+      date: February 2025
+      source: https://www.promarket.org/2025/02/18/concerns-about-layoffs-and-ceo-pay-dominate-shareholder-preferences/
+      sourceName: ProMarket
+    - kind: talk
+      title: Keynote on "New Era of German Fiscal Policy in 2025" for HG Oftersheim/Schwetzingen (in German)
+      people: Marcel Olbert
+      venue: null
+      date: "2025"
+      source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
+      sourceName: CV of Marcel Olbert
+    - kind: talk
+      title: Panel moderator at the 2nd NoCeT Tax Transparency Conference, Bergen, Norway.
+      people: Barbara Stage
+      venue: null
+      date: December 2024
+      source: https://www.whu.edu/fileadmin/CONTENT/whu.edu/2_Faculty___Research/2.6_Finance___Accounting_Group/CV_Barbara_Stage_2026.pdf
+      sourceName: CV of Barbara Stage
+    - kind: advisory
+      title: "IMF Fiscal Affairs Department Technical Expert: participated in IMF field Missions in Asia and Africa"
+      people: Barbara Stage
+      venue: International Monetary Fund (IMF)
+      date: since 2024
+      featured: true
+      source: https://www.whu.edu/fileadmin/CONTENT/whu.edu/2_Faculty___Research/2.6_Finance___Accounting_Group/CV_Barbara_Stage_2026.pdf
+      sourceName: CV of Barbara Stage
+    - kind: talk
+      title: PwC US Climate Tax Study Group
+      people: Marcel Olbert
+      venue: null
+      date: "2024"
+      source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
+      sourceName: CV of Marcel Olbert
+    - kind: commentary
+      title: Multinational Firms in Tax Havens - Corporate Motives, Regulatory Countermeasures, and Recent Statistics
+      people: Marcel Olbert, with Christoph Spengel and Stefan Weck
+      venue: Chapter 18 in Research Handbook on the Economics of Tax Havens
+      date: "2024"
+      source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
+      sourceName: CV of Marcel Olbert
+    - kind: hearing
+      title: European Parliament (FISC Subcommittee) Hearing on The role of tax policy in controlling inflation
+      people: Marcel Olbert
+      venue: European Parliament
+      date: May 2023
+      featured: true
+      source: https://www.london.edu/news/lbs-taxation-expert-testifies-to-eu-parliament-2201
+      sourceName: London Business School
+    - kind: advisory
+      title: Member (since 2007) and Chairman (2023-5)
+      people: Eckhard Janeba
+      venue: Scientific Advisory Board to German Ministry for Economic Affairs and Energy
+      date: 2023–2025 (Chairman)
+      source: https://drive.google.com/file/d/1Unp6VgWuXPNwE-L7NPFPGsltdr7hDoUt/view
+      sourceName: CV of Eckhard Janeba
+    - kind: advisory
+      title: Member
+      people: Eckhard Janeba
+      venue: Advisory Board of Independent Authority for Fiscal Responsibility (AIReF)
+      date: 2021-2025
+      source: https://drive.google.com/file/d/1Unp6VgWuXPNwE-L7NPFPGsltdr7hDoUt/view
+      sourceName: CV of Eckhard Janeba
+    - kind: advisory
+      title: Advising the Swiss Cantons on international tax policy with a particular focus on R&D tax incentives
+      people: Barbara Stage
+      venue: in collaboration between ZEW Mannheim and BAK Basel
+      date: 2016 - 2021
+      source: https://www.whu.edu/fileadmin/CONTENT/whu.edu/2_Faculty___Research/2.6_Finance___Accounting_Group/CV_Barbara_Stage_2026.pdf
+      sourceName: CV of Barbara Stage
+    - kind: advisory
+      title: Chairman
+      people: Eckhard Janeba
+      venue: Independent Advisory Board to German Stability Council
+      date: 2013-2018
+      source: https://drive.google.com/file/d/1Unp6VgWuXPNwE-L7NPFPGsltdr7hDoUt/view
+      sourceName: CV of Eckhard Janeba
+
+# COBRA's own policy briefs, statements and events: none published yet.
+# TODO(Cobra): add them here once they exist (same fields as engagement items).
+cobraItems: []

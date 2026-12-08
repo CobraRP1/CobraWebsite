@@ -1,77 +1,562 @@
 ---
+/**
+ * Policy page. Calm, light layout:
+ *   1. header on the light green: title, intro, two actions, and three real
+ *      highlights (featured items from `engagement`) as cards;
+ *   2. policy areas as numbered tiles;
+ *   3. "Our people in policy": public roles and contributions of COBRA
+ *      people, each with its source, filterable by kind (filter needs
+ *      JavaScript; without it all items show);
+ *   4. "Policy Insights": COBRA's own briefs and events (placeholder until
+ *      there are any);
+ *   5. "Discuss a Policy Issue" as a contact card.
+ * All texts come from policy.yaml.
+ */
 import Base from '../layouts/Base.astro';
 import ContactLine from '../components/ContactLine.astro';
-import PageHeader from '../components/PageHeader.astro';
-import { policy } from '../lib/content';
-import { pageMeta } from '../lib/content';
+import Placeholder from '../components/Placeholder.astro';
+import { policy, pageMeta } from '../lib/content';
+import { href } from '../lib/site';
+import type { PolicyItem } from '../lib/types';
 
 const meta = pageMeta('/policy/');
+const items = policy.engagement?.items ?? [];
+const featured = items.filter((i) => i.featured).slice(0, 3);
+const cobraItems = policy.cobraItems ?? [];
+
+const KINDS: Record<PolicyItem['kind'], string> = {
+  hearing: 'Hearing',
+  talk: 'Talk',
+  advisory: 'Advisory role',
+  commentary: 'Commentary',
+};
+// Filter groups: label and the kinds they show.
+const FILTERS = [
+  { key: 'all', label: 'All', kinds: [] as string[] },
+  { key: 'talks', label: 'Hearings & talks', kinds: ['hearing', 'talk'] },
+  { key: 'advisory', label: 'Advisory roles', kinds: ['advisory'] },
+  { key: 'commentary', label: 'Commentary', kinds: ['commentary'] },
+].filter((f) => f.key === 'all' || items.some((i) => f.kinds.includes(i.kind)));
+const pad = (n: number) => String(n + 1).padStart(2, '0');
 ---
 
 <Base title={meta.title} description={meta.description}>
-  <PageHeader title={meta.heading ?? policy.title} lede={policy.intro} />
+  {/* Header: the photo fills the width; title and actions sit on a dark
+     gradient over its lower part. */}
+  <section class="pol-hero">
+    <img
+      class="pol-photo"
+      src={href('/assets/photos/hero-policy-1200.jpg')}
+      srcset={`${href('/assets/photos/hero-policy-1200.jpg')} 1200w, ${href('/assets/photos/hero-policy-2400.jpg')} 2400w`}
+      sizes="100vw"
+      width="2400"
+      height="1600"
+      alt="The dome of the Reichstag building in Berlin, seat of the German Bundestag"
+    />
+    <div class="container pol-hero-inner">
+      <p class="pol-eyebrow">Policy</p>
+      <h1>{meta.heading ?? policy.title}</h1>
+      <p class="pol-actions">
+        {items.length > 0 && <a class="pol-btn" href="#people-in-policy">{policy.engagement!.title}</a>}
+        <a class="pol-btn pol-btn--ghost" href="#discuss">{policy.discuss.title}</a>
+      </p>
+    </div>
+  </section>
 
-  <section class="section">
+  <section class="pol-statement" aria-label="About COBRA's policy work">
+    {
+      featured.length > 0 && (
+        <ul class="container pol-highlights" aria-label="Highlights">
+          {featured.map((item) => (
+            <li class="pol-highlight">
+              <p class="pol-kind">{KINDS[item.kind]}</p>
+              <p class="pol-hl-venue">{item.venue}</p>
+              <p class="pol-hl-title" lang={item.lang}>
+                {item.title}
+              </p>
+              <p class="pol-hl-meta">
+                {item.people} · {item.date}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
     <div class="container">
-      <h2 class="section-title">Policy Areas</h2>
-      {policy.areasIntro && <p class="prose intro">{policy.areasIntro}</p>}
-      <div class="areas">
+      <p class="pol-lede">{policy.intro}</p>
+    </div>
+  </section>
+
+  <section class="pol-areas" aria-labelledby="areas-title">
+    <div class="container">
+      <h2 class="pol-h2" id="areas-title">Policy Areas</h2>
+      {policy.areasIntro && <p class="pol-sub">{policy.areasIntro}</p>}
+      <ul class="pol-area-grid">
         {
-          policy.areas.map((area) => (
-            <div class="area">
+          policy.areas.map((area, i) => (
+            <li class="pol-area">
+              <span class="pol-num" aria-hidden="true">
+                {pad(i)}
+              </span>
               <h3>{area.title}</h3>
-              <p class="muted">{area.description}</p>
-            </div>
+              <p>{area.description}</p>
+            </li>
           ))
         }
+      </ul>
+    </div>
+  </section>
+
+  {
+    items.length > 0 && (
+      <section class="pol-people" id="people-in-policy" aria-labelledby="people-title">
+        <div class="container">
+          <h2 class="pol-h2" id="people-title">
+            {policy.engagement!.title}
+          </h2>
+          {policy.engagement!.intro && <p class="pol-sub">{policy.engagement!.intro}</p>}
+
+          {/* Filter: shown by the script below (without JavaScript all items show). */}
+          <div class="pol-filter" role="group" aria-label="Show" hidden>
+            {FILTERS.map((f, i) => (
+              <button type="button" class="pol-chip" data-kinds={f.kinds.join(' ')} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <p class="visually-hidden" aria-live="polite" id="pol-count" />
+
+          <ol class="pol-list">
+            {items.map((item) => (
+              <li class="pol-item" data-kind={item.kind}>
+                <p class="pol-date">{item.date}</p>
+                <div class="pol-body">
+                  <p class="pol-kind">{KINDS[item.kind]}</p>
+                  <h3 class="pol-title" lang={item.lang}>
+                    {item.title}
+                  </h3>
+                  <p class="pol-meta">{[item.people, item.venue].filter(Boolean).join(' · ')}</p>
+                  <p class="pol-source">
+                    <a href={item.source} rel="noopener">
+                      Source: {item.sourceName}
+                      <span class="visually-hidden"> (external site)</span>
+                    </a>
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="pol-insights" aria-labelledby="insights-title">
+    <div class="container pol-insights-inner">
+      <h2 class="pol-h2" id="insights-title">{policy.insights.title}</h2>
+      {policy.insights.paragraphs.map((p) => <p class="pol-sub">{p}</p>)}
+      {
+        cobraItems.length === 0 && (
+          <Placeholder note="COBRA's own policy briefs, statements and events go here once published (policy.yaml, cobraItems)." />
+        )
+      }
+    </div>
+  </section>
+
+  <section class="pol-discuss" id="discuss" aria-labelledby="discuss-title">
+    <div class="container">
+      <div class="pol-discuss-card">
+        <h2 class="pol-h2" id="discuss-title">{policy.discuss.title}</h2>
+        <p>{policy.discuss.body}</p>
+        <ContactLine topic="policy" lead="Or e-mail us at" />
       </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container prose">
-      <h2 class="section-title">{policy.insights.title}</h2>
-      {policy.insights.paragraphs.map((p) => <p class="para">{p}</p>)}
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container prose">
-      <h2 class="section-title">{policy.discuss.title}</h2>
-      <p class="para">{policy.discuss.body}</p>
-      <ContactLine topic="policy" lead="Or e-mail us at" />
     </div>
   </section>
 </Base>
 
+<script>
+  // Filter chips for "Our people in policy": one pressed at a time; the list
+  // shows the items of that kind. Shown only with JavaScript.
+  const group = document.querySelector<HTMLElement>('.pol-filter');
+  const list = document.querySelectorAll<HTMLElement>('.pol-item');
+  const count = document.getElementById('pol-count');
+  if (group && list.length) {
+    group.hidden = false;
+    group.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!btn) return;
+      group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      const kinds = (btn.dataset.kinds ?? '').split(' ').filter(Boolean);
+      let shown = 0;
+      list.forEach((li) => {
+        const on = kinds.length === 0 || kinds.includes(li.dataset.kind ?? '');
+        li.hidden = !on;
+        if (on) shown++;
+      });
+      if (count) count.textContent = `${shown} ${shown === 1 ? 'item' : 'items'} shown`;
+    });
+  }
+</script>
+
 <style>
-  .intro {
-    margin-bottom: var(--space-8);
-  }
-
-  .areas {
+  /* ---- 1. Header: photo with title -------------------------------------- */
+  .pol-hero {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
-    gap: var(--space-6);
+    align-items: end;
+    min-height: clamp(30rem, 78vh, 46rem);
+    overflow: hidden;
+    background: var(--color-primary-darker);
+    color: #ffffff;
   }
 
-  .area {
-    padding: var(--space-6);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+  .pol-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 35%;
   }
 
-  .area p {
+  /* Dark gradient from below: the white text stays readable (≥ 4.5:1). */
+  .pol-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgb(0 31 56 / 0.94) 0%,
+      rgb(0 31 56 / 0.86) 45%,
+      rgb(0 31 56 / 0.72) 72%,
+      rgb(0 31 56 / 0.25) 100%
+    );
+  }
+
+  .pol-hero-inner {
+    position: relative;
+    z-index: 1;
+    padding-block: var(--space-16) calc(var(--space-16) + 4rem);
+  }
+
+  /* White on the photo (green text would not reach 4.5:1 over bright sky);
+     the green bar carries the colour. */
+  .pol-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .pol-eyebrow::before {
+    content: '';
+    width: 2rem;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-deco);
+  }
+
+  .pol-hero h1 {
     margin-top: var(--space-2);
-    font-size: var(--text-meta);
+    max-width: 14ch;
+    font-size: clamp(2.75rem, 7.5vw, 5.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: #ffffff;
   }
 
-  .para {
+  .pol-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .pol-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-3) var(--space-6);
+    border: 2px solid #ffffff;
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--color-primary-dark);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .pol-btn--ghost {
+    background: transparent;
+    color: #ffffff;
+  }
+
+  @media (hover: hover) {
+    .pol-btn:hover {
+      background: var(--color-deco);
+      border-color: var(--color-deco);
+      color: var(--color-primary-darker);
+    }
+  }
+
+  .pol-btn:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  /* Statement: highlight cards over the photo's lower edge, then the intro. */
+  .pol-statement {
+    position: relative;
+    z-index: 1;
+    padding-bottom: var(--space-16);
+  }
+
+  .pol-lede {
+    margin-top: var(--space-12);
+    max-width: 52rem;
+    font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--color-primary-dark);
+  }
+
+  /* Three highlight cards: stacked on phones, a row from 56.25em. */
+  .pol-highlights {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: -4rem;
+    list-style: none;
+  }
+
+  @media (min-width: 56.25em) {
+    .pol-highlights {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+  }
+
+  .pol-highlight {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-surface);
+    box-shadow: 0 20px 44px rgb(0 48 86 / 0.1);
+    animation: pol-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .pol-highlight:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+
+  .pol-highlight:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+
+  @keyframes pol-rise {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+
+  .pol-kind {
+    align-self: flex-start;
+    padding: 0.125rem var(--space-3);
+    border-radius: 999px;
+    background: var(--color-band);
+    color: var(--color-primary-dark);
+    font-weight: 700;
+  }
+
+  .pol-hl-venue {
+    margin-top: var(--space-2);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-primary-dark);
+  }
+
+  .pol-hl-meta {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- 2. Areas ------------------------------------------------------- */
+  .pol-areas,
+  .pol-people,
+  .pol-insights,
+  .pol-discuss {
+    padding-block: var(--space-16);
+  }
+
+  /* Last section: room for the arched top of "Related pages", which reaches
+     up into it, so the arch never covers the green card. */
+  .pol-discuss {
+    padding-bottom: calc(var(--space-16) + var(--arch-h));
+  }
+
+  .pol-h2 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--color-primary-dark);
+  }
+
+  .pol-sub {
     margin-top: var(--space-4);
+    max-width: 44rem;
+    font-size: var(--text-lg);
   }
 
-  .para:first-of-type {
-    margin-top: 0;
+  .pol-area-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(13.5rem, 100%), 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    list-style: none;
+  }
+
+  .pol-area {
+    padding: var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-band);
+  }
+
+  .pol-num {
+    display: block;
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+    opacity: 0.35;
+  }
+
+  .pol-area h3 {
+    margin-top: var(--space-3);
+    font-size: var(--text-xl);
+    color: var(--color-primary-dark);
+  }
+
+  .pol-area p {
+    margin-top: var(--space-2);
+  }
+
+  /* ---- 3. People in policy -------------------------------------------- */
+  .pol-people {
+    background: var(--color-band);
+  }
+
+  .pol-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+
+  .pol-filter[hidden] {
+    display: none;
+  }
+
+  .pol-chip {
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-6);
+    border: 2px solid var(--color-primary-dark);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-primary-dark);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pol-chip[aria-pressed='true'] {
+    background: var(--color-primary-dark);
+    color: var(--color-on-dark);
+  }
+
+  .pol-list {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .pol-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2) var(--space-8);
+    padding: var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-surface);
+  }
+
+  .pol-item[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 48em) {
+    .pol-item {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+
+  .pol-date {
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .pol-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .pol-title {
+    font-size: var(--text-xl);
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+
+  .pol-meta {
+    color: var(--color-text-muted);
+  }
+
+  /* ---- 4. Insights ---------------------------------------------------- */
+  .pol-insights-inner :global(.placeholder) {
+    margin-top: var(--space-8);
+  }
+
+  /* ---- 5. Discuss ----------------------------------------------------- */
+  .pol-discuss-card {
+    padding: var(--space-12) var(--space-6);
+    border-radius: 1.5rem;
+    background: var(--color-plane);
+  }
+
+  @media (min-width: 48em) {
+    .pol-discuss-card {
+      padding-inline: var(--space-12);
+    }
+  }
+
+  .pol-discuss-card > p {
+    margin-top: var(--space-4);
+    max-width: 44rem;
+    font-size: var(--text-lg);
+  }
+
+  .pol-discuss-card :global(.contact-line) {
+    margin-top: var(--space-6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pol-highlight {
+      animation: none;
+    }
   }
 </style>

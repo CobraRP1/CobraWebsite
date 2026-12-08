@@ -319,6 +319,23 @@ export interface PolicyContent {
   areas: { title: string; description: string }[];
   insights: { title: string; paragraphs: string[] };
   discuss: { title: string; body: string };
+  /** Public policy roles and contributions of COBRA people, with sources. */
+  engagement?: { title: string; intro: string | null; items: PolicyItem[] } | null;
+  /** COBRA's own policy briefs, statements and events (none yet). */
+  cobraItems?: PolicyItem[] | null;
+}
+
+export interface PolicyItem {
+  kind: 'hearing' | 'talk' | 'advisory' | 'commentary';
+  title: string;
+  people: string;
+  venue: string | null;
+  date: string;
+  /** Language of the title when it is not English. */
+  lang?: string;
+  featured?: boolean;
+  source: string;
+  sourceName: string;
 }
 
 export interface BusinessContent {
@@ -326,6 +343,20 @@ export interface BusinessContent {
   intro: string;
   insights: { title: string; paragraphs: string[]; listLabel: string; items: string[] };
   collaborate: { title: string; paragraphs: string[]; listLabel: string; items: string[] };
+  /** Links between COBRA people and practice, with sources. */
+  practice?: { title: string; intro: string | null; items: PracticeItem[] } | null;
+}
+
+export interface PracticeItem {
+  kind: 'partnership' | 'advisory' | 'education' | 'talk';
+  title: string;
+  people: string;
+  venue?: string | null;
+  date: string | null;
+  /** Internal page with more (e.g. /data-tools/#text). */
+  link?: string | null;
+  source: string | null;
+  sourceName: string | null;
 }
 
 export interface MediaContent {

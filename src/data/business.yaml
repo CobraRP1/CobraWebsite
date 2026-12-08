@@ -52,3 +52,56 @@ collaborate:
     - Conferences, seminars and networking events
     - Knowledge exchange initiatives
     - Access to academic expertise and emerging research talent
+
+# Links between COBRA people and practice (added 2026-12-08). Each item word for
+# word from a public source (`source`, opened when added). Newest first.
+#   kind: partnership | advisory | education | talk
+#   link: optional internal page (e.g. /data-tools/#text)
+# TODO(Cobra): the people named should confirm their items; partners and funders
+# of COBRA itself go to partners.yaml (still empty).
+practice:
+  title: Links to practice
+  intro: Selected collaborations and practitioner activities of COBRA and its people, each with its source.
+  items:
+    - kind: partnership
+      title: "In partnership with financialreports.eu, COBRA hosts a large-scale collection of firm-level textual disclosure data"
+      people: COBRA
+      date: null
+      link: /data-tools/#text
+      source: null
+      sourceName: null
+    - kind: advisory
+      title: Academic Advisor
+      people: Marcel Olbert
+      venue: FINANCIALREPORTS PTE. LTD. (fintech)
+      date: null
+      source: https://marcelolbert.com/
+      sourceName: marcelolbert.com
+    - kind: talk
+      title: LBS Summit Series Fireside Chat with Euronext CEO Stephane Boujnah
+      people: Marcel Olbert
+      venue: null
+      date: "2025"
+      source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
+      sourceName: CV of Marcel Olbert
+    - kind: talk
+      title: "LBS think Ahead Podcast: Regulation, reporting, and the value question: ESG in a shifting landscape"
+      people: Marcel Olbert
+      venue: null
+      date: "2025"
+      source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
+      sourceName: CV of Marcel Olbert
+    - kind: education
+      title: "Mannheim Business School (Executive Education): Big Data Management and Business Analytics (2021-)"
+      people: Marcel Olbert
+      venue: null
+      date: since 2021
+      source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
+      sourceName: CV of Marcel Olbert
+    - kind: education
+      title: "Executive Education, M&A and Taxes (2022-)"
+      people: Marcel Olbert
+      venue: London Business School
+      date: since 2022
+      source: https://marcelolbert.com/assets/cv-marcel-olbert.pdf
+      sourceName: CV of Marcel Olbert

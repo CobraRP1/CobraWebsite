@@ -1,0 +1,3 @@
+# Source and licence of each header photo (made by scripts/make-hero-photos.mjs)
+hero-policy-*.jpg	CC0	https://commons.wikimedia.org/wiki/File:Reichstag_2015_02.jpg
+hero-business-*.jpg	CC0	https://commons.wikimedia.org/wiki/File:Frankfurt_Skyline_at_night_(Unsplash).jpg
