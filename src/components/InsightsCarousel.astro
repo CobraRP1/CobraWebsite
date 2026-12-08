@@ -128,9 +128,21 @@ const multiple = papers.length > 1;
       });
     };
 
-    dots.forEach((dot, k) => dot.addEventListener('click', () => show(k)));
-    prevBtn?.addEventListener('click', () => show(current - 1));
-    nextBtn?.addEventListener('click', () => show(current + 1));
+    // After a click, bring the start of the new insight back into view when it
+    // has scrolled off the top (on phones the arrows sit below a long text).
+    // The scroll offset for the sticky header comes from scroll-padding-top.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const go = (index: number) => {
+      show(index);
+      const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if (carousel.getBoundingClientRect().top < header) {
+        carousel.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      }
+    };
+
+    dots.forEach((dot, k) => dot.addEventListener('click', () => go(k)));
+    prevBtn?.addEventListener('click', () => go(current - 1));
+    nextBtn?.addEventListener('click', () => go(current + 1));
 
     // Switch from the no-JS stack to the one-at-a-time view and reveal the controls.
     outer.querySelectorAll('.arrow, .dots').forEach((el) => el.removeAttribute('hidden'));

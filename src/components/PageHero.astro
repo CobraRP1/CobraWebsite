@@ -12,6 +12,9 @@
  *             follows below it. Use a picture made with the darker tones of
  *             scripts/make-photos.mjs (TONES), so white text on it keeps at
  *             least 3:1 contrast (large text).
+ * - split:    instead of image: the picture fills the right half of the
+ *             hero up to the window edge (from 56.25em); on phones it runs
+ *             edge to edge above the text
  * - overlap:  leaves room at the bottom so the first card of the next section
  *             can reach up into the hero (<section class="pull-up"> with a
  *             .pull-up-card inside)
@@ -25,24 +28,32 @@ interface Props {
   lede?: string | null;
   image?: string | null;
   backdrop?: string | null;
+  split?: string | null;
   overlap?: boolean;
 }
 
-const { title, label, lede, image, backdrop, overlap = false } = Astro.props;
-const withImage = Boolean(image) && !backdrop;
+const { title, label, lede, image, backdrop, split, overlap = false } = Astro.props;
+const withImage = Boolean(image) && !backdrop && !split;
 ---
 
 <section
   class:list={[
     'page-hero',
     'section--dark',
-    { 'page-hero--overlap': overlap, 'page-hero--media': withImage, 'page-hero--backdrop': backdrop },
+    { 'page-hero--overlap': overlap, 'page-hero--media': withImage, 'page-hero--backdrop': backdrop, 'page-hero--split': split },
   ]}
 >
   {
     backdrop && (
       <div class="page-hero-backdrop" aria-hidden="true">
         <img src={href(backdrop)} width="1280" height="800" alt="" />
+      </div>
+    )
+  }
+  {
+    split && (
+      <div class="page-hero-split" aria-hidden="true">
+        <img src={href(split)} width="1280" height="800" alt="" />
       </div>
     )
   }
@@ -187,7 +198,50 @@ const withImage = Boolean(image) && !backdrop;
     }
   }
 
+  /* Split: picture edge to edge on top (phones), right half from 56.25em. */
+  .page-hero--split {
+    padding-top: 0;
+  }
+
+  .page-hero-split img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .page-hero--split .page-hero-grid {
+    padding-top: var(--space-8);
+  }
+
+  @media (min-width: 56.25em) {
+    .page-hero--split {
+      padding-top: var(--space-16);
+    }
+
+    .page-hero-split {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 46%;
+    }
+
+    .page-hero-split img {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    .page-hero--split .page-hero-grid {
+      padding-top: 0;
+    }
+
+    .page-hero--split .page-hero-text {
+      width: 50%;
+    }
+  }
+
   @media (forced-colors: active) {
+    .page-hero-split,
     .page-hero-backdrop {
       display: none;
     }

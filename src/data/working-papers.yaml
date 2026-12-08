@@ -5,6 +5,7 @@
 items:
   - title: The Effect of Global Anti-Tax Avoidance Efforts on Sub-National Profit Shifting
     authors: [Johannes Gaul, Inga Schulz]
+    image: /assets/photos/paper-anti-avoidance.jpg # decorative (Research page list)
     outlet: Working Paper
     year: 2026
     abstract: null # TODO(Cobra): copy verbatim from SSRN if wanted

@@ -215,6 +215,8 @@ export interface Paper {
   doi: string | null;
   /** true -> featured on the homepage. */
   selected?: boolean;
+  /** Decorative picture for the topic (alt=""), scripts/make-photos.mjs. */
+  image?: string | null;
   insight?: PaperInsight | null;
 }
 
@@ -329,7 +331,8 @@ export interface ResearchContent {
     opportunitiesLabel: string;
     opportunities: string[];
     placementsIntro: string | null;
-    placements: string[];
+    /** Placements: university, field, decorative round picture (alt=""). */
+    placements: { name: string; field?: string | null; image?: string | null }[];
     internshipsTitle: string;
     internshipsBody: string[];
     internshipOpportunities: string[];

@@ -10,4 +10,12 @@ news-projects.jpg	CC0	https://commons.wikimedia.org/wiki/File:Plan_a_lifetime_ad
 students.jpg	own photo (COBRA)	public/assets/event-summer-school.jpg
 about-activities.jpg	own photo (COBRA)	public/assets/softlaunch-05.jpg
 research-seminars.jpg	own photo (COBRA)	public/assets/softlaunch-06.jpg
+place-chicago.jpg	CC0	https://commons.wikimedia.org/wiki/File:Swift_Hall_at_the_University_of_Chicago.jpg
+place-cambridge.jpg	CC0	https://commons.wikimedia.org/wiki/File:Kings_college_chapel,_Cambridge_(Unsplash).jpg
+place-unc.jpg	CC0	https://commons.wikimedia.org/wiki/File:Lecture_Hall_on_the_Quad_at_UNC_Chapel_Hill,_North_Carolina_(Howell_Hall).jpg
+place-lbs.jpg	CC0	https://commons.wikimedia.org/wiki/File:LBS_Quad.JPG
+place-amsterdam.jpg	CC0	https://commons.wikimedia.org/wiki/File:Reflecting_glass_architecture_at_the_campus_Roeterseiland;_free_photo_Amsterdam,_Fons_Heijnsbroek_10-2021.jpg
+paper-communism.jpg	CC0	https://commons.wikimedia.org/wiki/File:Berlin_Wall_section_April_2024.jpg
+paper-tax-shields.jpg	CC0	https://commons.wikimedia.org/wiki/File:Calculator-385506_1280.jpg
+paper-anti-avoidance.jpg	CC0	https://commons.wikimedia.org/wiki/File:Town_hall_Wasungen.jpg
 about-hero.jpg	CC0	https://commons.wikimedia.org/wiki/File:Landappbw_744183_1818_Schloss_Mannheim_Mannheim.jpg

@@ -12,6 +12,7 @@
 items:
   - title: The Long-Lasting Effects of Experiencing Communism on Attitudes toward Financial Markets
     authors: [Christine Laudenbach, Ulrike Malmendier, Alexandra Niessen-Ruenzi]
+    image: /assets/photos/paper-communism.jpg # decorative (Research page list)
     outlet: The Journal of Finance
     year: 2026
     abstract: null # TODO(Cobra): copy verbatim from the journal if wanted
@@ -51,6 +52,7 @@ items:
 
   - title: The impact of tax shields on bankruptcy risk and resource allocation
     authors: [Marcel Olbert]
+    image: /assets/photos/paper-tax-shields.jpg # decorative (Research page list)
     outlet: Review of Accounting Studies
     year: 2025
     abstract: null # TODO(Cobra): copy verbatim from Springer if wanted

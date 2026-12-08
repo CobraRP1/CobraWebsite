@@ -35,6 +35,16 @@ const PHOTOS = {
   'about-activities': 'local:public/assets/softlaunch-05.jpg',
   // Research, seminars and conferences: own photo of the soft launch.
   'research-seminars': 'local:public/assets/softlaunch-06.jpg',
+  // Research, pre-doc placements: one picture per university (round, decorative).
+  'place-chicago': 'File:Swift Hall at the University of Chicago.jpg',
+  'place-cambridge': 'File:Kings college chapel, Cambridge (Unsplash).jpg',
+  'place-unc': 'File:Lecture Hall on the Quad at UNC Chapel Hill, North Carolina (Howell Hall).jpg',
+  'place-lbs': 'File:LBS Quad.JPG',
+  'place-amsterdam': 'File:Reflecting glass architecture at the campus Roeterseiland; free photo Amsterdam, Fons Heijnsbroek 10-2021.jpg',
+  // Research, publications: a picture for the topic of each paper (decorative).
+  'paper-communism': 'File:Berlin Wall section April 2024.jpg',
+  'paper-tax-shields': 'File:Calculator-385506 1280.jpg',
+  'paper-anti-avoidance': 'File:Town hall Wasungen.jpg',
   // About hero: Mannheim Palace (home of the University and of Mannheim
   // Business School), behind the page title.
   'about-hero': 'File:Landappbw 744183 1818 Schloss Mannheim Mannheim.jpg',

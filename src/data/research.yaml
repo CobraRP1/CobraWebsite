@@ -74,12 +74,14 @@ predoc:
     track record in mentoring early career researchers and supporting placements into
     leading international PhD programs. Examples of successful placements of our
     research team include:
+  # name – field as on the old site; image: decorative CC0 picture of the
+  # university (scripts/make-photos.mjs).
   placements:
-    - University of Chicago – Accounting
-    - University of Cambridge – Economics
-    - University of North Carolina – Economics
-    - London Business School – Economics
-    - University of Amsterdam – Finance
+    - { name: University of Chicago, field: Accounting, image: /assets/photos/place-chicago.jpg }
+    - { name: University of Cambridge, field: Economics, image: /assets/photos/place-cambridge.jpg }
+    - { name: University of North Carolina, field: Economics, image: /assets/photos/place-unc.jpg }
+    - { name: London Business School, field: Economics, image: /assets/photos/place-lbs.jpg }
+    - { name: University of Amsterdam, field: Finance, image: /assets/photos/place-amsterdam.jpg }
   internshipsTitle: Internships
   internshipsBody:
     - >-
