@@ -50,6 +50,10 @@ const KINDS: Record<PolicyItem['kind'], string> = {
 };
 const photo = (key: string, w: number) => href(`/assets/photos/area-${key}-${w}.jpg`);
 const others = policy.areas.filter((a) => a.slug !== area.slug);
+// Horizontal focus of each header photo, so the drawn layer (scripts/
+// make-hero-photos.mjs) stays in view on narrow screens.
+const FOCUS: Record<string, string> = { taxation: '25%', esg: '55%', markets: '20%', multinational: '50%', governance: '12%' };
+const focus = `${FOCUS[area.photo] ?? '50%'} 15%`;
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -68,6 +72,7 @@ const initials = (name: string) =>
       width="2400"
       height="1600"
       alt={area.photoAlt}
+      style={`object-position: ${focus}`}
     />
     <div class="container ar-hero-inner">
       <p class="ar-eyebrow">Policy area</p>
@@ -230,6 +235,8 @@ const initials = (name: string) =>
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Keep the top (where the drawings are); the bottom sits under the text. */
+    object-position: 50% 15%;
   }
 
   /* Dark gradient from below: white text ≥ 4.5:1 even over a white sky. */

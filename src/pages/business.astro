@@ -359,44 +359,44 @@ const KINDS: Record<PracticeItem['kind'], string> = {
     color: var(--color-primary-dark);
   }
 
-  /* What businesses find: a list with green ticks, flowing into two columns
-     from 40em (columns, not a grid, so no item ever stands alone in a row). */
+  /* What businesses find: tiles with a green rule on top. One column on
+     phones (unchanged); from 40em two columns, an odd last tile spans both;
+     from 64em four columns (7 tiles: 4 + 3). No tile alone in a row. */
   .biz-find {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
     margin-top: var(--space-4);
-    max-width: 56rem;
-    padding: var(--space-6);
-    border-radius: 1.5rem;
-    background: var(--color-plane);
+    padding: 0;
     list-style: none;
   }
 
   @media (min-width: 40em) {
     .biz-find {
-      padding: var(--space-8);
-      columns: 2;
-      column-gap: var(--space-12);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .biz-find li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .biz-find {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .biz-find li:last-child:nth-child(odd) {
+      grid-column: auto;
     }
   }
 
   .biz-find li {
-    position: relative;
-    padding: var(--space-2) 0 var(--space-2) 2.25rem;
-    break-inside: avoid;
+    padding: var(--space-4) var(--space-6) var(--space-6);
+    border-top: 4px solid var(--color-deco);
+    border-radius: 0 0 1rem 1rem;
+    background: var(--color-plane);
     font-weight: 600;
-    color: var(--color-primary-dark);
-  }
-
-  /* Tick drawn with borders (decorative). */
-  .biz-find li::before {
-    content: '';
-    position: absolute;
-    left: 0.25rem;
-    top: 0.6em;
-    width: 0.75rem;
-    height: 0.4rem;
-    border-left: 3px solid var(--color-primary-dark);
-    border-bottom: 3px solid var(--color-primary-dark);
-    transform: rotate(-45deg);
   }
 
   .biz-practice {
