@@ -9,7 +9,7 @@
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import PaperList from '../../components/PaperList.astro';
-import { profiles, publications, workingPapers, podcast } from '../../lib/content';
+import { profiles, publications, workingPapers, podcast, personSlug } from '../../lib/content';
 import { href } from '../../lib/site';
 
 export function getStaticPaths() {
@@ -79,7 +79,8 @@ const initials = person.name
         }
 
         <p class="back">
-          <a class="link-more" href={href('/people/')}>All people</a>
+          {/* Back to this person's card on the People page, not to its top. */}
+          <a class="link-more" href={`${href('/people/')}#${personSlug(person.name)}`}>All people</a>
         </p>
       </div>
     </div>

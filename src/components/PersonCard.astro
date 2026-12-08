@@ -8,6 +8,7 @@
  */
 import type { Person } from '../lib/types';
 import { href } from '../lib/site';
+import { personSlug } from '../lib/content';
 
 interface Props {
   person: Person;
@@ -28,7 +29,8 @@ const initials = person.name
   .toUpperCase();
 ---
 
-<article class:list={['person', { 'is-compact': compact }]}>
+{/* id: the profile page's 'All people' link returns to this card. */}
+<article class:list={['person', { 'is-compact': compact }]} id={personSlug(person.name)}>
   <div class="portrait">
     {
       person.photo ? (
